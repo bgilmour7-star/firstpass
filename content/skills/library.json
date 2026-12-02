@@ -1,0 +1,334 @@
+{
+  "version": 1,
+  "areas": [
+    "Skating",
+    "Puck control",
+    "Passing",
+    "Shooting",
+    "Game sense",
+    "Effort & fun"
+  ],
+  "topics": [
+    {
+      "id": "skate.balance",
+      "area": "Skating",
+      "name": "Balance and stance"
+    },
+    {
+      "id": "skate.edges",
+      "area": "Skating",
+      "name": "Edges"
+    },
+    {
+      "id": "skate.gliding",
+      "area": "Skating",
+      "name": "Gliding"
+    },
+    {
+      "id": "skate.striding",
+      "area": "Skating",
+      "name": "Striding"
+    },
+    {
+      "id": "skate.stopping",
+      "area": "Skating",
+      "name": "Stopping"
+    },
+    {
+      "id": "skate.turning",
+      "area": "Skating",
+      "name": "Turning, pivots and crossovers"
+    },
+    {
+      "id": "skate.backward",
+      "area": "Skating",
+      "name": "Backward skating"
+    },
+    {
+      "id": "puck.stationary",
+      "area": "Puck control",
+      "name": "Stationary puck control"
+    },
+    {
+      "id": "puck.moving",
+      "area": "Puck control",
+      "name": "Moving puck control"
+    },
+    {
+      "id": "pass.passing",
+      "area": "Passing",
+      "name": "Passing and receiving"
+    },
+    {
+      "id": "shoot.shots",
+      "area": "Shooting",
+      "name": "Shots"
+    },
+    {
+      "id": "game.playing",
+      "area": "Game sense",
+      "name": "Playing the game"
+    },
+    {
+      "id": "effort.effort",
+      "area": "Effort & fun",
+      "name": "Effort and fun"
+    }
+  ],
+  "skills": [
+    {
+      "id": "skate.balance.ready-stance-knees-bent",
+      "topic": "skate.balance",
+      "name": "Ready stance, knees bent"
+    },
+    {
+      "id": "skate.balance.getting-up-after-a-fall",
+      "topic": "skate.balance",
+      "name": "Getting up after a fall",
+      "u7Level": 2
+    },
+    {
+      "id": "skate.balance.marching-on-skates",
+      "topic": "skate.balance",
+      "name": "Marching on skates",
+      "u7Level": 2
+    },
+    {
+      "id": "skate.edges.outside-edge-circles",
+      "topic": "skate.edges",
+      "name": "Outside-edge circles"
+    },
+    {
+      "id": "skate.edges.figure-8s-on-the-outside-edge",
+      "topic": "skate.edges",
+      "name": "Figure 8s on the outside edge"
+    },
+    {
+      "id": "skate.gliding.glide-on-two-skates",
+      "topic": "skate.gliding",
+      "name": "Glide on two skates",
+      "u7Level": 2
+    },
+    {
+      "id": "skate.gliding.glide-on-one-skate",
+      "topic": "skate.gliding",
+      "name": "Glide on one skate",
+      "u7Level": 3
+    },
+    {
+      "id": "skate.striding.v-start",
+      "topic": "skate.striding",
+      "name": "V-start"
+    },
+    {
+      "id": "skate.striding.forward-striding",
+      "topic": "skate.striding",
+      "name": "Forward striding"
+    },
+    {
+      "id": "skate.striding.quick-starts",
+      "topic": "skate.striding",
+      "name": "Quick starts",
+      "u7Level": 5
+    },
+    {
+      "id": "skate.stopping.snowplow-stop",
+      "topic": "skate.stopping",
+      "name": "Snowplow stop",
+      "u7Level": 3
+    },
+    {
+      "id": "skate.stopping.hockey-stop-both-ways",
+      "topic": "skate.stopping",
+      "name": "Hockey stop, both ways",
+      "u7Level": 4
+    },
+    {
+      "id": "skate.turning.turns-both-ways",
+      "topic": "skate.turning",
+      "name": "Turns both ways",
+      "u7Level": 3
+    },
+    {
+      "id": "skate.turning.pivots-open-and-reverse",
+      "topic": "skate.turning",
+      "name": "Pivots, open and reverse"
+    },
+    {
+      "id": "skate.turning.forward-crossovers",
+      "topic": "skate.turning",
+      "name": "Forward crossovers",
+      "u7Level": 4
+    },
+    {
+      "id": "skate.backward.backward-glide",
+      "topic": "skate.backward",
+      "name": "Backward glide"
+    },
+    {
+      "id": "skate.backward.backward-strides",
+      "topic": "skate.backward",
+      "name": "Backward strides",
+      "u7Level": 4
+    },
+    {
+      "id": "skate.backward.backward-c-cuts",
+      "topic": "skate.backward",
+      "name": "Backward C-cuts",
+      "u7Level": 5
+    },
+    {
+      "id": "puck.stationary.stickhandling-standing-still",
+      "topic": "puck.stationary",
+      "name": "Stickhandling standing still",
+      "u7Level": 3
+    },
+    {
+      "id": "puck.stationary.toe-drag",
+      "topic": "puck.stationary",
+      "name": "Toe drag"
+    },
+    {
+      "id": "puck.moving.skating-with-the-puck",
+      "topic": "puck.moving",
+      "name": "Skating with the puck",
+      "u7Level": 2
+    },
+    {
+      "id": "puck.moving.open-ice-carry",
+      "topic": "puck.moving",
+      "name": "Open-ice carry",
+      "u7Level": 4
+    },
+    {
+      "id": "puck.moving.weaving-through-cones",
+      "topic": "puck.moving",
+      "name": "Weaving through cones"
+    },
+    {
+      "id": "puck.moving.turning-with-the-puck",
+      "topic": "puck.moving",
+      "name": "Turning with the puck",
+      "u7Level": 4
+    },
+    {
+      "id": "puck.moving.carrying-at-speed-head-up",
+      "topic": "puck.moving",
+      "name": "Carrying at speed, head up",
+      "u7Level": 5
+    },
+    {
+      "id": "pass.passing.push-pass-to-a-close-partner",
+      "topic": "pass.passing",
+      "name": "Push pass to a close partner",
+      "u7Level": 2
+    },
+    {
+      "id": "pass.passing.passing-to-a-standing-partner",
+      "topic": "pass.passing",
+      "name": "Passing to a standing partner",
+      "u7Level": 3
+    },
+    {
+      "id": "pass.passing.stopping-a-pass-with-the-stick",
+      "topic": "pass.passing",
+      "name": "Stopping a pass with the stick",
+      "u7Level": 3
+    },
+    {
+      "id": "pass.passing.passing-while-moving",
+      "topic": "pass.passing",
+      "name": "Passing while moving",
+      "u7Level": 4
+    },
+    {
+      "id": "pass.passing.passing-to-a-moving-teammate",
+      "topic": "pass.passing",
+      "name": "Passing to a moving teammate",
+      "u7Level": 5
+    },
+    {
+      "id": "shoot.shots.pushing-the-puck-at-the-net",
+      "topic": "shoot.shots",
+      "name": "Pushing the puck at the net",
+      "u7Level": 2
+    },
+    {
+      "id": "shoot.shots.forehand-sweep-shot",
+      "topic": "shoot.shots",
+      "name": "Forehand sweep shot",
+      "u7Level": 3
+    },
+    {
+      "id": "shoot.shots.aiming-at-a-target",
+      "topic": "shoot.shots",
+      "name": "Aiming at a target"
+    },
+    {
+      "id": "shoot.shots.shooting-while-moving",
+      "topic": "shoot.shots",
+      "name": "Shooting while moving",
+      "u7Level": 4
+    },
+    {
+      "id": "shoot.shots.lifting-the-puck",
+      "topic": "shoot.shots",
+      "name": "Lifting the puck",
+      "u7Level": 4
+    },
+    {
+      "id": "game.playing.knowing-which-net",
+      "topic": "game.playing",
+      "name": "Knowing which net",
+      "u7Level": 2
+    },
+    {
+      "id": "game.playing.going-for-the-puck",
+      "topic": "game.playing",
+      "name": "Going for the puck",
+      "u7Level": 3
+    },
+    {
+      "id": "game.playing.stopping-on-the-whistle",
+      "topic": "game.playing",
+      "name": "Stopping on the whistle",
+      "u7Level": 3
+    },
+    {
+      "id": "game.playing.finding-open-ice",
+      "topic": "game.playing",
+      "name": "Finding open ice",
+      "u7Level": 4
+    },
+    {
+      "id": "game.playing.supporting-the-puck-carrier",
+      "topic": "game.playing",
+      "name": "Supporting the puck carrier",
+      "u7Level": 4
+    },
+    {
+      "id": "game.playing.chasing-back",
+      "topic": "game.playing",
+      "name": "Chasing back",
+      "u7Level": 4
+    },
+    {
+      "id": "effort.effort.joining-in",
+      "topic": "effort.effort",
+      "name": "Joining in",
+      "u7Level": 2
+    },
+    {
+      "id": "effort.effort.getting-back-up-and-keeping-going",
+      "topic": "effort.effort",
+      "name": "Getting back up and keeping going",
+      "u7Level": 3
+    },
+    {
+      "id": "effort.effort.cheering-teammates-on",
+      "topic": "effort.effort",
+      "name": "Cheering teammates on",
+      "u7Level": 4
+    }
+  ]
+}
