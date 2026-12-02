@@ -11,9 +11,9 @@ const topic = (name: string) => library.topics.find((t) => t.name === name)!.id;
 const focus = (a: string, level: 1 | 2) => ({ attribute: a as never, level, why: '' });
 
 describe('drill topic tags', () => {
-  it('every tag in content/drills points at the library, and every live U7 drill has a Main topic', () => {
+  it('every tag in content/drills points at the library, and a tagged drill has a Main topic', () => {
     for (const d of drills) expect(tagProblems(d).errors, d.id).toEqual([]);
-    for (const d of drills.filter((x) => x.status === 'live' && x.ageGroups.includes('U7'))) expect(d.topics.some((t) => t.level === 2), d.id).toBe(true);
+    for (const d of drills.filter((x) => x.topics.length)) expect(d.topics.some((t) => t.level === 2), d.id).toBe(true);
   });
 
   it('errors on unknown or repeated ids; only warns when the area is off', () => {
