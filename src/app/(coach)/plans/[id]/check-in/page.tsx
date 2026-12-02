@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireTeam } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
-import { rateUnits, summarize } from '@/lib/plans/checkin';
+import { effectiveSkips, rateUnits, summarize } from '@/lib/plans/checkin';
 import { activeGroups, addMinutes, clock, groupLabel, todayUnits, withStationDrills } from '@/lib/plans/schema';
 import { initials } from '@/lib/plans/activity';
 import { CheckinForm } from './form';
@@ -26,7 +26,7 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
   const store = await getAppStore();
   const found = await store.getPractice(id);
   if (!found || found.teamId !== team.id) notFound();
-  const [drills, all, plans, coaches] = await Promise.all([store.libraryDrills(), store.teamCheckins(team.id), teamPractices(team.id), store.coachCount(team.id)]);
+  const [drills, all, plans, coaches, favorites] = await Promise.all([store.libraryDrills(), store.teamCheckins(team.id), teamPractices(team.id), store.coachCount(team.id), store.favorites(team.id).catch(() => ({}))]);
   const byId = new Map(drills.map((d) => [d.id, d]));
   const p = { ...found, blocks: withStationDrills(found.blocks, byId) };
   const units = rateUnits(p, team, byId);
@@ -212,6 +212,8 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
       units={units}
       initial={mine}
       groups={activeGroups(team).map((g) => ({ slot: g, label: groupLabel(team, g) }))}
+      skips={effectiveSkips(others).map((k) => ({ blockId: k.blockId, by: k.by }))}
+      starred={Object.keys(favorites)}
       others={others.map((c) => ({ initial: initials(c.editor), name: c.editor, overall: c.overall, steam: c.steam, ready: c.ready, marks: c.marks }))}
     />
   );

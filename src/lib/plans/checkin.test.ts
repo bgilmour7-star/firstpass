@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { drillSchema, type Drill } from '../drills/schema';
-import { cleanMarks, practiceOver, rateUnits, summarize, type Checkin } from './checkin';
+import { asRun, cleanMarks, effectiveSkips, practiceOver, rateUnits, summarize, type Checkin } from './checkin';
 import type { Block, Team } from './schema';
 
 const dir = join(__dirname, '../../../content/drills');
@@ -50,5 +50,61 @@ describe('check-in', () => {
     expect(practiceOver({ date: '2026-10-21', startTime: '18:00', minutes: 60 }, now)).toBe(true);
     expect(practiceOver({ date: '2026-10-21', startTime: '19:00', minutes: 60 }, now)).toBe(false);
     expect(practiceOver({ date: '2026-10-20', startTime: '18:00', minutes: 60 }, now)).toBe(true);
+  });
+
+  describe('skipped drills (shared)', () => {
+    const u = rateUnits(p, team, byId);
+    const mk = (editor: string, savedAt: string, key: string, rating: 'hit' | 'flop' | 'skipped' | 'ran', drillId = 'airplanes'): Checkin => ({ ...base, userId: editor, editor, savedAt, marks: [{ key, drillId, rating, reasons: [] }] });
+
+    it('keeps skipped and ran marks, with no reasons, and accepts a block id for a rotation', () => {
+      const m = cleanMarks([{ key: 'a', drillId: 'x', rating: 'skipped', reasons: ['waiting'] }, { key: 'r', drillId: 'x', rating: 'skipped', reasons: [] }, { key: 'g', drillId: 'x', rating: 'ran', reasons: [] }, { key: 'r', drillId: 'x', rating: 'hit', reasons: [] }], u);
+      expect(m.map((x) => [x.key, x.rating, x.reasons.length])).toEqual([['a', 'skipped', 0], ['r', 'skipped', 0], ['g', 'ran', 0]]);
+    });
+
+    it('an assistant marks skipped; the summary shows it by that coach, and the drill is not rated', () => {
+      const s = summarize([mk('Kara', '2026-10-20T19:00Z', 'a', 'skipped')], u);
+      expect(s.skipped.map((x) => [x.key, x.by])).toEqual([['a', 'Kara']]);
+      expect(s.hits).toEqual([]);
+      expect(s.flops).toEqual([]);
+    });
+
+    it('the latest saved mark wins: ran overrides skipped, a later skipped overrides ran', () => {
+      expect(effectiveSkips([mk('Kara', '2026-10-20T19:00Z', 'a', 'skipped'), mk('Brett', '2026-10-20T19:05Z', 'a', 'ran')])).toEqual([]);
+      expect(effectiveSkips([mk('Kara', '2026-10-20T19:00Z', 'a', 'ran'), mk('Brett', '2026-10-20T19:05Z', 'a', 'skipped')]).map((x) => x.by)).toEqual(['Brett']);
+    });
+
+    it('a later Big hit or Flopped means it ran', () => {
+      expect(effectiveSkips([mk('Kara', '2026-10-20T19:00Z', 'a', 'skipped'), mk('Brett', '2026-10-20T19:05Z', 'a', 'hit')])).toEqual([]);
+      const s = summarize([mk('Kara', '2026-10-20T19:00Z', 'a', 'skipped'), mk('Brett', '2026-10-20T19:05Z', 'a', 'flop')], u);
+      expect(s.skipped).toEqual([]);
+      expect(s.flops.map((x) => x.key)).toEqual(['a']);
+    });
+
+    it('two saves at the same moment: the later one in the list wins, same answer every time', () => {
+      const x = [mk('Kara', '2026-10-20T19:00Z', 'a', 'skipped'), mk('Brett', '2026-10-20T19:00Z', 'a', 'ran')];
+      expect(effectiveSkips(x)).toEqual([]);
+      expect(effectiveSkips([...x].reverse()).map((y) => y.by)).toEqual(['Kara']);
+    });
+
+    it('a rotation is skipped as a whole block, listed once', () => {
+      const s = summarize([mk('Kara', '2026-10-20T19:00Z', 'r', 'skipped', 'rotation-backwards-day')], u);
+      expect(s.skipped.map((x) => x.key)).toEqual(['r:A']);
+    });
+
+    it('old check-ins without skipped marks summarize as before', () => {
+      const s = summarize([mk('Brett', '', 'g', 'hit', 'game-garbage-trucks')], u);
+      expect(s.skipped).toEqual([]);
+      expect(s.hits.map((x) => x.key)).toEqual(['g']);
+    });
+  });
+
+  describe('ice time as run', () => {
+    it('drops skipped blocks from the plan, and leaves practices nobody checked in on as planned', () => {
+      const plans = [{ id: 'p', blocks }, { id: 'other', blocks }];
+      const skip: Checkin = { ...base, userId: 'k', editor: 'Kara', savedAt: '2026-10-20T19:00Z', marks: [{ key: 'a', drillId: 'airplanes', rating: 'skipped', reasons: [] }, { key: 'r', drillId: 'rotation-backwards-day', rating: 'skipped', reasons: [] }] };
+      const out = asRun(plans, [skip]);
+      expect(out[0].blocks.map((b) => b.id)).toEqual(['w', 'g']);
+      expect(out[1].blocks.map((b) => b.id)).toEqual(['a', 'w', 'r', 'g']);
+    });
   });
 });

@@ -36,6 +36,7 @@ export function drillFeedback(checkins: Checkin[], dates: Map<string, string>, a
     const date = dates.get(c.practiceId);
     if (!date || date >= asOf) continue;
     for (const m of c.marks) {
+      if (m.rating !== 'hit' && m.rating !== 'flop') continue; // skipped/ran aren't opinions about the drill
       const byPractice = per.get(m.drillId) ?? new Map();
       per.set(m.drillId, byPractice);
       const v = byPractice.get(date) ?? { kinds: new Set(), reasons: new Set(), by: new Set() };

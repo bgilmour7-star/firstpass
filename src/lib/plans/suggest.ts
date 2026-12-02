@@ -1,5 +1,5 @@
 import { levelCount, type Drill } from '../drills/schema';
-import type { Checkin, RateUnit } from './checkin';
+import { effectiveSkips, type Checkin, type RateUnit } from './checkin';
 import type { DrillFeedback } from './feedback';
 import { activeGroups, blockLevels, groupLabel, practiceFocus, type Block, type Team } from './schema';
 import { mainSkill } from './variety';
@@ -17,6 +17,7 @@ import { mainSkill } from './variety';
 //   Got bored from a drill         put a fun game before it
 //   Got tired from a drill         put a water break before it
 //   Big hit                        never suggested away; listed as staying
+//   A planned drill was skipped    swap it in for a block of the same kind (once: skipped twice in a row isn't offered)
 //   A season goal is behind        swap ONE drill in a skill that's over its share for a known drill
 //                                  whose Main is the goal's skill (decision 0030, after the rest)
 //
@@ -74,6 +75,8 @@ export type SuggestInput = {
   /** `now` and `expected` (the score the goal's line asks for this month) order goals furthest behind first. */
   goals?: { attribute: string; behind: boolean; now?: number | null; expected?: number | null; target?: number }[];
   targets?: Record<string, number>;
+  /** Drill ids skipped at the practice before `last`: a drill skipped twice in a row isn't offered again. */
+  skippedBefore?: Set<string>;
 };
 
 export type SuggestResult = {
@@ -131,6 +134,7 @@ export function suggestions(i: SuggestInput): SuggestResult {
   const marks = new Map<string, { flop: Set<string>; hit: Set<string>; reasons: Set<string> }>();
   for (const c of i.checkins)
     for (const m of c.marks) {
+      if (m.rating !== 'hit' && m.rating !== 'flop') continue;
       const u = unitByKey.get(m.key);
       if (!u || u.zone) continue;
       const v = marks.get(m.drillId) ?? { flop: new Set(), hit: new Set(), reasons: new Set() };
@@ -256,6 +260,39 @@ export function suggestions(i: SuggestInput): SuggestResult {
         title: `${groups} ready for harder.`,
         detail: `Add Level ${pick.next}: everyone does ${lv.length > 1 ? `Levels ${lv.join(' and ')}` : `Level ${lv[0]}`}, then ${(pick.d.levels[pick.next - 2]?.name ?? 'the next level').replace(/^./, (c) => c.toLowerCase())}.${each >= 2 ? ` ${each} min each.` : ''}`,
         short: `${pick.d.funName} · add Level ${pick.next}`,
+      });
+    }
+  }
+
+  // --- A planned drill that never ran: offer it again in place of one block of the same kind.
+  if (out.length < MAX_SUGGESTIONS) {
+    const by = new Map(effectiveSkips(i.checkins).map((k) => [k.blockId, k.by]));
+    const inPlan = new Set(i.blocks.flatMap((b) => (b.kind === 'activity' ? [] : [b.drillId ?? ''])));
+    for (const u of i.units) {
+      if (out.length >= MAX_SUGGESTIONS) break;
+      const who = by.get(u.key.split(':')[0]);
+      const d = i.byId.get(u.drillId);
+      if (who === undefined || u.zone || !d || inPlan.has(d.id) || i.skippedBefore?.has(d.id) || i.feedback[d.id]?.warn) continue;
+      if ((i.pool && !i.pool.some((x) => x.id === d.id)) || !i.pool && !i.byId.has(d.id)) continue;
+      const main = mainSkill(d);
+      const cands = i.blocks
+        .filter((b): b is Extract<Block, { kind: 'drill' }> => b.kind === 'drill' && !taken.has(b.id))
+        .map((b) => ({ b, cur: i.byId.get(b.drillId) }))
+        .filter((x): x is { b: Extract<Block, { kind: 'drill' }>; cur: Drill } => !!x.cur && x.cur.groupModel === d.groupModel && x.cur.part === d.part && Math.abs(x.b.minutes - d.minutes) <= 2 && !i.feedback[x.cur.id]?.loved)
+        .sort((x, y) => Number(mainSkill(y.cur) === main) - Number(mainSkill(x.cur) === main) || Math.abs(x.b.minutes - d.minutes) - Math.abs(y.b.minutes - d.minutes));
+      const t = cands[0];
+      if (!t) continue;
+      taken.add(t.b.id);
+      out.push({
+        key: `carry:${d.id}`,
+        blockId: t.b.id,
+        kind: 'swap',
+        by: [who],
+        title: `${d.funName} was planned but skipped.`,
+        detail: `${who} marked it skipped. Try it in place of ${t.cur.funName}:`,
+        drillId: d.id,
+        fits: ['Planned last time'],
+        short: `${d.funName} · swap`,
       });
     }
   }

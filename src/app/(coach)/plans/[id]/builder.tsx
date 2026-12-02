@@ -209,7 +209,7 @@ export function Builder({
   // one that's been acted on simply stops appearing; this visit remembers what was done, for Undo.
   const [applied, setApplied] = useState<Applied[]>([]);
   const [keptBy, setKeptBy] = useState<Map<string, string>>(() => new Map((suggest?.kept ?? []).map((k) => [k.key, k.editor])));
-  const sug = suggest ? suggestions({ blocks, last: suggest.last, checkins: suggest.checkins, units: suggest.units, byId, pool, known: knownSet, feedback, runs: suggest.runs, team, goals: suggest.goals?.list, targets: suggest.goals?.targets }) : { list: [], stays: [] };
+  const sug = suggest ? suggestions({ blocks, last: suggest.last, checkins: suggest.checkins, units: suggest.units, byId, pool, known: knownSet, feedback, runs: suggest.runs, skippedBefore: new Set(suggest.skippedBefore ?? []), team, goals: suggest.goals?.list, targets: suggest.goals?.targets }) : { list: [], stays: [] };
   const appliedKeys = new Set(applied.map((a) => a.key));
   const openSug = sug.list.filter((x) => !keptBy.has(x.key) && !appliedKeys.has(x.key));
   const keptSug = sug.list.filter((x) => keptBy.has(x.key)).map((x) => ({ ...x, editor: keptBy.get(x.key)! }));

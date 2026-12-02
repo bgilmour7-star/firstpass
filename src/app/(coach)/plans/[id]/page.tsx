@@ -4,7 +4,7 @@ import { getAppStore } from '@/lib/app/store';
 import { drillIds, withStationDrills } from '@/lib/plans/schema';
 import { Builder } from './builder';
 import { CheckinNudge } from './check-in/nudge';
-import { practiceOver, rateUnits } from '@/lib/plans/checkin';
+import { asRun, blockOf, effectiveSkips, practiceOver, rateUnits } from '@/lib/plans/checkin';
 import type { GoalSteer, SuggestContext } from './suggestions';
 import { progressState } from '@/lib/progress/load';
 import { getProgressStore } from '@/lib/progress/store';
@@ -27,7 +27,9 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   await store.markViewed(practice.id, coach.id).catch(() => undefined);
   const [all, drills, share, checkins, favorites, kept] = await Promise.all([teamPractices(team.id), store.libraryDrills(), store.activeShare(practice.id), store.teamCheckins(team.id).catch(() => []), store.favorites(team.id), store.keptSuggestions(practice.id).catch(() => [])]);
   // Drills the kids have done before this practice ("known"), for the New tag and the library drawer.
-  const earlier = all.filter((p) => p.id !== practice.id && p.date < practice.date).sort((a, b) => b.date.localeCompare(a.date));
+  // Skipped blocks never ran, so they don't make a drill "known" or count as a run.
+  const earlierPlanned = all.filter((p) => p.id !== practice.id && p.date < practice.date).sort((a, b) => b.date.localeCompare(a.date));
+  const earlier = asRun(earlierPlanned, checkins);
   const known = [...new Set(earlier.flatMap((p) => p.blocks.flatMap(drillIds)))];
   // For the drawer: when each drill last ran, and what ran in the last two practices ("not used lately").
   const lastRun: Record<string, string> = {};
@@ -49,13 +51,16 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   });
   const feedback: Record<string, DrillFeedback> = Object.fromEntries(fb);
   // Suggestions (decision 0022): from the check-ins on the practice just before this one, if it was in the last two weeks.
-  const last = earlier[0];
+  const last = earlierPlanned[0];
   const lastCheckins = last ? checkins.filter((c) => c.practiceId === last.id) : [];
   const runs: Record<string, number> = {};
   for (const p of earlier) for (const d of new Set(p.blocks.flatMap(drillIds))) runs[d] = (runs[d] ?? 0) + 1;
   // Season goals (decision 0030): a goal behind this month's target may suggest one swap, and the margin
   // shows this plan's share of drill time against what the goals ask for.
-  const goals = await seasonGoals(team, coach.id, all, byId);
+  const goals = await seasonGoals(team, coach.id, asRun(all, checkins), byId);
+  // Drills skipped at the practice before the last one: a second skip in a row isn't offered again.
+  const beforeLast = earlierPlanned[1] ? rateUnits({ ...earlierPlanned[1], blocks: withStationDrills(earlierPlanned[1].blocks, byId) }, team, byId) : [];
+  const skippedBefore = earlierPlanned[1] ? effectiveSkips(checkins.filter((c) => c.practiceId === earlierPlanned[1].id)).flatMap((k) => beforeLast.filter((u) => blockOf(u.key) === k.blockId).map((u) => u.drillId)) : [];
   const suggest: SuggestContext | null =
     last && lastCheckins.length && (Date.parse(practice.date) - Date.parse(last.date)) / 864e5 <= 14
       ? {
@@ -63,6 +68,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
           checkins: lastCheckins,
           units: rateUnits({ ...last, blocks: withStationDrills(last.blocks, byId) }, team, byId),
           runs,
+          skippedBefore,
           kept,
           day: new Date(`${last.date}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'long' }),
           goals,
