@@ -7,6 +7,7 @@ import { getAppStore } from '@/lib/app/store';
 import { getProgressStore } from '@/lib/progress/store';
 import { practiceSchema, type Practice, type Team } from '@/lib/plans/schema';
 import { startPlan as startPlanFor } from '@/lib/plans/start-plan';
+import { PRACTICE_TYPES, type PracticeType } from '@/lib/plans/practice-type';
 import { SESSION_MS, describeChange, type Snapshot } from '@/lib/plans/activity';
 import type { AppStore } from '@/lib/app/store';
 import { checkinInput, cleanMarks, practiceOver, rateUnits } from '@/lib/plans/checkin';
@@ -40,7 +41,7 @@ async function logEdit(store: AppStore, coach: { id: string; name: string }, bef
 }
 
 /** A new plan starts as a copy of the most recent one before it, or ready to run (decisions 0023, 0026). */
-async function startPlan(team: Team, coachId: string, at: { date: string; startTime: string; minutes?: number; ice?: Practice['ice'] }) {
+async function startPlan(team: Team, coachId: string, at: { date: string; startTime: string; minutes?: number; ice?: Practice['ice']; type?: PracticeType }) {
   return startPlanFor(await getAppStore(), team, coachId, at);
 }
 
@@ -61,7 +62,8 @@ export async function createPractice(formData: FormData) {
   const planned = new Set(plans.map((p) => p.id));
   const match = ice.find((x) => x.date === date && x.startTime === startTime && !x.cancelled && !(x.practiceId && planned.has(x.practiceId)));
   if (match) return planIceTime(match.id);
-  const { p, last } = await startPlan(team, coach.id, { date, startTime });
+  const asked = PRACTICE_TYPES.find((t) => t === formData.get('type'));
+  const { p, last } = await startPlan(team, coach.id, { date, startTime, type: asked });
   await logCreated(coach, p, last);
   revalidatePath('/plans');
   redirect(`/plans/${p.id}${last ? '?copied=' + last.date : ''}`);
@@ -75,7 +77,7 @@ export async function planIceTime(iceId: string) {
   if (!ice) redirect('/plans');
   if (ice.practiceId && (await store.getPractice(ice.practiceId))) redirect(`/plans/${ice.practiceId}`);
   const minutes = Math.min(120, Math.max(20, ice.minutes));
-  const { p, last } = await startPlan(team, coach.id, { date: ice.date, startTime: ice.startTime, minutes, ice: ice.sharedWith ? 'half' : undefined });
+  const { p, last } = await startPlan(team, coach.id, { date: ice.date, startTime: ice.startTime, minutes, ice: ice.sharedWith ? 'half' : undefined, type: ice.sharedWith ? 'shared' : undefined });
   await logCreated(coach, p, last);
   await store.setIceTime(ice.id, { practiceId: p.id });
   revalidatePath('/plans');

@@ -9,6 +9,7 @@ import { practiceOver } from '@/lib/plans/checkin';
 import type { IceTime } from '@/lib/app/store';
 import { ignoreIceTime, planIceTime } from './actions';
 import { AddPractice } from './add-practice';
+import { typeFor } from '@/lib/plans/practice-type';
 import { DATE_WHY, nextPracticeDate } from '@/lib/plans/next-date';
 
 export const dynamic = 'force-dynamic';
@@ -118,7 +119,7 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
           <h1 className="text-[30px] font-extrabold leading-9 lg:text-[40px] lg:leading-[1.1]">Plans</h1>
           <p className="mt-1 text-sm text-ink-200 lg:text-base">{plans.length ? 'A new plan starts as a copy of the one before it.' : 'Your first practice comes ready to run. Change anything you like.'}</p>
         </div>
-        <AddPractice date={guess.date} startTime={guess.startTime} hint={`${DATE_WHY[guess.why].charAt(0).toUpperCase()}${DATE_WHY[guess.why].slice(1)}.`} copies={plans.length > 0} />
+        <AddPractice date={guess.date} startTime={guess.startTime} hint={`${DATE_WHY[guess.why].charAt(0).toUpperCase()}${DATE_WHY[guess.why].slice(1)}.`} copies={plans.length > 0} defaultType={typeFor(plans, guess.date)} />
       </div>
 
       {sync.status === 'error' && (

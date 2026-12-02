@@ -36,7 +36,7 @@ export type PlannedWhy = 'checkin' | 'open' | 'tap';
 export async function planNext(store: AppStore, team: Team, coach: { id: string; name: string }, target?: NextTarget | null, why: PlannedWhy = 'tap'): Promise<Practice | null> {
   const t = target === undefined ? await nextTarget(store, team) : target;
   if (!t) return null;
-  const { p, last } = await startPlan(store, team, coach.id, { date: t.date, startTime: t.startTime, minutes: t.minutes, ice: t.shared ? 'half' : undefined });
+  const { p, last } = await startPlan(store, team, coach.id, { date: t.date, startTime: t.startTime, minutes: t.minutes, ice: t.shared ? 'half' : undefined, type: t.shared ? 'shared' : undefined });
   if (t.iceId) await store.setIceTime(t.iceId, { practiceId: p.id });
   try {
     // Read after the coach's name on Plans: "Sam checked in, and Firstpass planned it from Sat, Nov 21".

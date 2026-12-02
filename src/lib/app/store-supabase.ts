@@ -11,7 +11,7 @@ import { logError } from '@/lib/errors';
 // Every query runs as the signed-in coach, so RLS limits it to their own team.
 
 type TeamRow = { id: string; name: string; age_group: string; groups: Team['groups']; coaches_on_ice: number; practice_minutes: number; ice: Team['ice']; new_drills_per_week: number; gear?: Team['gear'] | null; focus?: string[] | null; planning?: Team['planning'] | null };
-type PracticeRow = { id: string; team_id: string; date: string; start_time: string; minutes: number; ice: Practice['ice']; status: Practice['status']; blocks: Practice['blocks']; attendance?: Practice['attendance'] };
+type PracticeRow = { id: string; team_id: string; date: string; start_time: string; minutes: number; ice: Practice['ice']; status: Practice['status']; blocks: Practice['blocks']; attendance?: Practice['attendance']; type?: Practice['type'] | null };
 
 const toTeam = (r: TeamRow): Team =>
   teamSchema.parse({ id: r.id, name: r.name, ageGroup: r.age_group, groups: r.groups, coachesOnIce: r.coaches_on_ice, practiceMinutes: r.practice_minutes, ice: r.ice, newDrillsPerWeek: r.new_drills_per_week, gear: r.gear ?? {}, focus: r.focus ?? [], planning: r.planning ?? 'auto' });
@@ -31,7 +31,7 @@ const teamRow = (t: TeamSetup & { name?: string }) => ({
 });
 const missingColumn = (m: string) => /\b(gear|focus|planning)\b|schema cache/i.test(m);
 const toPractice = (r: PracticeRow): Practice =>
-  practiceSchema.parse({ id: r.id, teamId: r.team_id, date: r.date, startTime: r.start_time.slice(0, 5), minutes: r.minutes, ice: r.ice, status: r.status, blocks: r.blocks, attendance: r.attendance ?? null });
+  practiceSchema.parse({ id: r.id, teamId: r.team_id, date: r.date, startTime: r.start_time.slice(0, 5), minutes: r.minutes, ice: r.ice, status: r.status, blocks: r.blocks, attendance: r.attendance ?? null, type: r.type ?? 'skills' });
 
 export class SupabaseAppStore implements AppStore {
   async myTeams(userId: string): Promise<MyTeam[]> {
@@ -121,18 +121,24 @@ export class SupabaseAppStore implements AppStore {
   }
   async createPractice(p: NewPractice, userId: string) {
     const db = await supabaseServer();
-    const { data, error } = await db
-      .from('practices')
-      .insert({ team_id: p.teamId, date: p.date, start_time: p.startTime, minutes: p.minutes, ice: p.ice, status: p.status, blocks: p.blocks, created_by: userId })
-      .select('*')
-      .single();
+    const row = { team_id: p.teamId, date: p.date, start_time: p.startTime, minutes: p.minutes, ice: p.ice, status: p.status, blocks: p.blocks, created_by: userId };
+    let { data, error } = await db.from('practices').insert({ ...row, type: p.type }).select('*').single();
+    if (error && /\btype\b/.test(error.message)) {
+      // The practice type migration hasn't run yet: create the plan as a skills practice.
+      logError('[store] practices.type missing; run supabase/migrations/20261203000000_practice_type.sql');
+      ({ data, error } = await db.from('practices').insert(row).select('*').single());
+    }
     if (error) throw error;
     return toPractice(data as PracticeRow);
   }
   async savePractice(p: Practice) {
     const db = await supabaseServer();
     const row = { date: p.date, start_time: p.startTime, minutes: p.minutes, ice: p.ice, status: p.status, blocks: p.blocks, attendance: p.attendance, updated_at: new Date().toISOString() };
-    let { error } = await db.from('practices').update(row).eq('id', p.id);
+    let { error } = await db.from('practices').update({ ...row, type: p.type }).eq('id', p.id);
+    if (error && /\btype\b/.test(error.message)) {
+      logError('[store] practices.type missing; run supabase/migrations/20261203000000_practice_type.sql');
+      ({ error } = await db.from('practices').update(row).eq('id', p.id));
+    }
     if (error && /attendance/.test(error.message)) {
       // The attendance migration hasn't run yet: save the plan anyway, without today's groups.
       logError('[store] practices.attendance missing; run supabase/migrations/20261015000000_attendance.sql');
