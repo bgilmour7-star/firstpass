@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "draft": true,
+  "phases": [
+    {
+      "id": "ph_nabhag",
+      "name": "Find your feet"
+    },
+    {
+      "id": "ph_py6h3v",
+      "name": "Go and stop"
+    },
+    {
+      "id": "ph_e76w47",
+      "name": "Meet the puck"
+    },
+    {
+      "id": "ph_avc9vb",
+      "name": "Back and around"
+    },
+    {
+      "id": "ph_8kpepf",
+      "name": "Pass it on"
+    },
+    {
+      "id": "ph_x6a2ds",
+      "name": "Quick feet"
+    }
+  ],
+  "themes": [
+    {
+      "id": "th_b98z5s",
+      "phase": "ph_nabhag",
+      "topic": "tp_smb857",
+      "name": "Stand tall",
+      "teaches": "Ready stance, knees bent, and staying up on two feet."
+    },
+    {
+      "id": "th_963pt8",
+      "phase": "ph_nabhag",
+      "topic": "tp_zt8yhy",
+      "name": "Lean on your edges",
+      "teaches": "Pushing and gliding on the inside and outside edges."
+    },
+    {
+      "id": "th_3vcz6j",
+      "phase": "ph_py6h3v",
+      "topic": "tp_a2hdjn",
+      "name": "Hold the glide",
+      "teaches": "Pushing off, then coasting on one foot and two."
+    },
+    {
+      "id": "th_rbc3a5",
+      "phase": "ph_py6h3v",
+      "topic": "tp_3nz9kv",
+      "name": "Push and go",
+      "teaches": "Powerful pushes and a quick start from standing still."
+    },
+    {
+      "id": "th_y8c9dj",
+      "phase": "ph_py6h3v",
+      "topic": "tp_v7k2kq",
+      "name": "Stop with control",
+      "teaches": "Snowplow and hockey stops, stopping on a signal."
+    },
+    {
+      "id": "th_4t7j7e",
+      "phase": "ph_e76w47",
+      "topic": "tp_hztmv6",
+      "name": "Own the puck",
+      "teaches": "Handling the puck while standing and moving it side to side."
+    },
+    {
+      "id": "th_9zaesj",
+      "phase": "ph_e76w47",
+      "topic": "tp_h479ec",
+      "name": "Carry it along",
+      "teaches": "Keeping the puck close while skating with your head up."
+    },
+    {
+      "id": "th_d7qgpr",
+      "phase": "ph_e76w47",
+      "topic": "tp_emyp3p",
+      "name": "Aim and sweep",
+      "teaches": "Sweeping the puck at the net with a pass-and-shoot rhythm."
+    },
+    {
+      "id": "th_zqctvk",
+      "phase": "ph_avc9vb",
+      "topic": "tp_k3886z",
+      "name": "Skate backward",
+      "teaches": "C-cuts and backward strides, looking over your shoulder."
+    },
+    {
+      "id": "th_asce89",
+      "phase": "ph_avc9vb",
+      "topic": "tp_snavtk",
+      "name": "Turn both ways",
+      "teaches": "Turning left and right with knees bent."
+    },
+    {
+      "id": "th_sgvaxs",
+      "phase": "ph_8kpepf",
+      "topic": "tp_d3tzfp",
+      "name": "Pass to a partner",
+      "teaches": "Aiming a pass at a stick and sending it flat."
+    },
+    {
+      "id": "th_e8rfnj",
+      "phase": "ph_8kpepf",
+      "topic": "tp_d3tzfp",
+      "name": "Catch it, move it",
+      "teaches": "Cushioning a pass and getting it moving right away."
+    },
+    {
+      "id": "th_vsc8wf",
+      "phase": "ph_x6a2ds",
+      "topic": "tp_snavtk",
+      "name": "Cross over",
+      "teaches": "Crossing one foot over the other to turn fast."
+    },
+    {
+      "id": "th_bw3977",
+      "phase": "ph_x6a2ds",
+      "topic": "tp_snavtk",
+      "name": "Pivot around",
+      "teaches": "Switching from forward to backward and back without stopping."
+    }
+  ]
+}
