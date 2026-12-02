@@ -8,7 +8,7 @@ import { DiagramFlag, StatusPill } from '@/components/status';
 import { AGE_GROUPS, BLOCK_FOR, FOCUS_ATTRIBUTES, levelCount, levelOf, startLevelFor, type AgeGroup, GROUPS, MAX_LEVELS, firstSentenceOf, fromZones, shapeLabel, nextStatuses, PART_LABEL, PARTS, EFFORTS, EFFORT_LABEL, FORMATS, FORMAT_LABEL, type DiagramRequest, type Drill, type Status } from '@/lib/drills/schema';
 import type { DrillDetail } from '@/lib/drills/store';
 import { sameDrill } from '@/lib/drills/same';
-import { library } from '@/lib/skills/library';
+import { library, topicById } from '@/lib/skills/library';
 import { tagProblems } from '@/lib/skills/tags';
 import type { DrillRequest } from '@/lib/requests/schema';
 import { addReviewNote, closeDiagramRequest, moveStatus, requestDiagramChange, saveDrill } from '../actions';
@@ -412,12 +412,8 @@ export function DrillReview({ detail, asked = null }: { detail: DrillDetail; ask
             </>
           )}
 
-          <Section title="What it works on" hint="Main for one or two, Some for others.">
-            <FocusEditor value={draft.focus} onChange={(v) => set('focus', v)} error={errors.focus} />
-          </Section>
-
-          <Section title="Skill topics" hint="Which topics this drill teaches. Main for one or two, Some for others. Coaches see these as what a practice covers.">
-            <TopicsEditor drill={draft} onChange={(v) => set('topics', v)} error={errors.topics} />
+          <Section title="What it works on" hint="Main for one or two, Some for others. Pick a skill, then its topics.">
+            <FocusEditor drill={draft} onChange={(focus, topics) => setDraft((d) => ({ ...d, focus, topics }))} error={errors.focus} topicsError={errors.topics} />
           </Section>
 
           <Section title="Review notes" hint="For you and the head coach. Not shown to coaches.">
@@ -593,10 +589,20 @@ function ListEditor({ items, onChange, max, numbered, error, addLabel }: { items
 }
 
 type Focus = Drill['focus'];
-function FocusEditor({ value, onChange, error }: { value: Focus; onChange: (v: Focus) => void; error?: string }) {
+function FocusEditor({ drill, onChange: change, error, topicsError }: { drill: Drill; onChange: (focus: Focus, topics: Drill['topics']) => void; error?: string; topicsError?: string }) {
+  const value = drill.focus;
+  const topics = drill.topics;
+  const onChange = (v: Focus) => change(v, topics);
+  const topicLevel = (id: string) => (topics.find((t) => t.topic === id)?.level ?? 0) as 0 | 1 | 2;
+  function setTopic(id: string, level: 0 | 1 | 2) {
+    const rest = topics.filter((t) => t.topic !== id);
+    const next = level === 0 ? rest : [...rest, { topic: id, level }];
+    change(value, library.topics.flatMap((t) => next.filter((x) => x.topic === t.id)));
+  }
+  const { warnings } = tagProblems(drill);
   const levelOf = (a: string) => (value.find((f) => f.attribute === a)?.level ?? 0) as 0 | 1 | 2;
   function setLevel(a: (typeof FOCUS_ATTRIBUTES)[number], level: 0 | 1 | 2) {
-    if (level === 0) return onChange(value.filter((f) => f.attribute !== a));
+    if (level === 0) return change(value.filter((f) => f.attribute !== a), topics.filter((t) => topicById.get(t.topic)?.area !== a));
     const existing = value.find((f) => f.attribute === a);
     const next = existing ? value.map((f) => (f.attribute === a ? { ...f, level } : f)) : [...value, { attribute: a, level, why: '' }];
     onChange(FOCUS_ATTRIBUTES.flatMap((x) => next.filter((f) => f.attribute === x)));
@@ -632,47 +638,25 @@ function FocusEditor({ value, onChange, error }: { value: Focus; onChange: (v: F
               {f && (
                 <input aria-label={`Why ${a}`} placeholder="Why, in one line" className={`${input} py-1.5 text-sm`} value={f.why} onChange={(e) => onChange(value.map((x) => (x.attribute === a ? { ...x, why: e.target.value } : x)))} />
               )}
+              {l > 0 &&
+                library.topics
+                  .filter((t) => t.area === a)
+                  .map((t) => {
+                    const tl = topicLevel(t.id);
+                    return (
+                      <div key={t.id} className="flex flex-wrap items-center justify-between gap-2 border-l-2 border-border-100 pl-3">
+                        <span className={`text-sm ${tl === 2 ? 'font-bold' : tl === 1 ? 'font-medium' : 'text-ink-200'}`}>{t.name}</span>
+                        <div role="radiogroup" aria-label={`${t.name} topic`} className="inline-flex rounded-full border border-border-100 p-0.5">
+                          {(['None', 'Some', 'Main'] as const).map((w, i) => (
+                            <button key={w} type="button" role="radio" aria-checked={tl === i} onClick={() => setTopic(t.id, i as 0 | 1 | 2)} className={`min-h-7 rounded-full px-2.5 text-xs ${tl === i ? 'bg-ink-100 text-surface-100' : 'text-ink-200 hover:bg-surface-200'}`}>
+                              {w}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
             </div>
-          </div>
-        );
-      })}
-      {error && <span className="pt-1 text-xs font-medium text-flag-100">{error}</span>}
-    </div>
-  );
-}
-
-function TopicsEditor({ drill, onChange, error }: { drill: Drill; onChange: (v: Drill['topics']) => void; error?: string }) {
-  const value = drill.topics;
-  const levelOf = (id: string) => (value.find((t) => t.topic === id)?.level ?? 0) as 0 | 1 | 2;
-  function setLevel(id: string, level: 0 | 1 | 2) {
-    const rest = value.filter((t) => t.topic !== id);
-    const next = level === 0 ? rest : [...rest, { topic: id, level }];
-    onChange(library.topics.flatMap((t) => next.filter((x) => x.topic === t.id)));
-  }
-  const { warnings } = tagProblems(drill);
-  return (
-    <div className="flex flex-col">
-      {FOCUS_ATTRIBUTES.map((area) => {
-        const topics = library.topics.filter((t) => t.area === area);
-        if (!topics.length) return null;
-        return (
-          <div key={area} className="border-t border-border-100 py-2">
-            <p className="pb-1 text-xs font-medium uppercase tracking-wide text-ink-200">{area}</p>
-            {topics.map((t) => {
-              const l = levelOf(t.id);
-              return (
-                <div key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-1">
-                  <span className={`text-sm ${l === 2 ? 'font-bold' : l === 1 ? 'font-medium' : 'text-ink-200'}`}>{t.name}</span>
-                  <div role="radiogroup" aria-label={`${t.name} topic`} className="inline-flex rounded-full border border-border-100 p-0.5">
-                    {(['None', 'Some', 'Main'] as const).map((w, i) => (
-                      <button key={w} type="button" role="radio" aria-checked={l === i} onClick={() => setLevel(t.id, i as 0 | 1 | 2)} className={`min-h-7 rounded-full px-2.5 text-xs ${l === i ? 'bg-ink-100 text-surface-100' : 'text-ink-200 hover:bg-surface-200'}`}>
-                        {w}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
           </div>
         );
       })}
@@ -680,6 +664,7 @@ function TopicsEditor({ drill, onChange, error }: { drill: Drill; onChange: (v: 
         <span key={w} className="pt-1 text-xs text-ink-200">{w}</span>
       ))}
       {error && <span className="pt-1 text-xs font-medium text-flag-100">{error}</span>}
+      {topicsError && <span className="pt-1 text-xs font-medium text-flag-100">{topicsError}</span>}
     </div>
   );
 }
