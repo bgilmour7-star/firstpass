@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
+import { tagProblems } from '@/lib/skills/tags';
 import { getDrillStore } from '@/lib/drills/store';
 import { STATUSES, canMove, drillSchema, groupModelProblem, type Status } from '@/lib/drills/schema';
 import { getRequestStore } from '@/lib/requests/store';
@@ -19,6 +20,8 @@ export async function saveDrill(input: unknown): Promise<ActionResult> {
     for (const i of parsed.error.issues) fields[i.path.join('.') || 'form'] ??= i.message;
     return { ok: false, error: 'Some fields need fixing before this can be saved.', fields };
   }
+  const tagErrors = tagProblems(parsed.data).errors;
+  if (tagErrors.length) return { ok: false, error: 'Some fields need fixing before this can be saved.', fields: { topics: tagErrors.join(' ') } };
   const store = await getDrillStore();
   const current = await store.get(parsed.data.id);
   if (!current) return { ok: false, error: 'This drill no longer exists.' };
