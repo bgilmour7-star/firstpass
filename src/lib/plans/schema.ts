@@ -121,6 +121,8 @@ export const practiceSchema = z.object({
   blocks: z.array(blockSchema).max(30),
   /** Who's here today. Null: the team's usual groups. */
   attendance: attendanceSchema.nullable().default(null),
+  /** Skills, Scrimmage or Shared ice (decision 0059). Older plans are Skills. */
+  type: z.enum(['skills', 'scrimmage', 'shared']).default('skills'),
 });
 
 /**
@@ -457,6 +459,15 @@ export function withStationDrills(blocks: Block[], drills: Map<string, Pick<Dril
 /** The next practice starts as a copy of the last one (design decision): same blocks, fresh ids. */
 export function copyBlocks(blocks: Block[]): Block[] {
   return blocks.map((b) => ({ ...structuredClone(b), id: newId() }));
+}
+
+/** A first scrimmage plan when there's no earlier scrimmage to copy: short warm-up, mostly games. */
+export function scrimmageBlocks(minutes: number): Block[] {
+  const blocks: Block[] = [newActivity('free_skate', 5) as Block, newActivity('water', 3) as Block];
+  const left = minutes - totalMinutes(blocks) - 5;
+  if (left > 0) blocks.push(newActivity('scrimmage', left) as Block);
+  blocks.push({ ...newActivity('huddle', 5), title: 'Huddle & shout-outs' } as Block);
+  return blocks;
 }
 
 /** A sensible first plan when there's nothing to copy. */

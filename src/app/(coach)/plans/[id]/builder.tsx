@@ -37,6 +37,7 @@ import {
   type Team,
   type Zone,
 } from '@/lib/plans/schema';
+import { PRACTICE_TYPES, PRACTICE_TYPE_LABEL } from '@/lib/plans/practice-type';
 import { deletePractice, goalSuggestionTaken, keepSuggestion, savePractice } from '../actions';
 import { RotationCard, StationsCard } from './blocks';
 import { FORMAT_NAME, FormatIcon, LevelChips, formatWhat } from '@/components/drill-format';
@@ -659,7 +660,7 @@ export function Builder({
             <button type="button" onClick={() => setDetailsOpen(true)} className="flex min-w-0 flex-col items-start text-left" aria-label="Date, time and ice">
               <span className="font-display text-xl font-extrabold leading-6">{day(plan.date)}</span>
               <span className="truncate text-[13px] text-ink-200">
-                {clock(plan.startTime)}–{clock(addMinutes(plan.startTime, plan.minutes))} · {plan.ice === 'half' ? 'Half ice' : 'Full ice'} · {saved}
+                {clock(plan.startTime)}–{clock(addMinutes(plan.startTime, plan.minutes))} · {plan.ice === 'half' ? 'Half ice' : 'Full ice'}{plan.type !== 'skills' ? ` · ${PRACTICE_TYPE_LABEL[plan.type]}` : ''} · {saved}
               </span>
             </button>
             {attChip}
@@ -709,7 +710,7 @@ export function Builder({
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-200">
           {attChip}
           <span>
-            {clock(plan.startTime)} · {plan.ice === 'half' ? 'Half ice' : 'Full ice'} · {saved}
+            {clock(plan.startTime)} · {plan.ice === 'half' ? 'Half ice' : 'Full ice'}{plan.type !== 'skills' ? ` · ${PRACTICE_TYPE_LABEL[plan.type]}` : ''} · {saved}
           </span>
         </div>
         {startNote('text-xs')}
@@ -1595,6 +1596,15 @@ function DetailsDialog({ plan, setPlan, onClose }: { plan: Practice; setPlan: Re
                 }))
               }
             />
+          </Field>
+          <Field label="Type">
+            <select className={input} value={plan.type} onChange={(e) => setPlan((p) => ({ ...p, type: e.target.value as Practice['type'] }))}>
+              {PRACTICE_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {PRACTICE_TYPE_LABEL[t]}
+                </option>
+              ))}
+            </select>
           </Field>
           <Field label="Ice">
             <select
