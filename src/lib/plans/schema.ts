@@ -167,6 +167,8 @@ export const teamSchema = z.object({
   focus: z.array(z.enum(FOCUS_ATTRIBUTES)).max(2).default([]),
   /** When something changes (who's here, a check-in): update the plan for us, or ask first (decision 0046). */
   planning: z.enum(['auto', 'ask']).default('auto'),
+  /** Where the season started: a theme and the date it began (16.3). Null: no season set. The rest is worked out from practices run. */
+  season: z.object({ theme: z.string().regex(/^th_[a-z0-9]{6}$/), since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).nullable().default(null),
 });
 
 export type Block = z.infer<typeof blockSchema>;
