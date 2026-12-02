@@ -451,5 +451,15 @@
       }
     ]
   },
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_a2hdjn",
+      "level": 2
+    },
+    {
+      "topic": "tp_k3886z",
+      "level": 1
+    }
+  ]
 }
