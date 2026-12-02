@@ -4,7 +4,7 @@ import { requireTeam } from '@/lib/auth';
 import { planIfDue } from '@/lib/plans/plan-next';
 import { getAppStore } from '@/lib/app/store';
 import { blockMinutes, clock, drillIds, todayUnits } from '@/lib/plans/schema';
-import { practiceOver } from '@/lib/plans/checkin';
+import { asRun, practiceOver } from '@/lib/plans/checkin';
 import { seasonSoFar } from '@/lib/plans/team-summary';
 import { todayLocal } from '@/lib/calendar/sync';
 import { nextUp } from '@/lib/home/next-up';
@@ -54,7 +54,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const ready = progress?.kind === 'ready' ? progress : null;
   // Season goals as this coach can see them (decision 0030): pace from the newest report they've unlocked.
   const goalList = ready ? await (await getProgressStore()).goals(team.id).catch(() => []) : [];
-  const goalViews = ready && goalList.length ? goalsView(goalList, ready.rounds, ready.scores, coach.id, practices, byId, today).goals : [];
+  const goalViews = ready && goalList.length ? goalsView(goalList, ready.rounds, ready.scores, coach.id, asRun(practices, checkins), byId, today).goals : [];
   const up = nextUp({
     userId: coach.id,
     now,

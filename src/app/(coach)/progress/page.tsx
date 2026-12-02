@@ -1,3 +1,4 @@
+import { asRun } from '@/lib/plans/checkin';
 import Link from 'next/link';
 import { requireTeam } from '@/lib/auth';
 import { progressState, reportFor, visible } from '@/lib/progress/load';
@@ -33,7 +34,9 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   if (canSee && !scored) await (await getProgressStore()).recordView(round.id);
   // Season goals (decision 0030, part C): on the latest report, with pace and ice time.
   const app = await getAppStore();
-  const [goals, practices, drills] = await Promise.all([(await getProgressStore()).goals(team.id).catch(() => []), teamPractices(team.id).catch(() => []), app.libraryDrills().catch(() => [])]);
+  const [goals, planned, drills, checkins] = await Promise.all([(await getProgressStore()).goals(team.id).catch(() => []), teamPractices(team.id).catch(() => []), app.libraryDrills().catch(() => []), app.teamCheckins(team.id).catch(() => [])]);
+  // Ice time counts what ran: blocks the coaches marked skipped count as zero.
+  const practices = asRun(planned, checkins);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
   const gv = goals.length ? goalsView(goals, state.rounds, state.scores, coach.id, practices, new Map(drills.map((d) => [d.id, d])), today) : null;
   const nextPlan = [...practices].filter((p) => p.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];

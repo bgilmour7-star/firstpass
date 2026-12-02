@@ -3,8 +3,9 @@
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Group } from '@/lib/drills/schema';
-import { OVERALL, OVERALL_LABEL, REASONS, REASON_LABEL, STEAM, STEAM_LABEL, type Checkin, type CheckinInput, type Mark, type RateUnit } from '@/lib/plans/checkin';
+import { OVERALL, OVERALL_LABEL, REASONS, REASON_LABEL, STEAM, STEAM_LABEL, blockOf, type Checkin, type CheckinInput, type Mark, type RateUnit } from '@/lib/plans/checkin';
 import { saveCheckin } from '../../actions';
+import { setTeamFavorite } from '../../../drills/actions';
 
 type Other = { initial: string; name: string; overall: Checkin['overall']; steam: Checkin['steam']; ready: string[]; marks: Mark[] };
 
@@ -19,6 +20,8 @@ export function CheckinForm({
   initial,
   groups,
   others,
+  skips,
+  starred,
 }: {
   practiceId: string;
   day: string;
@@ -29,11 +32,27 @@ export function CheckinForm({
   /** The team's groups in use, easiest first, with the team's names for them (decision 0026). */
   groups: { slot: Group; label: string }[];
   others: Other[];
+  /** Blocks other coaches already marked skipped (the latest word, see effectiveSkips). Prefilled here so nobody does it twice. */
+  skips: { blockId: string; by: string }[];
+  /** Drill ids the team has starred. */
+  starred: string[];
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState('');
   const [noteOpen, setNoteOpen] = useState(Boolean(initial?.note));
+  const skipBy = useMemo(() => new Map(skips.map((x) => [x.blockId, x.by])), [skips]);
+  // Start from my own marks; where I haven't answered a skipped block, take on what a co-coach said.
+  const startMarks = useMemo(() => {
+    const mine = initial?.marks ?? [];
+    const pre = skips.flatMap((k) => {
+      if (mine.some((m) => blockOf(m.key) === k.blockId && (m.rating === 'skipped' || m.rating === 'ran' || m.key === k.blockId))) return [];
+      const u = units.find((x) => blockOf(x.key) === k.blockId);
+      return u ? [{ key: k.blockId, drillId: u.drillId, rating: 'skipped' as const, reasons: [] }] : [];
+    });
+    return [...mine, ...pre];
+  }, [initial, skips, units]);
+  const [stars, setStars] = useState<Set<string>>(() => new Set(starred));
   const [c, setC] = useState<CheckinInput>({
     overall: initial?.overall ?? null,
     steam: initial?.steam ?? null,
@@ -41,15 +60,43 @@ export function CheckinForm({
     steamFrom: initial?.steamFrom ?? null,
     ready: initial?.ready ?? [],
     note: initial?.note ?? '',
-    marks: initial?.marks ?? [],
+    marks: startMarks,
   });
   const mark = (key: string) => c.marks.find((m) => m.key === key);
   const setMark = (u: RateUnit, rating: Mark['rating']) =>
     setC((x) => {
       const cur = x.marks.find((m) => m.key === u.key);
       const rest = x.marks.filter((m) => m.key !== u.key);
-      return { ...x, marks: cur?.rating === rating ? rest : [...rest, { key: u.key, drillId: u.drillId, rating, reasons: [] }] };
+      // Taking back a "skipped" that a co-coach marked means "it ran", so the save says so.
+      if (cur?.rating === rating) return { ...x, marks: rating === 'skipped' && skipBy.has(blockOf(u.key)) ? [...rest, { key: u.key, drillId: u.drillId, rating: 'ran' as const, reasons: [] }] : rest };
+      return { ...x, marks: [...rest, { key: u.key, drillId: u.drillId, rating, reasons: [] }] };
     });
+  const skipBlock = (blockId: string, drillId: string) =>
+    setC((x) => {
+      const cur = x.marks.find((m) => m.key === blockId);
+      const rest = x.marks.filter((m) => m.key !== blockId);
+      if (cur?.rating === 'skipped') return { ...x, marks: skipBy.has(blockId) ? [...rest, { key: blockId, drillId, rating: 'ran' as const, reasons: [] }] : rest };
+      return { ...x, marks: [...rest, { key: blockId, drillId, rating: 'skipped' as const, reasons: [] }] };
+    });
+  const toggleStar = async (drillId: string) => {
+    const on = !stars.has(drillId);
+    setStars((s0) => {
+      const n = new Set(s0);
+      if (on) n.add(drillId);
+      else n.delete(drillId);
+      return n;
+    });
+    const r = await setTeamFavorite(drillId, on);
+    if (!r.ok) {
+      setError(r.error);
+      setStars((s0) => {
+        const n = new Set(s0);
+        if (on) n.delete(drillId);
+        else n.add(drillId);
+        return n;
+      });
+    }
+  };
   const toggleReason = (key: string, r: Mark['reasons'][number]) =>
     setC((x) => ({ ...x, marks: x.marks.map((m) => (m.key === key ? { ...m, reasons: m.reasons.includes(r) ? m.reasons.filter((y) => y !== r) : [...m.reasons, r] } : m)) }));
   const by = (pick: (o: Other) => boolean) => others.filter(pick).map((o) => o.initial);
@@ -59,10 +106,10 @@ export function CheckinForm({
 
   // Group the rotation zones under their rotation's name.
   const rows = useMemo(() => {
-    const out: ({ head: string; time: string } | RateUnit)[] = [];
+    const out: ({ head: string; time: string; blockId: string; drillId: string } | RateUnit)[] = [];
     let group = '';
     for (const u of units) {
-      if (u.zone && u.group !== group) out.push({ head: u.group ?? 'Rotation', time: u.time });
+      if (u.zone && u.group !== group) out.push({ head: u.group ?? 'Rotation', time: u.time, blockId: blockOf(u.key), drillId: u.drillId });
       group = u.zone ? (u.group ?? '') : '';
       out.push(u);
     }
@@ -128,39 +175,78 @@ export function CheckinForm({
 
       <section className="border-t border-border-100 py-4">
         <h2 className="mb-1 font-display text-lg font-bold">
-          Any standouts? <span className="ml-1 font-body text-[13px] font-normal text-ink-200">Everything else counts as OK.</span>
+          How did each drill go? <span className="ml-1 font-body text-[13px] font-normal text-ink-200">Nothing marked counts as OK.</span>
         </h2>
         {units.length === 0 ? (
           <p className="text-sm text-ink-200">This plan had no drills to rate.</p>
         ) : (
           <ul className="flex flex-col">
-            {rows.map((r, i) =>
-              'head' in r ? (
-                <li key={`h${i}`} className="border-t border-border-100 pt-2.5 font-display text-[15px] font-semibold first:border-t-0">
-                  {r.head}
-                  <span className="block font-mono text-[11px] font-medium text-ink-200">{r.time} · each zone</span>
-                </li>
-              ) : (
+            {rows.map((r, i) => {
+              if ('head' in r) {
+                const sk = mark(r.blockId)?.rating === 'skipped';
+                return (
+                  <li key={`h${i}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 border-t border-border-100 pt-2.5 first:border-t-0">
+                    <span className="font-display text-[15px] font-semibold">
+                      {r.head}
+                      <span className="block font-mono text-[11px] font-medium text-ink-200">
+                        {r.time} · each zone{sk && skipBy.get(r.blockId) && !initial?.marks.some((m) => m.key === r.blockId) ? ` · Skipped, marked by ${skipBy.get(r.blockId)}` : ''}
+                      </span>
+                    </span>
+                    <Choice pill on={sk} marks={by((o) => o.marks.some((m) => m.key === r.blockId && m.rating === 'skipped'))} onClick={() => skipBlock(r.blockId, r.drillId)}>
+                      Skipped
+                    </Choice>
+                  </li>
+                );
+              }
+              const rating = mark(r.key)?.rating;
+              const skipped = rating === 'skipped' || (!!r.zone && mark(blockOf(r.key))?.rating === 'skipped');
+              const prefilled = skipped && !r.zone && !initial?.marks.some((m) => m.key === r.key) ? skipBy.get(r.key) : undefined;
+              return (
                 <li key={r.key} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 py-2 ${r.zone ? '' : 'border-t border-border-100 first:border-t-0'}`}>
                   {r.zone ? (
-                    <span className="flex min-w-0 items-center gap-2 text-[14px] font-medium">
+                    <span className={`flex min-w-0 items-center gap-2 text-[14px] font-medium ${skipped ? 'text-ink-200' : ''}`}>
                       <span className="grid h-6 w-6 flex-none place-items-center rounded-full bg-ink-100 font-mono text-[11px] text-surface-100">{r.zone}</span>
                       <span className="truncate">{r.name}</span>
                     </span>
                   ) : (
                     <span className="min-w-0">
-                      <span className="block truncate font-display text-[15px] font-semibold">{r.name}</span>
-                      <span className="block font-mono text-[11px] text-ink-200">{r.time}</span>
+                      <span className={`block truncate font-display text-[15px] font-semibold ${skipped ? 'text-ink-200' : ''}`}>{r.name}</span>
+                      <span className="block font-mono text-[11px] text-ink-200">
+                        {r.time}
+                        {prefilled ? ` · Skipped, marked by ${prefilled}` : ''}
+                      </span>
                     </span>
                   )}
-                  <span className="flex gap-1.5" role="group" aria-label={r.name}>
-                    {(['hit', 'flop'] as const).map((k) => (
-                      <Choice key={k} pill on={mark(r.key)?.rating === k} marks={by((o) => o.marks.some((m) => m.key === r.key && m.rating === k))} onClick={() => setMark(r, k)}>
-                        {k === 'hit' ? 'Big hit' : 'Flopped'}
-                      </Choice>
-                    ))}
-                  </span>
-                  {mark(r.key)?.rating === 'flop' && (
+                  {!skipped || !r.zone ? (
+                    <span className="flex flex-wrap justify-end gap-1.5" role="group" aria-label={r.name}>
+                      {(['hit', 'flop'] as const).map((k) => (
+                        <Choice key={k} pill on={rating === k} marks={by((o) => o.marks.some((m) => m.key === r.key && m.rating === k))} onClick={() => setMark(r, k)}>
+                          {k === 'hit' ? 'Big hit' : 'Flopped'}
+                        </Choice>
+                      ))}
+                      {!r.zone && (
+                        <Choice pill on={rating === 'skipped'} marks={by((o) => o.marks.some((m) => m.key === r.key && m.rating === 'skipped'))} onClick={() => setMark(r, 'skipped')}>
+                          Skipped
+                        </Choice>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="text-[12px] text-ink-200">Skipped</span>
+                  )}
+                  {rating === 'hit' && (
+                    <button
+                      type="button"
+                      aria-pressed={stars.has(r.drillId)}
+                      onClick={() => toggleStar(r.drillId)}
+                      className={`col-span-2 flex min-h-11 items-center gap-2 text-[13px] ${stars.has(r.drillId) ? 'font-semibold text-ink-100' : 'text-rink-100'}`}
+                    >
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill={stars.has(r.drillId) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+                      </svg>
+                      {stars.has(r.drillId) ? 'Starred for the team' : 'Star for the team'}
+                    </button>
+                  )}
+                  {rating === 'flop' && (
                     <span className="col-span-2 flex flex-wrap gap-1.5 pb-1" role="group" aria-label={`Why ${r.name} flopped`}>
                       {REASONS.map((x) => {
                         const on = mark(r.key)!.reasons.includes(x);
@@ -179,8 +265,8 @@ export function CheckinForm({
                     </span>
                   )}
                 </li>
-              ),
-            )}
+              );
+            })}
           </ul>
         )}
       </section>

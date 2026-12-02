@@ -189,4 +189,34 @@ describe('the season goal rule (decision 0030)', () => {
     expect(at === -1 || at === full.list.length - 1).toBe(true);
     expect(full.list.filter((x) => x.source !== 'goal').length).toBeGreaterThan(0);
   });
+
+  describe('skipped drills carry over', () => {
+    const skip = (editor: string, key: string, drillId: string): Checkin => checkin(editor, { savedAt: '2026-10-17T19:00Z', marks: [{ key, drillId, rating: 'skipped', reasons: [] }] });
+    // Thursday's plan has already moved on from Snake in the Forest.
+    const without = thursday.map((b) => (b.id === 'n2' ? drill('n2', 'inside-out') : b)) as Block[];
+
+    it('offers a skipped drill once, naming who marked it, in place of a drill of the same kind', () => {
+      const r = run([skip('Kara', 'n', 'snake-in-the-forest')], { blocks: without });
+      const c = r.list.find((x) => x.key === 'carry:snake-in-the-forest');
+      expect(c?.drillId).toBe('snake-in-the-forest');
+      expect(c?.by).toEqual(['Kara']);
+      expect(c?.kind).toBe('swap');
+    });
+
+    it('does not offer it when it is already in the plan, or was skipped the time before too', () => {
+      expect(run([skip('Kara', 'n', 'snake-in-the-forest')]).list.some((x) => x.key.startsWith('carry:'))).toBe(false);
+      expect(run([skip('Kara', 'n', 'snake-in-the-forest')], { blocks: without, skippedBefore: new Set(['snake-in-the-forest']) }).list.some((x) => x.key.startsWith('carry:'))).toBe(false);
+    });
+
+    it('is not offered when a later coach says it ran', () => {
+      const ran = checkin('Brett', { savedAt: '2026-10-17T19:05Z', marks: [{ key: 'n', drillId: 'snake-in-the-forest', rating: 'ran', reasons: [] }] });
+      expect(run([skip('Kara', 'n', 'snake-in-the-forest'), ran], { blocks: without }).list.some((x) => x.key.startsWith('carry:'))).toBe(false);
+    });
+
+    it('never counts a skipped drill as a Big hit or a Flop', () => {
+      const r = run([skip('Kara', 'ski-racer', 'ski-racer')]);
+      expect(r.stays).not.toContain('Ski Racer');
+      expect(r.list.some((x) => x.title.startsWith('Flopped'))).toBe(false);
+    });
+  });
 });

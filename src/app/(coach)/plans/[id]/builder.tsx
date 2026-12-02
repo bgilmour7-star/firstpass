@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { Pips } from '@/components/ds';
-import { FOCUS_ATTRIBUTES, levelOf, startLevelFor, type Drill } from '@/lib/drills/schema';
+import { FOCUS_ATTRIBUTES, levelOf, startLevelFor, type Drill, type Group } from '@/lib/drills/schema';
 import {
   addMinutes,
   attendanceLabel,
@@ -22,7 +22,9 @@ import {
   rotationToday,
   startTimes,
   todayUnits,
+  groupLabel,
   groupLabels,
+  activeGroups,
   totalMinutes,
   unusedZones,
   zonesWithoutCoach,
@@ -209,7 +211,7 @@ export function Builder({
   // one that's been acted on simply stops appearing; this visit remembers what was done, for Undo.
   const [applied, setApplied] = useState<Applied[]>([]);
   const [keptBy, setKeptBy] = useState<Map<string, string>>(() => new Map((suggest?.kept ?? []).map((k) => [k.key, k.editor])));
-  const sug = suggest ? suggestions({ blocks, last: suggest.last, checkins: suggest.checkins, units: suggest.units, byId, pool, known: knownSet, feedback, runs: suggest.runs, team, goals: suggest.goals?.list, targets: suggest.goals?.targets }) : { list: [], stays: [] };
+  const sug = suggest ? suggestions({ blocks, last: suggest.last, checkins: suggest.checkins, units: suggest.units, byId, pool, known: knownSet, feedback, runs: suggest.runs, skippedBefore: new Set(suggest.skippedBefore ?? []), team, goals: suggest.goals?.list, targets: suggest.goals?.targets }) : { list: [], stays: [] };
   const appliedKeys = new Set(applied.map((a) => a.key));
   const openSug = sug.list.filter((x) => !keptBy.has(x.key) && !appliedKeys.has(x.key));
   const keptSug = sug.list.filter((x) => keptBy.has(x.key)).map((x) => ({ ...x, editor: keptBy.get(x.key)! }));
@@ -510,6 +512,21 @@ export function Builder({
     } else setChanged(null);
     setPlan((p) => ({ ...p, attendance: next }));
     setAttOpen(false);
+  };
+  // Who's here, inline: one tap changes a group's count for this practice only. When it would leave a
+  // rotation zone without a coach, nothing changes silently: the dialog opens with the change to look at.
+  const [attDraft, setAttDraft] = useState<Attendance | null | undefined>(undefined);
+  const step = (g: Group, delta: number) => {
+    const cur = plan.attendance ?? { counts: usualCounts(team), merges: [] };
+    const next: Attendance = { ...cur, counts: { ...cur.counts, [g]: Math.max(0, Math.min(30, (cur.counts[g] ?? 0) + delta)) } };
+    const after = todayUnits(team, next);
+    const hasRotation = blocks.some((b) => b.kind === 'rotation');
+    if (hasRotation && zonesWithoutCoach(team, next, after) > zonesWithoutCoach(team, plan.attendance, units)) {
+      setAttDraft(next);
+      setAttOpen(true);
+      return;
+    }
+    setAttendance(next);
   };
   const zonesOff = zonesWithoutCoach(team, plan.attendance, units);
   const runZones = () => setAttendance({ ...(plan.attendance ?? { counts: usualCounts(team), merges: [] }), groups: coachesToday(team, plan.attendance) });
@@ -869,16 +886,31 @@ export function Builder({
           {suggest?.goals && <GoalsPanel goals={suggest.goals} shares={planShares(blocks, byId, gc)} />}
           {suggest && <CheckinPanel day={suggest.day} open={[...openSug].sort((x, y) => blocks.findIndex((b) => b.id === x.blockId) - blocks.findIndex((b) => b.id === y.blockId))} applied={applied} kept={keptSug} stays={sug.stays} />}
           <PanelSec title="Who's here today" right={`${units.reduce((n, u) => n + u.skaters, 0)} skaters · ${coachesToday(team, plan.attendance)} coach${coachesToday(team, plan.attendance) === 1 ? '' : 'es'}`}>
-            <ul className="grid grid-cols-3 gap-2">
-              {units.map((u) => (
-                <li key={u.key} className="flex min-w-0 flex-col">
-                  <span className="font-mono text-xl font-medium leading-6">{u.skaters}</span>
-                  <span className="truncate text-[13px] text-ink-200">{u.label}</span>
-                </li>
-              ))}
+            <ul className="flex flex-col">
+              {activeGroups(team).map((g) => {
+                const n = (plan.attendance?.counts ?? usualCounts(team))[g] ?? 0;
+                const name = groupLabel(team, g);
+                return (
+                  <li key={g} className="flex min-h-11 items-center justify-between gap-2 border-t border-border-100 first:border-t-0">
+                    <span className="truncate text-[14px]">{name}</span>
+                    <span className="flex items-center gap-1">
+                      <button type="button" aria-label={`Fewer ${name}`} disabled={n <= 0} onClick={() => step(g, -1)} className="grid h-11 w-11 place-items-center rounded-full border border-border-100 text-lg hover:bg-surface-200 disabled:opacity-[var(--opacity-disabled)]">
+                        −
+                      </button>
+                      <span className="w-7 text-center font-mono text-[17px] font-medium tabular-nums" aria-live="polite">
+                        {n}
+                      </span>
+                      <button type="button" aria-label={`More ${name}`} onClick={() => step(g, 1)} className="grid h-11 w-11 place-items-center rounded-full border border-border-100 text-lg hover:bg-surface-200">
+                        +
+                      </button>
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
-            <button type="button" onClick={() => setAttOpen(true)} className="w-fit text-[13px] text-rink-100 hover:underline">
-              Change for today
+            <p className="text-[12px] text-ink-200">Changes this practice only. Rotations re-balance on their own.</p>
+            <button type="button" onClick={() => { setAttDraft(undefined); setAttOpen(true); }} className="w-fit text-[13px] text-rink-100 hover:underline">
+              Merge groups or coaches
             </button>
           </PanelSec>
           <PanelSec title="Focus" right={`${used} min`}>
@@ -1009,7 +1041,7 @@ export function Builder({
           onClose={closeDrill}
         />
       )}
-      {attOpen && <AttendanceDialog team={team} value={plan.attendance} preview={preview} onApply={setAttendance} onClose={() => setAttOpen(false)} />}
+      {attOpen && <AttendanceDialog team={team} value={attDraft !== undefined ? attDraft : plan.attendance} preview={preview} onApply={setAttendance} onClose={() => { setAttOpen(false); setAttDraft(undefined); }} />}
       {detailsOpen && <DetailsDialog plan={plan} setPlan={setPlan} onClose={() => setDetailsOpen(false)} />}
     </div>
     </OpenDrill.Provider>

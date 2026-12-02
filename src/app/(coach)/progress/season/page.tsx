@@ -1,3 +1,4 @@
+import { asRun } from '@/lib/plans/checkin';
 import Link from 'next/link';
 import { requireTeam } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
@@ -27,7 +28,8 @@ export default async function SeasonPage() {
       </div>
     );
   const app = await getAppStore();
-  const [goals, practices, drills] = await Promise.all([(await getProgressStore()).goals(team.id).catch(() => []), teamPractices(team.id).catch(() => []), app.libraryDrills().catch(() => [])]);
+  const [goals, planned, drills, checkins] = await Promise.all([(await getProgressStore()).goals(team.id).catch(() => []), teamPractices(team.id).catch(() => []), app.libraryDrills().catch(() => []), app.teamCheckins(team.id).catch(() => [])]);
+  const practices = asRun(planned, checkins);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
   const s = season(state.rounds, state.scores, coach.id, goals, practices, new Map(drills.map((d) => [d.id, d])), today, team.groups.filter((g) => !g.off).length || 3);
   const n = s.months.length;

@@ -19,7 +19,8 @@ export const markSchema = z.object({
   key: z.string().min(1).max(80),
   /** The drill, so its history follows it to future plans. */
   drillId: z.string().min(1),
-  rating: z.enum(['hit', 'flop']),
+  /** hit/flop rate the drill. skipped/ran say whether the block happened at all (shared, see effectiveSkips). */
+  rating: z.enum(['hit', 'flop', 'skipped', 'ran']),
   reasons: z.array(z.enum(REASONS)).max(REASONS.length).default([]),
 });
 
@@ -68,15 +69,47 @@ export function rateUnits(p: Pick<Practice, 'blocks' | 'startTime' | 'attendance
   return out;
 }
 
-/** Keep only marks that match the practice, with reasons only on Flopped. */
+/** The block a mark or unit belongs to: a rotation zone key is "blockId:station". */
+export const blockOf = (key: string) => key.split(':')[0];
+const isRating = (r: Mark['rating']) => r === 'hit' || r === 'flop';
+
+/** Keep only marks that match the practice, with reasons only on Flopped. Skipped/ran may name a whole block. */
 export function cleanMarks(marks: Mark[], units: RateUnit[]): Mark[] {
   const byKey = new Map(units.map((u) => [u.key, u]));
+  for (const u of units) if (!byKey.has(blockOf(u.key))) byKey.set(blockOf(u.key), u);
   const seen = new Set<string>();
   return marks.flatMap((m) => {
-    const u = byKey.get(m.key);
+    const u = isRating(m.rating) ? units.find((x) => x.key === m.key) : byKey.get(m.key);
     if (!u || seen.has(m.key)) return [];
     seen.add(m.key);
     return [{ key: m.key, drillId: u.drillId, rating: m.rating, reasons: m.rating === 'flop' ? [...new Set(m.reasons)] : [] }];
+  });
+}
+
+/**
+ * Whether a block was skipped is a fact about the practice, not an opinion, so any coach can
+ * record it and it is shared. For each block the latest saved mark among skipped/ran/hit/flop
+ * decides: the block counts as skipped only if that mark is "skipped" (a hit or flop means it ran).
+ */
+export function effectiveSkips(checkins: Pick<Checkin, 'marks' | 'editor' | 'savedAt'>[]): { blockId: string; by: string; savedAt: string }[] {
+  const latest = new Map<string, { rating: Mark['rating']; by: string; savedAt: string }>();
+  // Oldest first, so on equal times the later entry wins.
+  const sorted = checkins.map((c, i) => ({ c, i })).sort((a, b) => a.c.savedAt.localeCompare(b.c.savedAt) || a.i - b.i);
+  for (const { c } of sorted)
+    for (const m of c.marks) latest.set(blockOf(m.key), { rating: m.rating, by: c.editor, savedAt: c.savedAt });
+  return [...latest].filter(([, v]) => v.rating === 'skipped').map(([blockId, v]) => ({ blockId, by: v.by, savedAt: v.savedAt }));
+}
+
+/**
+ * Plans as they were actually run: blocks the coaches marked skipped count as zero minutes in ice time
+ * and season focus. A practice nobody checked in on counts as planned.
+ */
+export function asRun<P extends { id: string; blocks: Practice['blocks'] }>(practices: P[], checkins: Checkin[]): P[] {
+  const by = new Map<string, Checkin[]>();
+  for (const c of checkins) by.set(c.practiceId, [...(by.get(c.practiceId) ?? []), c]);
+  return practices.map((p) => {
+    const skipped = new Set(effectiveSkips(by.get(p.id) ?? []).map((k) => k.blockId));
+    return skipped.size ? { ...p, blocks: p.blocks.filter((b) => !skipped.has(b.id)) } : p;
   });
 }
 
@@ -84,6 +117,8 @@ export type CheckinSummary = {
   hits: RateUnit[];
   flops: (RateUnit & { reasons: string[]; by: string[] })[];
   split: RateUnit[];
+  /** Planned drills that never ran, with the coach who marked them. */
+  skipped: (RateUnit & { by: string })[];
   /** The earliest point any coach said they lost steam, and how. */
   lostSteam: { unit: RateUnit; how: 'bored' | 'tired' } | null;
   ready: string[];
@@ -98,8 +133,17 @@ export type CheckinSummary = {
  */
 export function summarize(checkins: Checkin[], units: RateUnit[], earlier: Checkin[] = []): CheckinSummary {
   const hits: RateUnit[] = [], flops: CheckinSummary['flops'] = [], split: RateUnit[] = [];
+  const skips = new Map(effectiveSkips(checkins).map((s) => [s.blockId, s.by]));
+  const skipped: CheckinSummary['skipped'] = [];
+  const seenBlocks = new Set<string>();
   for (const u of units) {
-    const marks = checkins.flatMap((c) => c.marks.filter((m) => m.key === u.key).map((m) => ({ m, by: c.editor })));
+    const sb = skips.get(blockOf(u.key));
+    if (sb !== undefined) {
+      if (!seenBlocks.has(blockOf(u.key))) skipped.push({ ...u, by: sb });
+      seenBlocks.add(blockOf(u.key));
+      continue;
+    }
+    const marks = checkins.flatMap((c) => c.marks.filter((m) => m.key === u.key && isRating(m.rating)).map((m) => ({ m, by: c.editor })));
     if (!marks.length) continue;
     const kinds = new Set(marks.map((x) => x.m.rating));
     if (kinds.size > 1) split.push(u);
@@ -115,6 +159,7 @@ export function summarize(checkins: Checkin[], units: RateUnit[], earlier: Check
     hits,
     flops,
     split,
+    skipped,
     lostSteam: steam ? { unit: units[order.get(steam.steamFrom!)!], how: steam.steam as 'bored' | 'tired' } : null,
     ready: GROUPS.filter((g) => checkins.some((c) => c.ready.includes(g))),
     again: hits.filter((u) => earlierHits.has(u.drillId)),

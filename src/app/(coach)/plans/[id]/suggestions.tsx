@@ -19,6 +19,8 @@ export type SuggestContext = {
   checkins: Checkin[];
   units: RateUnit[];
   runs: Record<string, number>;
+  /** Drill ids skipped at the practice before the last one. */
+  skippedBefore?: string[];
   kept: KeptSuggestion[];
   /** "Saturday". Null when there's no recent check-in and only season goals suggest. */
   day: string | null;
