@@ -122,5 +122,11 @@
   "description": "All the pucks (treasure) sit at one end and a crate (the treasure chest) at the other. Skaters carry one puck at a time to the crate. Coaches are pirates: if they tag you, drop the puck and go get another. Gloves stay on. The game ends when the pile is empty.",
   "sourceTitle": "Steal the Treasure",
   "worksAsStation": false,
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_rfrccj",
+      "level": 2
+    }
+  ]
 }

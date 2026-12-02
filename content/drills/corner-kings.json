@@ -1,0 +1,447 @@
+{
+  "id": "corner-kings",
+  "funName": "Corner Kings",
+  "plainName": "1-on-1 battle for a loose puck, then a shot",
+  "minutes": 8,
+  "gear": "Pucks, 2 nets, 2 pylons",
+  "worksAsStation": true,
+  "description": "Two lines side by side at each station. Stations A and B each get their own net, set on the goal line and moved over toward that station's corner. The coach sends a puck into the corner. The first skater from each line chases it and they battle for it: stick on the puck, lift the other stick, get your body between them and the puck. Whoever comes out with it takes it to the net and shoots. As soon as the shot is taken, the coach clears any loose puck and the next two go. No hitting: win it with your stick and your feet.",
+  "steps": [
+    "The coach sends a puck into the corner.",
+    "The first skater in each line races for it and battles to win it.",
+    "Whoever wins it takes it to the net and shoots. Next two go."
+  ],
+  "cues": [
+    "Stick on the puck!",
+    "Lift their stick, then take it.",
+    "Get between them and the puck."
+  ],
+  "focus": [
+    {
+      "attribute": "Puck control",
+      "level": 2,
+      "why": "Winning a loose puck and keeping it away from someone."
+    },
+    {
+      "attribute": "Effort & fun",
+      "level": 2,
+      "why": "A head-to-head battle every turn."
+    },
+    {
+      "attribute": "Shooting",
+      "level": 1,
+      "why": "A quick shot with someone chasing."
+    }
+  ],
+  "groupModel": "stations",
+  "part": "skill",
+  "effort": "hard",
+  "format": "groups",
+  "lessons": [],
+  "levelName": "",
+  "levels": [],
+  "stations": [
+    {
+      "station": "A",
+      "group": "Eagles",
+      "version": "Puck dumped into the top corner, battle, then take it to the top net for a shot."
+    },
+    {
+      "station": "B",
+      "group": "Bears",
+      "version": "Puck dumped into the bottom corner, battle, then take it to the bottom net for a shot."
+    },
+    {
+      "station": "C",
+      "group": "Sharks",
+      "version": "Puck slid into the middle of the strip, battle, then carry it through the pylon gate to score."
+    }
+  ],
+  "source": {
+    "label": "Coach request",
+    "url": null,
+    "note": "From a coach's description of a quarter-ice battle drill that worked for their team. Station C has no net, so a two-pylon gate is the goal. Stations A and B each have their own net on the goal line, moved toward their corner (a coach's suggestion)."
+  },
+  "diagram": {
+    "scope": "half",
+    "side": "left",
+    "players": [
+      {
+        "x": 62,
+        "y": 18,
+        "role": "O"
+      },
+      {
+        "x": 68,
+        "y": 18,
+        "role": "O"
+      },
+      {
+        "x": 62,
+        "y": 28,
+        "role": "O"
+      },
+      {
+        "x": 68,
+        "y": 28,
+        "role": "O"
+      },
+      {
+        "x": 54,
+        "y": 38,
+        "role": "C"
+      },
+      {
+        "x": 62,
+        "y": 67,
+        "role": "O"
+      },
+      {
+        "x": 68,
+        "y": 67,
+        "role": "O"
+      },
+      {
+        "x": 62,
+        "y": 57,
+        "role": "O"
+      },
+      {
+        "x": 68,
+        "y": 57,
+        "role": "O"
+      },
+      {
+        "x": 54,
+        "y": 47,
+        "role": "C"
+      },
+      {
+        "x": 82,
+        "y": 22,
+        "role": "O"
+      },
+      {
+        "x": 82,
+        "y": 29,
+        "role": "O"
+      },
+      {
+        "x": 94,
+        "y": 22,
+        "role": "O"
+      },
+      {
+        "x": 94,
+        "y": 29,
+        "role": "O"
+      },
+      {
+        "x": 96,
+        "y": 56,
+        "role": "C"
+      }
+    ],
+    "paths": [
+      {
+        "type": "pass",
+        "points": [
+          [
+            51,
+            37
+          ],
+          [
+            30,
+            28
+          ],
+          [
+            11,
+            16
+          ]
+        ],
+        "step": 1,
+        "caption": "The coach sends a puck into the corner."
+      },
+      {
+        "type": "pass",
+        "points": [
+          [
+            51,
+            48
+          ],
+          [
+            30,
+            58
+          ],
+          [
+            11,
+            69
+          ]
+        ],
+        "stepWith": 1
+      },
+      {
+        "type": "pass",
+        "points": [
+          [
+            94,
+            54
+          ],
+          [
+            90,
+            47
+          ]
+        ],
+        "stepWith": 1
+      },
+      {
+        "type": "skate",
+        "points": [
+          [
+            59,
+            18
+          ],
+          [
+            35,
+            17
+          ],
+          [
+            12,
+            15
+          ]
+        ],
+        "step": 2,
+        "caption": "The first skater in each line races for it and battles to win it."
+      },
+      {
+        "type": "skate",
+        "points": [
+          [
+            59,
+            28
+          ],
+          [
+            40,
+            27
+          ],
+          [
+            24,
+            22
+          ]
+        ],
+        "stepWith": 2
+      },
+      {
+        "type": "skate",
+        "points": [
+          [
+            59,
+            67
+          ],
+          [
+            35,
+            70
+          ],
+          [
+            12,
+            71
+          ]
+        ],
+        "stepWith": 2
+      },
+      {
+        "type": "skate",
+        "points": [
+          [
+            59,
+            57
+          ],
+          [
+            40,
+            58
+          ],
+          [
+            24,
+            63
+          ]
+        ],
+        "stepWith": 2
+      },
+      {
+        "type": "skate",
+        "points": [
+          [
+            82,
+            32
+          ],
+          [
+            84,
+            38
+          ],
+          [
+            86,
+            43
+          ]
+        ],
+        "stepWith": 2
+      },
+      {
+        "type": "skate",
+        "points": [
+          [
+            94,
+            32
+          ],
+          [
+            92,
+            38
+          ],
+          [
+            90,
+            43
+          ]
+        ],
+        "stepWith": 2
+      },
+      {
+        "type": "puck",
+        "points": [
+          [
+            11,
+            17
+          ],
+          [
+            18,
+            21
+          ],
+          [
+            24,
+            25
+          ]
+        ],
+        "step": 3,
+        "caption": "Whoever wins it takes it to the net and shoots. Next two go."
+      },
+      {
+        "type": "shot",
+        "points": [
+          [
+            24,
+            26.5
+          ],
+          [
+            14.5,
+            27.5
+          ]
+        ],
+        "stepWith": 3
+      },
+      {
+        "type": "puck",
+        "points": [
+          [
+            11,
+            68
+          ],
+          [
+            18,
+            64
+          ],
+          [
+            24,
+            60
+          ]
+        ],
+        "stepWith": 3
+      },
+      {
+        "type": "shot",
+        "points": [
+          [
+            24,
+            58.5
+          ],
+          [
+            14.5,
+            57.5
+          ]
+        ],
+        "stepWith": 3
+      },
+      {
+        "type": "puck",
+        "points": [
+          [
+            88,
+            48
+          ],
+          [
+            87,
+            60
+          ],
+          [
+            88,
+            71
+          ]
+        ],
+        "stepWith": 3
+      }
+    ],
+    "cones": [
+      {
+        "x": 83,
+        "y": 74
+      },
+      {
+        "x": 93,
+        "y": 74
+      }
+    ],
+    "stations": {
+      "layout": "halfice",
+      "groups": [
+        "Eagles",
+        "Bears",
+        "Sharks"
+      ],
+      "labels": [
+        "Corner battle",
+        "Corner battle",
+        "Battle to the gate"
+      ]
+    },
+    "nets": [
+      {
+        "x": 11,
+        "y": 27.5,
+        "facing": "right"
+      },
+      {
+        "x": 11,
+        "y": 57.5,
+        "facing": "right"
+      }
+    ],
+    "pucks": [
+      {
+        "x": 9,
+        "y": 14
+      },
+      {
+        "x": 9,
+        "y": 71
+      },
+      {
+        "x": 88,
+        "y": 45
+      }
+    ]
+  },
+  "status": "live",
+  "ageGroups": [
+    "U7",
+    "U9"
+  ],
+  "topics": [],
+  "skills": []
+}

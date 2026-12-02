@@ -43,7 +43,7 @@
   "description": "Two lines, one in each corner, with a row of pylons in front of each. The coach puts a puck in the middle of the ice. On the whistle, the first skater in each line skates around the far side of each pylon, turning hard, and races to the puck. Whoever gets there first shoots on the net; the other one tries to stop the shot.",
   "sourceTitle": "Relay Race",
   "worksAsStation": false,
-  "status": "in_review",
+  "status": "live",
   "diagram": {
     "side": "left",
     "scope": "half",

@@ -426,5 +426,11 @@
   "description": "Partners skate side by side around the zone, passing back and forth as they go. Make sure everyone gets passes on the forehand and the backhand.",
   "sourceTitle": "Pairs Passing on the Move",
   "worksAsStation": true,
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_d3tzfp",
+      "level": 2
+    }
+  ]
 }

@@ -141,5 +141,15 @@
   "description": "Coaches are the cops. Skaters are robbers, scattered around the zone with no sticks. A tagged robber goes to jail at the net. A free robber can break them out by tagging them. The cops try to get everyone in jail before time’s up.",
   "sourceTitle": "Cops and Robbers",
   "worksAsStation": false,
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_rfrccj",
+      "level": 2
+    },
+    {
+      "topic": "tp_x48m29",
+      "level": 1
+    }
+  ]
 }

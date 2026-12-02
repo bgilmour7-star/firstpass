@@ -241,5 +241,19 @@
   "groupModel": "rotation",
   "description": "Lesson 6 introduces the puckhandling stance, stationary stickhandling and figure 8s on the outside edge. Groups move to the next zone on the whistle.",
   "sourceTitle": "Lesson 6 skill stations",
-  "worksAsStation": false
+  "worksAsStation": false,
+  "topics": [
+    {
+      "topic": "tp_zt8yhy",
+      "level": 2
+    },
+    {
+      "topic": "tp_smb857",
+      "level": 1
+    },
+    {
+      "topic": "tp_hztmv6",
+      "level": 1
+    }
+  ]
 }

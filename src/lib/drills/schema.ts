@@ -107,6 +107,12 @@ const drillObject = z.object({
     .min(1, 'Pick at least one age group')
     .refine((a) => new Set(a).size === a.length, 'Each age group once')
     .default(['U7']),
+  /**
+   * Skill topics and skills this drill teaches (decision 0058), Main (2) or Some (1). Ids come from
+   * content/skills/library.json. Additive: drills without tags still validate and `focus` still drives scoring.
+   */
+  topics: z.array(z.object({ topic: z.string().regex(/^tp_[a-z0-9]{6}$/), level: z.union([z.literal(1), z.literal(2)]) })).default([]),
+  skills: z.array(z.object({ skill: z.string().regex(/^sk_[a-z0-9]{6}$/), level: z.union([z.literal(1), z.literal(2)]) })).default([]),
   /** The level a team of that age starts at, e.g. Ski Racer { U9: 2 }. Missing: Level 1. */
   startLevel: z.record(z.enum(AGE_GROUPS), z.number().int().min(1).max(MAX_LEVELS)).optional(),
 });

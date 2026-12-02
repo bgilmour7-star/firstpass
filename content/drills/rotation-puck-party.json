@@ -260,5 +260,19 @@
   "description": "Two puck stations and one skating station. Groups move to the next zone on the whistle: puck handling with eyes up, pushing the puck ahead while skating, and deep knee-bend glides.",
   "sourceTitle": "Phase II Lesson 9 skill stations",
   "worksAsStation": false,
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_hztmv6",
+      "level": 2
+    },
+    {
+      "topic": "tp_h479ec",
+      "level": 2
+    },
+    {
+      "topic": "tp_a2hdjn",
+      "level": 1
+    }
+  ]
 }
