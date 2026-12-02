@@ -14,6 +14,7 @@
  *   npm run drills -- redraw <requestId>           a change sent back with feedback: write its earlier proposal to content/drills to start from
  *   npm run drills -- propose <requestId> "note"   store content/drills/<drillId>.json as the proposed change (the live drill is untouched)
  *   npm run drills -- cant <requestId> "why"       mark a request drafted with only a note, for the reviewer to decline
+ *   npm run drills -- coverage [age]        drills per skill topic for an age (default U7), live and in review. Markdown to stdout.
  *   npm run drills -- public                check every drill named on a public page is live and matches its file (decisions 0038, 0042); run before merging a public-page change
  *
  * Supabase commands use SUPABASE_SERVICE_ROLE_KEY, which bypasses RLS. Keep it in .env.local
@@ -28,6 +29,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { drillSchema, type Drill } from '../src/lib/drills/schema';
+import { coverageMarkdown } from '../src/lib/skills/coverage';
 import { PUBLIC_DRILLS, allPublicDrillIds } from '../src/lib/content/public-drills';
 import { firstpass } from '../src/lib/ds/bundle.mjs';
 
@@ -98,6 +100,9 @@ const commands: Record<string, (args: string[]) => Promise<void> | void> = {
       }
     }
     if (bad) process.exit(1);
+  },
+  coverage([age]) {
+    console.log(coverageMarkdown(localIds().map(readLocal), age ?? 'U7'));
   },
   validate() {
     let bad = 0;
