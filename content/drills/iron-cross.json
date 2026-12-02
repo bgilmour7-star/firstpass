@@ -457,5 +457,11 @@
   "status": "live",
   "ageGroups": [
     "U7"
+  ],
+  "topics": [
+    {
+      "topic": "tp_v7k2kq",
+      "level": 2
+    }
   ]
 }
