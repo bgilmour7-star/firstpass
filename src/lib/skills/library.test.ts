@@ -18,31 +18,35 @@ describe('skill library', () => {
   });
 
   it('rolls a skill up to its area', () => {
-    expect(areaOf('skate.stopping.snowplow-stop')).toBe('Skating');
-    expect(areaOf('pass.passing')).toBe('Passing');
+    const byName = (n: string) => library.skills.find((s) => s.name === n)!;
+    expect(areaOf(byName('Snowplow stop').id)).toBe('Skating');
+    expect(areaOf(byName('Passing while moving').topic)).toBe('Passing');
     expect(areaOf('nope')).toBeNull();
-    expect(skillById.get('shoot.shots.forehand-sweep-shot')?.u7Level).toBe(3);
+    expect(skillById.get(byName('Forehand sweep shot').id)?.u7Level).toBe(3);
   });
 
-  it('catches the five rules', () => {
+  it('ids are opaque: they carry no name or hierarchy, so either can change', () => {
+    for (const x of [...library.topics, ...library.skills]) expect(x.id).toMatch(/^(tp|sk)_[a-z0-9]{6}$/);
+    const moved = copy();
+    moved.skills[0].topic = moved.topics[1].id; // a skill can move topics without its id changing
+    expect(libraryProblems(moved)).toEqual([]);
+  });
+
+  it('catches the rules', () => {
     const dupe = copy();
     dupe.skills.push({ ...dupe.skills[0] });
     expect(libraryProblems(dupe).join()).toMatch(/Duplicate skill id/);
 
     const orphan = copy();
-    orphan.skills[0].topic = 'skate.nope';
+    orphan.skills[0].topic = 'tp_nope00';
     expect(libraryProblems(orphan).join()).toMatch(/unknown topic/);
 
     const bareTopic = copy();
-    bareTopic.topics.push({ id: 'skate.empty', area: 'Skating', name: 'Empty' });
+    bareTopic.topics.push({ id: 'tp_empty0', area: 'Skating', name: 'Empty' });
     expect(libraryProblems(bareTopic).join()).toMatch(/has no skills/);
 
     const areas = copy();
     areas.areas = areas.areas.slice(1);
     expect(libraryProblems(areas).join()).toMatch(/six scored areas/);
-
-    const prefix = copy();
-    prefix.skills[0].id = 'skate.stopping.x';
-    expect(libraryProblems(prefix).join()).toMatch(/should start with its topic/);
   });
 });

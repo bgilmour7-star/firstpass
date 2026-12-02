@@ -10,323 +10,323 @@
   ],
   "topics": [
     {
-      "id": "skate.balance",
+      "id": "tp_smb857",
       "area": "Skating",
       "name": "Balance and stance"
     },
     {
-      "id": "skate.edges",
+      "id": "tp_zt8yhy",
       "area": "Skating",
       "name": "Edges"
     },
     {
-      "id": "skate.gliding",
+      "id": "tp_a2hdjn",
       "area": "Skating",
       "name": "Gliding"
     },
     {
-      "id": "skate.striding",
+      "id": "tp_3nz9kv",
       "area": "Skating",
       "name": "Striding"
     },
     {
-      "id": "skate.stopping",
+      "id": "tp_v7k2kq",
       "area": "Skating",
       "name": "Stopping"
     },
     {
-      "id": "skate.turning",
+      "id": "tp_snavtk",
       "area": "Skating",
       "name": "Turning, pivots and crossovers"
     },
     {
-      "id": "skate.backward",
+      "id": "tp_k3886z",
       "area": "Skating",
       "name": "Backward skating"
     },
     {
-      "id": "puck.stationary",
+      "id": "tp_hztmv6",
       "area": "Puck control",
       "name": "Stationary puck control"
     },
     {
-      "id": "puck.moving",
+      "id": "tp_h479ec",
       "area": "Puck control",
       "name": "Moving puck control"
     },
     {
-      "id": "pass.passing",
+      "id": "tp_d3tzfp",
       "area": "Passing",
       "name": "Passing and receiving"
     },
     {
-      "id": "shoot.shots",
+      "id": "tp_emyp3p",
       "area": "Shooting",
       "name": "Shots"
     },
     {
-      "id": "game.playing",
+      "id": "tp_x48m29",
       "area": "Game sense",
       "name": "Playing the game"
     },
     {
-      "id": "effort.effort",
+      "id": "tp_rfrccj",
       "area": "Effort & fun",
       "name": "Effort and fun"
     }
   ],
   "skills": [
     {
-      "id": "skate.balance.ready-stance-knees-bent",
-      "topic": "skate.balance",
+      "id": "sk_x8ycdf",
+      "topic": "tp_smb857",
       "name": "Ready stance, knees bent"
     },
     {
-      "id": "skate.balance.getting-up-after-a-fall",
-      "topic": "skate.balance",
+      "id": "sk_9yfkjv",
+      "topic": "tp_smb857",
       "name": "Getting up after a fall",
       "u7Level": 2
     },
     {
-      "id": "skate.balance.marching-on-skates",
-      "topic": "skate.balance",
+      "id": "sk_jmsvey",
+      "topic": "tp_smb857",
       "name": "Marching on skates",
       "u7Level": 2
     },
     {
-      "id": "skate.edges.outside-edge-circles",
-      "topic": "skate.edges",
+      "id": "sk_qqhbed",
+      "topic": "tp_zt8yhy",
       "name": "Outside-edge circles"
     },
     {
-      "id": "skate.edges.figure-8s-on-the-outside-edge",
-      "topic": "skate.edges",
+      "id": "sk_6d8cqv",
+      "topic": "tp_zt8yhy",
       "name": "Figure 8s on the outside edge"
     },
     {
-      "id": "skate.gliding.glide-on-two-skates",
-      "topic": "skate.gliding",
+      "id": "sk_43nv75",
+      "topic": "tp_a2hdjn",
       "name": "Glide on two skates",
       "u7Level": 2
     },
     {
-      "id": "skate.gliding.glide-on-one-skate",
-      "topic": "skate.gliding",
+      "id": "sk_mn5ytm",
+      "topic": "tp_a2hdjn",
       "name": "Glide on one skate",
       "u7Level": 3
     },
     {
-      "id": "skate.striding.v-start",
-      "topic": "skate.striding",
+      "id": "sk_thmyqp",
+      "topic": "tp_3nz9kv",
       "name": "V-start"
     },
     {
-      "id": "skate.striding.forward-striding",
-      "topic": "skate.striding",
+      "id": "sk_b292g2",
+      "topic": "tp_3nz9kv",
       "name": "Forward striding"
     },
     {
-      "id": "skate.striding.quick-starts",
-      "topic": "skate.striding",
+      "id": "sk_ykr4xs",
+      "topic": "tp_3nz9kv",
       "name": "Quick starts",
       "u7Level": 5
     },
     {
-      "id": "skate.stopping.snowplow-stop",
-      "topic": "skate.stopping",
+      "id": "sk_zt5ych",
+      "topic": "tp_v7k2kq",
       "name": "Snowplow stop",
       "u7Level": 3
     },
     {
-      "id": "skate.stopping.hockey-stop-both-ways",
-      "topic": "skate.stopping",
+      "id": "sk_8btexg",
+      "topic": "tp_v7k2kq",
       "name": "Hockey stop, both ways",
       "u7Level": 4
     },
     {
-      "id": "skate.turning.turns-both-ways",
-      "topic": "skate.turning",
+      "id": "sk_bpq8ka",
+      "topic": "tp_snavtk",
       "name": "Turns both ways",
       "u7Level": 3
     },
     {
-      "id": "skate.turning.pivots-open-and-reverse",
-      "topic": "skate.turning",
+      "id": "sk_xbpb72",
+      "topic": "tp_snavtk",
       "name": "Pivots, open and reverse"
     },
     {
-      "id": "skate.turning.forward-crossovers",
-      "topic": "skate.turning",
+      "id": "sk_qb4w7k",
+      "topic": "tp_snavtk",
       "name": "Forward crossovers",
       "u7Level": 4
     },
     {
-      "id": "skate.backward.backward-glide",
-      "topic": "skate.backward",
+      "id": "sk_dt7833",
+      "topic": "tp_k3886z",
       "name": "Backward glide"
     },
     {
-      "id": "skate.backward.backward-strides",
-      "topic": "skate.backward",
+      "id": "sk_whnqqy",
+      "topic": "tp_k3886z",
       "name": "Backward strides",
       "u7Level": 4
     },
     {
-      "id": "skate.backward.backward-c-cuts",
-      "topic": "skate.backward",
+      "id": "sk_gp938t",
+      "topic": "tp_k3886z",
       "name": "Backward C-cuts",
       "u7Level": 5
     },
     {
-      "id": "puck.stationary.stickhandling-standing-still",
-      "topic": "puck.stationary",
+      "id": "sk_6wbrmb",
+      "topic": "tp_hztmv6",
       "name": "Stickhandling standing still",
       "u7Level": 3
     },
     {
-      "id": "puck.stationary.toe-drag",
-      "topic": "puck.stationary",
+      "id": "sk_zjwbsn",
+      "topic": "tp_hztmv6",
       "name": "Toe drag"
     },
     {
-      "id": "puck.moving.skating-with-the-puck",
-      "topic": "puck.moving",
+      "id": "sk_28jh7g",
+      "topic": "tp_h479ec",
       "name": "Skating with the puck",
       "u7Level": 2
     },
     {
-      "id": "puck.moving.open-ice-carry",
-      "topic": "puck.moving",
+      "id": "sk_z3g8a5",
+      "topic": "tp_h479ec",
       "name": "Open-ice carry",
       "u7Level": 4
     },
     {
-      "id": "puck.moving.weaving-through-cones",
-      "topic": "puck.moving",
+      "id": "sk_2f2qdf",
+      "topic": "tp_h479ec",
       "name": "Weaving through cones"
     },
     {
-      "id": "puck.moving.turning-with-the-puck",
-      "topic": "puck.moving",
+      "id": "sk_prbfsy",
+      "topic": "tp_h479ec",
       "name": "Turning with the puck",
       "u7Level": 4
     },
     {
-      "id": "puck.moving.carrying-at-speed-head-up",
-      "topic": "puck.moving",
+      "id": "sk_6xwz5a",
+      "topic": "tp_h479ec",
       "name": "Carrying at speed, head up",
       "u7Level": 5
     },
     {
-      "id": "pass.passing.push-pass-to-a-close-partner",
-      "topic": "pass.passing",
+      "id": "sk_byqj2g",
+      "topic": "tp_d3tzfp",
       "name": "Push pass to a close partner",
       "u7Level": 2
     },
     {
-      "id": "pass.passing.passing-to-a-standing-partner",
-      "topic": "pass.passing",
+      "id": "sk_3qcjfp",
+      "topic": "tp_d3tzfp",
       "name": "Passing to a standing partner",
       "u7Level": 3
     },
     {
-      "id": "pass.passing.stopping-a-pass-with-the-stick",
-      "topic": "pass.passing",
+      "id": "sk_6xvesh",
+      "topic": "tp_d3tzfp",
       "name": "Stopping a pass with the stick",
       "u7Level": 3
     },
     {
-      "id": "pass.passing.passing-while-moving",
-      "topic": "pass.passing",
+      "id": "sk_bz2nkf",
+      "topic": "tp_d3tzfp",
       "name": "Passing while moving",
       "u7Level": 4
     },
     {
-      "id": "pass.passing.passing-to-a-moving-teammate",
-      "topic": "pass.passing",
+      "id": "sk_jg3bm8",
+      "topic": "tp_d3tzfp",
       "name": "Passing to a moving teammate",
       "u7Level": 5
     },
     {
-      "id": "shoot.shots.pushing-the-puck-at-the-net",
-      "topic": "shoot.shots",
+      "id": "sk_qpge5f",
+      "topic": "tp_emyp3p",
       "name": "Pushing the puck at the net",
       "u7Level": 2
     },
     {
-      "id": "shoot.shots.forehand-sweep-shot",
-      "topic": "shoot.shots",
+      "id": "sk_fcnkcz",
+      "topic": "tp_emyp3p",
       "name": "Forehand sweep shot",
       "u7Level": 3
     },
     {
-      "id": "shoot.shots.aiming-at-a-target",
-      "topic": "shoot.shots",
+      "id": "sk_35hbjf",
+      "topic": "tp_emyp3p",
       "name": "Aiming at a target"
     },
     {
-      "id": "shoot.shots.shooting-while-moving",
-      "topic": "shoot.shots",
+      "id": "sk_b7f34q",
+      "topic": "tp_emyp3p",
       "name": "Shooting while moving",
       "u7Level": 4
     },
     {
-      "id": "shoot.shots.lifting-the-puck",
-      "topic": "shoot.shots",
+      "id": "sk_dk64sj",
+      "topic": "tp_emyp3p",
       "name": "Lifting the puck",
       "u7Level": 4
     },
     {
-      "id": "game.playing.knowing-which-net",
-      "topic": "game.playing",
+      "id": "sk_wmev34",
+      "topic": "tp_x48m29",
       "name": "Knowing which net",
       "u7Level": 2
     },
     {
-      "id": "game.playing.going-for-the-puck",
-      "topic": "game.playing",
+      "id": "sk_smm7fq",
+      "topic": "tp_x48m29",
       "name": "Going for the puck",
       "u7Level": 3
     },
     {
-      "id": "game.playing.stopping-on-the-whistle",
-      "topic": "game.playing",
+      "id": "sk_ngrpp8",
+      "topic": "tp_x48m29",
       "name": "Stopping on the whistle",
       "u7Level": 3
     },
     {
-      "id": "game.playing.finding-open-ice",
-      "topic": "game.playing",
+      "id": "sk_33z28x",
+      "topic": "tp_x48m29",
       "name": "Finding open ice",
       "u7Level": 4
     },
     {
-      "id": "game.playing.supporting-the-puck-carrier",
-      "topic": "game.playing",
+      "id": "sk_vwfeqc",
+      "topic": "tp_x48m29",
       "name": "Supporting the puck carrier",
       "u7Level": 4
     },
     {
-      "id": "game.playing.chasing-back",
-      "topic": "game.playing",
+      "id": "sk_rmsz4e",
+      "topic": "tp_x48m29",
       "name": "Chasing back",
       "u7Level": 4
     },
     {
-      "id": "effort.effort.joining-in",
-      "topic": "effort.effort",
+      "id": "sk_qdgm89",
+      "topic": "tp_rfrccj",
       "name": "Joining in",
       "u7Level": 2
     },
     {
-      "id": "effort.effort.getting-back-up-and-keeping-going",
-      "topic": "effort.effort",
+      "id": "sk_q6sm8r",
+      "topic": "tp_rfrccj",
       "name": "Getting back up and keeping going",
       "u7Level": 3
     },
     {
-      "id": "effort.effort.cheering-teammates-on",
-      "topic": "effort.effort",
+      "id": "sk_d3dysk",
+      "topic": "tp_rfrccj",
       "name": "Cheering teammates on",
       "u7Level": 4
     }

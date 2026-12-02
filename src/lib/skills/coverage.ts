@@ -10,12 +10,12 @@ import { library } from './library';
  * back to the drill's area. Hockey Canada's wording and numbering are not shown to coaches.
  */
 export const CODE_TOPIC: Record<string, string> = {
-  '1.1': 'skate.balance',
-  '1.2': 'skate.edges',
-  '1.3': 'skate.striding',
-  '2.2': 'puck.moving',
-  '2.4': 'pass.passing',
-  '3.1': 'shoot.shots',
+  '1.1': 'tp_smb857', // Balance and stance
+  '1.2': 'tp_zt8yhy', // Edges
+  '1.3': 'tp_3nz9kv', // Striding
+  '2.2': 'tp_h479ec', // Moving puck control
+  '2.4': 'tp_d3tzfp', // Passing and receiving
+  '3.1': 'tp_emyp3p', // Shots
 };
 
 export type Proposal = { basis: 'code' | 'area' | 'none'; topics: string[]; areas: string[] };
