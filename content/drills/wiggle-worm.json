@@ -678,5 +678,23 @@
   "ageGroups": [
     "U7",
     "U9"
+  ],
+  "topics": [
+    {
+      "topic": "tp_snavtk",
+      "level": 2
+    },
+    {
+      "topic": "tp_d3tzfp",
+      "level": 1
+    },
+    {
+      "topic": "tp_emyp3p",
+      "level": 1
+    },
+    {
+      "topic": "tp_h479ec",
+      "level": 1
+    }
   ]
 }

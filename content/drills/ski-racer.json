@@ -493,5 +493,19 @@
   "description": "Set up a zig-zag of cones from centre ice toward the net. Skate the course and turn tight around every cone. The next skater goes when the one ahead reaches the second cone.",
   "sourceTitle": "Tight Turns",
   "worksAsStation": true,
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_snavtk",
+      "level": 2
+    },
+    {
+      "topic": "tp_h479ec",
+      "level": 1
+    },
+    {
+      "topic": "tp_emyp3p",
+      "level": 1
+    }
+  ]
 }

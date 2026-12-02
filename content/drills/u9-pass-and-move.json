@@ -30,7 +30,7 @@
   "source": {
     "url": "https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Coaching/u9-program/downloads/2020/u9-practice-plan-15-e.pdf",
     "note": "The plan says the passers should use both forehand and backhand. Swap in new passers every few turns so everyone shoots; that rotation is our choice.",
-    "label": "Hockey Canada U9 Plan 15 \u00b7 skill drill"
+    "label": "Hockey Canada U9 Plan 15 · skill drill"
   },
   "funName": "Saint Louis ",
   "lessons": [],
@@ -292,6 +292,16 @@
           }
         ]
       }
+    }
+  ],
+  "topics": [
+    {
+      "topic": "tp_d3tzfp",
+      "level": 2
+    },
+    {
+      "topic": "tp_emyp3p",
+      "level": 1
     }
   ]
 }

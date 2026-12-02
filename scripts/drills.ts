@@ -15,6 +15,7 @@
  *   npm run drills -- propose <requestId> "note"   store content/drills/<drillId>.json as the proposed change (the live drill is untouched)
  *   npm run drills -- cant <requestId> "why"       mark a request drafted with only a note, for the reviewer to decline
  *   npm run drills -- coverage [age]        drills per skill topic for an age (default U7), live and in review. Markdown to stdout.
+ *   npm run drills -- topics                list drills with no topic tags and the topic a Hockey Canada code suggests
  *   npm run drills -- public                check every drill named on a public page is live and matches its file (decisions 0038, 0042); run before merging a public-page change
  *
  * Supabase commands use SUPABASE_SERVICE_ROLE_KEY, which bypasses RLS. Keep it in .env.local
@@ -29,7 +30,8 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { drillSchema, type Drill } from '../src/lib/drills/schema';
-import { coverageMarkdown } from '../src/lib/skills/coverage';
+import { tagProblems } from '../src/lib/skills/tags';
+import { coverageMarkdown, proposeTopics } from '../src/lib/skills/coverage';
 import { PUBLIC_DRILLS, allPublicDrillIds } from '../src/lib/content/public-drills';
 import { firstpass } from '../src/lib/ds/bundle.mjs';
 
@@ -101,6 +103,13 @@ const commands: Record<string, (args: string[]) => Promise<void> | void> = {
     }
     if (bad) process.exit(1);
   },
+  topics() {
+    // Drills with no topic tags, with the topic a Hockey Canada code suggests. For an admin to confirm, never applied.
+    for (const d of localIds().map(readLocal).filter((x) => !x.topics.length)) {
+      const p = proposeTopics(d);
+      console.log(`${d.status.padEnd(9)} ${d.id}: ${p.topics.length ? p.topics.join(', ') : `no code; Main area ${p.areas.join(', ') || 'none'}`}`);
+    }
+  },
   coverage([age]) {
     console.log(coverageMarkdown(localIds().map(readLocal), age ?? 'U7'));
   },
@@ -108,8 +117,17 @@ const commands: Record<string, (args: string[]) => Promise<void> | void> = {
     let bad = 0;
     for (const id of localIds()) {
       const r = drillSchema.safeParse(JSON.parse(readFileSync(join(CONTENT, `${id}.json`), 'utf8')));
-      if (r.success) console.log(`ok    ${id}`);
-      else {
+      if (r.success) {
+        const tp = tagProblems(r.data);
+        if (tp.errors.length) {
+          bad++;
+          console.log(`FAIL  ${id}`);
+          for (const e of tp.errors) console.log(`      topics: ${e}`);
+        } else {
+          console.log(`ok    ${id}`);
+          for (const w of tp.warnings) console.log(`      warn: ${w}`);
+        }
+      } else {
         bad++;
         console.log(`FAIL  ${id}`);
         for (const i of r.error.issues) console.log(`      ${i.path.join('.')}: ${i.message}`);

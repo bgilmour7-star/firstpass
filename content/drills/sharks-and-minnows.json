@@ -41,7 +41,7 @@
   "levelName": "",
   "levels": [],
   "source": {
-    "label": "Coach request \u00b7 variation of British Bulldog (Hockey Canada U7 Lesson 2)",
+    "label": "Coach request · variation of British Bulldog (Hockey Canada U7 Lesson 2)",
     "url": "https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Coaching/u7-program/downloads/2022/u7-practice-plans-phase-1-e.pdf",
     "note": "How Brett's team plays British Bulldog: everyone has a puck, and losing it (not a tag) makes you a shark."
   },
@@ -168,5 +168,19 @@
   "ageGroups": [
     "U7",
     "U9"
+  ],
+  "topics": [
+    {
+      "topic": "tp_h479ec",
+      "level": 2
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 2
+    },
+    {
+      "topic": "tp_x48m29",
+      "level": 1
+    }
   ]
 }

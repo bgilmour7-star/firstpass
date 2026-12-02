@@ -265,5 +265,19 @@
   "groupModel": "stations",
   "description": "Each group plays keep away around a circle. The passing team scores a point every time they pass through the circle to a teammate. The defenders try to win the puck and knock it out of the area. Every 30 seconds, swap in new defenders.",
   "sourceTitle": "Pass Through The Circle Game",
-  "worksAsStation": true
+  "worksAsStation": true,
+  "topics": [
+    {
+      "topic": "tp_x48m29",
+      "level": 2
+    },
+    {
+      "topic": "tp_d3tzfp",
+      "level": 1
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 1
+    }
+  ]
 }

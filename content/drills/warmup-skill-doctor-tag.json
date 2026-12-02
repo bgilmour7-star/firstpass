@@ -126,5 +126,15 @@
   "description": "Coaches are it. A tagged skater goes to the Skill Doctor, a coach at the referee’s circle, who gives a task: fall to your knees and get up, balance on one foot, jump on one foot, or C-cuts. Then back into the game.",
   "sourceTitle": "Tag",
   "worksAsStation": false,
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_rfrccj",
+      "level": 2
+    },
+    {
+      "topic": "tp_smb857",
+      "level": 1
+    }
+  ]
 }

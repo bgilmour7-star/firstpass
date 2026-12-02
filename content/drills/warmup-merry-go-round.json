@@ -400,5 +400,19 @@
   "groupModel": "basic",
   "description": "Everyone skates laps of the zone in the same direction. On the long side, they do the skill the coach calls, then skate easy round the end and go again. Each lap gets a little faster.",
   "sourceTitle": "Warm-up (skating laps)",
-  "worksAsStation": false
+  "worksAsStation": false,
+  "topics": [
+    {
+      "topic": "tp_3nz9kv",
+      "level": 2
+    },
+    {
+      "topic": "tp_smb857",
+      "level": 1
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 1
+    }
+  ]
 }

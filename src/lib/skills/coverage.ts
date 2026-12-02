@@ -18,9 +18,11 @@ export const CODE_TOPIC: Record<string, string> = {
   '3.1': 'tp_emyp3p', // Shots
 };
 
-export type Proposal = { basis: 'code' | 'area' | 'none'; topics: string[]; areas: string[] };
+export type Proposal = { basis: 'tagged' | 'code' | 'area' | 'none'; topics: string[]; areas: string[] };
 
-export function proposeTopics(d: Pick<Drill, 'source' | 'focus'>): Proposal {
+export function proposeTopics(d: Pick<Drill, 'source' | 'focus'> & { topics?: Drill['topics'] }): Proposal {
+  // A drill an admin has tagged is counted by its tags, Main or Some.
+  if (d.topics?.length) return { basis: 'tagged', topics: d.topics.map((t) => t.topic), areas: d.focus.filter((f) => f.level === 2).map((f) => f.attribute) };
   const areas = d.focus.filter((f) => f.level === 2).map((f) => f.attribute);
   const codes = [...d.source.label.matchAll(/\b(\d)\.(\d)\.\d{2}\b/g)].map((m) => `${m[1]}.${m[2]}`);
   const topics = [...new Set(codes.map((c) => CODE_TOPIC[c]).filter((t): t is string => !!t))];
@@ -31,7 +33,7 @@ export function proposeTopics(d: Pick<Drill, 'source' | 'focus'>): Proposal {
 export type CoverageRow = { topic: string; name: string; area: string; live: number; review: number; areaOnly: number };
 
 /** Drills per topic for one age. `code` counts need a mapped code; `areaOnly` counts Main-area drills with no mapped code. */
-export function coverage(drills: Pick<Drill, 'id' | 'source' | 'focus' | 'status' | 'ageGroups'>[], age = 'U7'): CoverageRow[] {
+export function coverage(drills: (Pick<Drill, 'id' | 'source' | 'focus' | 'status' | 'ageGroups'> & { topics?: Drill['topics'] })[], age = 'U7'): CoverageRow[] {
   const mine = drills.filter((d) => d.ageGroups.includes(age as never));
   const rows = library.topics.map((t) => ({ topic: t.id, name: t.name, area: t.area, live: 0, review: 0, areaOnly: 0 }));
   const by = new Map(rows.map((r) => [r.topic, r]));
@@ -49,11 +51,11 @@ export function coverage(drills: Pick<Drill, 'id' | 'source' | 'focus' | 'status
 export function coverageMarkdown(drills: Parameters<typeof coverage>[0], age = 'U7'): string {
   const rows = coverage(drills, age);
   const total = drills.filter((d) => d.ageGroups.includes(age as never));
-  const withCode = total.filter((d) => proposeTopics(d).basis === 'code').length;
+  const withCode = total.filter((d) => ['tagged', 'code'].includes(proposeTopics(d).basis)).length;
   const lines = [
     `# ${age} drills by topic`,
     '',
-    `${total.length} ${age} drills (${total.filter((d) => d.status === 'live').length} live). ${withCode} have a Hockey Canada code that maps to a topic; the rest are counted by area only (a drill is listed under every topic of its Main areas).`,
+    `${total.length} ${age} drills (${total.filter((d) => d.status === 'live').length} live). ${withCode} are tagged or have a Hockey Canada code that maps to a topic; the rest are counted by area only (a drill is listed under every topic of its Main areas).`,
     '',
     '| Area | Topic | Live | In review | Main-area drills, topic unknown |',
     '|---|---|---:|---:|---:|',
