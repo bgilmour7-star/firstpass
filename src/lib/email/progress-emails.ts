@@ -132,7 +132,7 @@ export function progressReportEmail(i: ProgressReportInput): Email {
       return `<tr><td style="padding:8px 0;${b}font:14px/20px ${BODY};color:${INK};">${esc(r.attribute)}</td><td align="right" style="padding:8px 0;${b}font:14px/20px ${MONO};color:${INK};">${r.score == null ? '–' : r.score.toFixed(1)}</td><td align="right" width="64" style="padding:8px 0;${b}font:12px/20px ${MONO};color:${color};">${esc(c)}</td></tr>`;
     })
     .join('');
-  const all = `<p style="margin:0 0 4px;padding-bottom:8px;border-bottom:1px solid ${LINE};font:600 15px/20px ${BODY};color:${INK};">All six</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table><p style="margin:8px 0 0;font:12px/18px ${BODY};color:${INK2};">Progress score is the average level across your ${i.skaters} skaters${i.coaches.length > 1 ? ', from every coach who scored' : ''}. U7 levels.</p>`;
+  const all = `<p style="margin:0 0 4px;padding-bottom:8px;border-bottom:1px solid ${LINE};font:600 15px/20px ${BODY};color:${INK};">All seven</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table><p style="margin:8px 0 0;font:12px/18px ${BODY};color:${INK2};">Progress score is the average level across your ${i.skaters} skaters${i.coaches.length > 1 ? ', from every coach who scored' : ''}. U7 levels.</p>`;
   const why = 'Once a month, after your team’s progress scoring. Only coaches who scored get it.';
   const text = [
     heading,

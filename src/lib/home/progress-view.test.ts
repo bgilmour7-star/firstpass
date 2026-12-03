@@ -5,7 +5,7 @@ import type { GoalView } from '../progress/goals-view';
 import { ATTRIBUTES } from '../progress/levels';
 
 // November: Skating 2.3 → 2.7, Shooting 2.0 → 2.1, the rest unchanged (the canvas numbers).
-const now: Record<string, [number, number]> = { Skating: [2.7, 0.4], 'Puck control': [2.0, 0], Passing: [1.8, 0], Shooting: [2.1, 0.1], 'Game sense': [2.0, 0], 'Effort & fun': [3.2, 0] };
+const now: Record<string, [number, number]> = { Skating: [2.7, 0.4], 'Puck control': [2.0, 0], Passing: [1.8, 0], Shooting: [2.1, 0.1], Checking: [1.5, 0], 'Game sense': [2.0, 0], 'Effort & fun': [3.2, 0] };
 const report = { roundId: 'nov', month: '2026-11-01', coaches: [], attributes: ATTRIBUTES.map((attribute) => ({ attribute, score: now[attribute][0], change: now[attribute][1], spread: [0, 0, 0, 0, 0], coaches: [], gap: null })) } as unknown as TeamReport;
 const goal = (attribute: string, nowScore: number, expected: number, target: number, status: GoalView['status']) => ({ goal: { attribute, byDate: '2027-03-01' }, now: nowScore, expected, target, status }) as unknown as GoalView;
 const goals = [goal('Skating', 2.7, 2.5, 3.4, 'ahead'), goal('Shooting', 2.1, 2.3, 3.5, 'behind')];

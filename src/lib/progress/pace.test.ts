@@ -67,7 +67,7 @@ describe('ice time', () => {
   });
   it('gives goals more share, keeps every skill at 10% or more, and adds up to 100%', () => {
     const even = targetShares([]);
-    expect(even.Skating).toBeCloseTo(1 / 6);
+    expect(even.Skating).toBeCloseTo(1 / 7);
     const t = targetShares([{ attribute: 'Shooting', gap: 0.9, behind: true }, { attribute: 'Skating', gap: 0.8, behind: false }]);
     expect(t.Shooting).toBeGreaterThan(t.Skating);
     expect(t.Skating).toBeGreaterThan(t.Passing);
@@ -83,6 +83,7 @@ describe('ice time', () => {
       { attribute: 'Puck control', gap: 1.0, behind: false },
       { attribute: 'Passing', gap: 1.2, behind: true },
       { attribute: 'Shooting', gap: 1.4, behind: true },
+      { attribute: 'Checking', gap: 0.6, behind: false },
       { attribute: 'Game sense', gap: 1.0, behind: false },
       { attribute: 'Effort & fun', gap: 0.8, behind: false },
     ]);

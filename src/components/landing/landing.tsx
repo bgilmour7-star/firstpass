@@ -456,16 +456,16 @@ export function Landing() {
                 See them get better.
               </h2>
               <p className="max-w-[44ch] flex-[1_1_360px] text-[17px] text-ink-200">
-                Once a month, each coach says how many kids are at each level in six skills. Counts, never names, about five minutes. Set a goal for each skill, and when one falls behind, your next plan suggests a drill for it.
+                Once a month, each coach says how many kids are at each level in each skill. Counts, never names, about five minutes. Set a goal for each skill, and when one falls behind, your next plan suggests a drill for it.
               </p>
             </div>
-            <figure aria-label="An example team progress report: six skills from October to November, with goals" className="m-0 flex flex-col gap-4 rounded-2xl bg-surface-200 p-4 sm:p-7">
+            <figure aria-label="An example team progress report: the skills from October to November, with goals" className="m-0 flex flex-col gap-4 rounded-2xl bg-surface-200 p-4 sm:p-7">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-display text-xl font-bold">November progress report</span>
                 <span className="text-sm text-ink-200">U7 Blue · 12 skaters · example</span>
               </div>
               <div className="rounded-xl border border-border-100 bg-surface-100 p-3 sm:p-5">
-                <ProgressChart rows={SAMPLE_PROGRESS} label="Example team progress from October to November across six skills, with goals for skating and passing." span="October → November" />
+                <ProgressChart rows={SAMPLE_PROGRESS} label="Example team progress from October to November across the skills, with goals for skating and passing." span="October → November" />
               </div>
             </figure>
             <p className="max-w-[46ch] text-[17px]">
