@@ -906,24 +906,14 @@ export function Builder({
           {suggest?.goals && <GoalsPanel goals={suggest.goals} shares={planShares(blocks, byId, gc)} />}
           {suggest && <CheckinPanel day={suggest.day} open={[...openSug].sort((x, y) => blocks.findIndex((b) => b.id === x.blockId) - blocks.findIndex((b) => b.id === y.blockId))} applied={applied} kept={keptSug} stays={sug.stays} />}
           <PanelSec className="hidden lg:flex" title="Who's here today" right={`${units.reduce((n, u) => n + u.skaters, 0)} skaters · ${coachesToday(team, plan.attendance)} coach${coachesToday(team, plan.attendance) === 1 ? '' : 'es'}`}>
-            <ul className="flex flex-col">
+            <ul className="flex flex-col gap-3">
               {activeGroups(team).map((g) => {
                 const n = (plan.attendance?.counts ?? usualCounts(team))[g] ?? 0;
                 const name = groupLabel(team, g);
                 return (
-                  <li key={g} className="flex min-h-11 items-center justify-between gap-2 border-t border-border-100 first:border-t-0">
-                    <span className="truncate text-[14px]">{name}</span>
-                    <span className="flex items-center gap-1">
-                      <button type="button" aria-label={`Fewer ${name}`} disabled={n <= 0} onClick={() => step(g, -1)} className="grid h-11 w-11 place-items-center rounded-full border border-border-100 text-lg hover:bg-surface-200 disabled:opacity-[var(--opacity-disabled)]">
-                        −
-                      </button>
-                      <span className="w-7 text-center font-mono text-[17px] font-medium tabular-nums" aria-live="polite">
-                        {n}
-                      </span>
-                      <button type="button" aria-label={`More ${name}`} onClick={() => step(g, 1)} className="grid h-11 w-11 place-items-center rounded-full border border-border-100 text-lg hover:bg-surface-200">
-                        +
-                      </button>
-                    </span>
+                  <li key={g} className="flex items-center justify-between gap-2">
+                    <span className="truncate text-sm font-semibold">{name}</span>
+                    <Stepper name={name} value={n} min={0} max={20} label="" onChange={(v) => step(g, v - n)} />
                   </li>
                 );
               })}
