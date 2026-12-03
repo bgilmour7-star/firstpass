@@ -682,7 +682,6 @@ export function Builder({
               </span>
             </button>
             {typeChip}
-            {attChip}
           </div>
           <div className="flex items-center justify-end gap-2">
             <Link
@@ -906,7 +905,7 @@ export function Builder({
           />
           {suggest?.goals && <GoalsPanel goals={suggest.goals} shares={planShares(blocks, byId, gc)} />}
           {suggest && <CheckinPanel day={suggest.day} open={[...openSug].sort((x, y) => blocks.findIndex((b) => b.id === x.blockId) - blocks.findIndex((b) => b.id === y.blockId))} applied={applied} kept={keptSug} stays={sug.stays} />}
-          <PanelSec title="Who's here today" right={`${units.reduce((n, u) => n + u.skaters, 0)} skaters · ${coachesToday(team, plan.attendance)} coach${coachesToday(team, plan.attendance) === 1 ? '' : 'es'}`}>
+          <PanelSec className="hidden lg:flex" title="Who's here today" right={`${units.reduce((n, u) => n + u.skaters, 0)} skaters · ${coachesToday(team, plan.attendance)} coach${coachesToday(team, plan.attendance) === 1 ? '' : 'es'}`}>
             <ul className="flex flex-col">
               {activeGroups(team).map((g) => {
                 const n = (plan.attendance?.counts ?? usualCounts(team))[g] ?? 0;
