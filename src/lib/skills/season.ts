@@ -1,6 +1,6 @@
 import { practiceOver, type Checkin } from '../plans/checkin';
 import type { Practice } from '../plans/schema';
-import { themes, type Theme } from './themes';
+import { spineOf, themes, type Theme, type ThemesDraft } from './themes';
 
 // Where a team is in the season (build plan 16.3, decision 0059). A team stores only its starting point: a
 // theme and the date it began. Everything after that is worked out from the practices that were run, so a
@@ -32,17 +32,19 @@ export type SeasonPosition = {
   finished: boolean;
 };
 
-const phaseOrder = themes.phases.map((p) => p.id);
-
-/** The themes in season order: phases in order, each phase's themes in file order. */
-export const seasonThemes: Theme[] = phaseOrder.flatMap((p) => themes.themes.filter((t) => t.phase === p));
+/** The themes in season order: phases in order, each phase's themes in their order. Any age group's set; U7's seed by default. */
+export const themesInOrder = (set: ThemesDraft = themes): Theme[] => spineOf(set).flatMap((p) => p.themes as Theme[]);
+export const seasonThemes: Theme[] = themesInOrder();
 
 /**
  * The team's position now. `null` when the team has no start, or the start names a theme that no longer exists.
  * Only finished Skills practices on or after the start date count; scrimmage and shared-ice days don't move the season.
  */
-export function seasonPosition(start: SeasonStart | null | undefined, practices: Practice[], checkins: Checkin[], now = new Date()): SeasonPosition | null {
+export function seasonPosition(start: SeasonStart | null | undefined, practices: Practice[], checkins: Checkin[], now = new Date(), set: ThemesDraft = themes): SeasonPosition | null {
   if (!start) return null;
+  const seasonThemes = themesInOrder(set);
+  const phaseOrder = set.phases.map((p) => p.id);
+  if (seasonThemes.length === 0) return null;
   let idx = seasonThemes.findIndex((t) => t.id === start.theme);
   if (idx < 0) return null;
   const ran = practices.filter((p) => p.type === 'skills' && p.date >= start.since && practiceOver(p, now)).sort((a, b) => a.date.localeCompare(b.date));
@@ -79,8 +81,8 @@ export function seasonPosition(start: SeasonStart | null | undefined, practices:
 }
 
 /** One tap for a mid-season team: start at the first theme of a phase. */
-export function startOfPhase(phaseId: string, since: string): SeasonStart | null {
-  const first = themes.themes.find((t) => t.phase === phaseId);
+export function startOfPhase(phaseId: string, since: string, set: ThemesDraft = themes): SeasonStart | null {
+  const first = set.themes.find((t) => t.phase === phaseId);
   return first ? { theme: first.id, since } : null;
 }
 

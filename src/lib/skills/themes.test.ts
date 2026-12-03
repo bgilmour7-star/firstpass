@@ -39,3 +39,23 @@ describe('themes and phases', () => {
     expect(text).toMatch(/needs 2 or 3/);
   });
 });
+
+describe('editing a set (decision 0061)', () => {
+  it('an empty set has a problem but a half-written one can still be saved', async () => {
+    const { emptyThemes, themesDraftFile } = await import('./themes');
+    expect(themeProblems(emptyThemes())).toEqual(['Add at least one phase.']);
+    const half = { version: 1, draft: true, phases: [{ id: 'ph_aaaaaa', name: '' }], themes: [{ id: 'th_aaaaaa', phase: 'ph_aaaaaa', topic: '', name: '', teaches: '' }] };
+    expect(themesDraftFile.safeParse(half).success).toBe(true);
+    const text = themeProblems(half as never).join('\n');
+    expect(text).toMatch(/needs a topic/);
+    expect(text).toMatch(/has no name/);
+  });
+
+  it('a renamed theme keeps its id, so a team stays where it was', () => {
+    const edited = copy();
+    const before = edited.themes[0]!.id;
+    edited.themes[0]!.name = 'Tall and tough';
+    expect(edited.themes[0]!.id).toBe(before);
+    expect(themeProblems(edited)).toEqual([]);
+  });
+});
