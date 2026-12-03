@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { joinWaitlist } from '@/app/site-actions';
 import { visitSource } from './visit-tracker';
+import { BOOKING_URL } from '@/lib/site/booking';
 
 // The association form (decision 0033; was the waitlist form of decision 0019). Sign-up is open, so
 // coaches start from "Plan your first practice" (the only CTA counted as a tap); associations leave their email, name and number of
@@ -17,7 +18,7 @@ const input = 'min-h-12 w-full rounded-lg border border-border-200 bg-surface-10
 const label = 'flex flex-col gap-1.5 text-sm font-medium';
 const CARD = 'box-border flex min-w-0 max-w-[520px] flex-[1_1_380px] rounded-2xl bg-surface-100 text-ink-100 shadow-[0_12px_32px_rgba(4,30,40,0.25)] p-[clamp(24px,3vw,36px)]';
 
-export function AssociationForm() {
+export function AssociationForm({ blurb = 'Every U5–U9 team planning the same way. Leave your details and Brett will get in touch.' }: { blurb?: string }) {
   const kind: Kind = 'association';
   const [error, setError] = useState<{ text: string; field?: Field } | null>(null);
   const [done, setDone] = useState<{ email: string; height: number } | null>(null);
@@ -55,7 +56,7 @@ export function AssociationForm() {
         <h3 id="assoc-title" className="font-display text-[24px] font-bold leading-tight tracking-[-0.01em]">
           Run an association?
         </h3>
-        <p className="text-[15px] leading-[22px] text-ink-200">Every U5–U9 team planning the same way. Leave your details and Brett will get in touch.</p>
+        <p className="text-[15px] leading-[22px] text-ink-200">{blurb}</p>
       </div>
       <label className={label}>
         Email
@@ -129,6 +130,13 @@ function WaitlistDone({ email, minHeight }: { email: string; minHeight: number }
         <p className="text-[15px] leading-[23px] text-ink-200">
           He’ll email you within a day at
           <b className="block font-medium text-ink-100 [overflow-wrap:anywhere]">{email}</b>
+        </p>
+        <p className="text-[15px] leading-[23px] text-ink-200">
+          Rather not wait?{' '}
+          <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-rink-100 underline underline-offset-2">
+            Book a time
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </p>
       </div>
     </div>
