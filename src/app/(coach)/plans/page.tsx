@@ -9,7 +9,7 @@ import { practiceOver } from '@/lib/plans/checkin';
 import type { IceTime } from '@/lib/app/store';
 import { ignoreIceTime, planIceTime } from './actions';
 import { AddPractice } from './add-practice';
-import { typeFor } from '@/lib/plans/practice-type';
+import { PRACTICE_TYPE_LABEL, typeFor } from '@/lib/plans/practice-type';
 import { DATE_WHY, nextPracticeDate } from '@/lib/plans/next-date';
 
 export const dynamic = 'force-dynamic';
@@ -62,11 +62,12 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
     const needsMine = over && (Date.parse(today) - Date.parse(p.date)) / 864e5 <= 14 && !here.some((c) => c.userId === coach.id);
     return (
       <li key={p.id}>
-        <Link href={needsMine ? `/plans/${p.id}/check-in` : `/plans/${p.id}`} className="grid grid-cols-[112px_minmax(0,1fr)_auto] items-center gap-3 border-t border-border-100 px-1 py-4 hover:bg-surface-200">
+        <Link href={needsMine ? `/plans/${p.id}/check-in` : `/plans/${p.id}`} className="grid grid-cols-[112px_92px_minmax(0,1fr)_auto] items-center gap-3 border-t border-border-100 px-1 py-4 hover:bg-surface-200">
           <span className="flex flex-col">
             <b className="font-display text-[17px] font-bold">{day(p.date)}</b>
             <span className="whitespace-nowrap font-mono text-xs text-ink-200">{clock(p.startTime)} · {p.minutes} min</span>
           </span>
+          <span className="inline-flex h-6 items-center justify-self-start whitespace-nowrap rounded-full border border-border-100 bg-surface-200 px-2.5 text-xs font-semibold">{PRACTICE_TYPE_LABEL[p.type]}</span>
           <span className="min-w-0 truncate text-sm text-ink-200">
             {ids.length ? ids.map((i) => names.get(i) ?? 'Drill not live').join(' · ') : 'No drills yet'}
             {empty > 0 && <b className="font-semibold text-ink-100"> · {empty} empty block{empty === 1 ? '' : 's'}</b>}
@@ -174,13 +175,14 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
 function IceRow({ x }: { x: IceTime }) {
   const game = x.kind === 'game';
   return (
-    <li className={`grid grid-cols-[112px_minmax(0,1fr)_auto] items-center gap-3 border-t border-border-100 px-1 py-4 ${game ? 'text-ink-200' : ''}`}>
+    <li className={`grid grid-cols-[112px_92px_minmax(0,1fr)_auto] items-center gap-3 border-t border-border-100 px-1 py-4 ${game ? 'text-ink-200' : ''}`}>
       <span className="flex flex-col">
         <b className="font-display text-[17px] font-bold">{day(x.date)}</b>
         <span className="whitespace-nowrap font-mono text-xs text-ink-200">
           {clock(x.startTime)} · {x.minutes} min
         </span>
       </span>
+      <span aria-hidden="true" />
       <span className="flex min-w-0 flex-col text-sm">
         <span className="truncate">
           {game ? <b>Game</b> : x.title}
