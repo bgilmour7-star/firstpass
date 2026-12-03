@@ -261,5 +261,13 @@ Spec `docs/specs/every-practice-planned.md`. Before association views.
 - [ ] Library: Level 2 and 3 for the 18 live basic drills without levels (drill review).
 - [ ] Then restore the stronger claims on `/associations`, the stations page and the comparison page.
 
+## Milestone 14 — Monthly skill group ratings (decision 0063, 2026-12-03)
+Replaces counts of skaters with one 1–5 rating per skill group (15). Canvas "Firstpass: skill groups, ratings and season phases".
+- [ ] PR A: `progress_ratings` table with RLS, `save_progress_rating` function, rating screen (one group per step, last month and all-coach average, level lines with skills as examples), U7 level lines in `levels.ts`. **Brett: ask for the migration to be run once merged.**
+- [ ] PR B: report and season page on ratings; area average from groups; past rounds still show their counts.
+- [ ] PR C: progress emails and Admin → Analytics on ratings.
+- [ ] PR D: goals at area level (own decision first). Goals and pace stay hidden until then.
+- [ ] A coach reads the 75 U7 lines (start with Winning the puck and Edges). Settle "Edges" vs "Edge control" and a word for the team's groups.
+
 ## Later
 Stripe billing (second team), parent feedback, association admin, progression chains across weeks, TeamSnap/SportNinja APIs.
