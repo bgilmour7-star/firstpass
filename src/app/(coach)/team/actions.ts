@@ -7,12 +7,13 @@ import { TEAM_COOKIE } from '@/lib/nav';
 import { requireTeam, requireUser } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
 import { teamSchema } from '@/lib/plans/schema';
-import { AGE_GROUPS } from '@/lib/drills/schema';
+import { AGE_GROUPS, type AgeGroup } from '@/lib/drills/schema';
 import { readCalendar, syncCalendar, todayLocal } from '@/lib/calendar/sync';
 import { headCoachEmail, inviteEmail } from '@/lib/email/account-emails';
 import { SITE, sendEmail } from '@/lib/email/layout';
 import { logError } from '@/lib/errors';
 import { startOfPhase } from '@/lib/skills/season';
+import { getThemeStore, live } from '@/lib/skills/themes-store';
 
 /** Make a team the active one (decision 0026). Only a team the coach is on; anything else is ignored. */
 export async function setActiveTeam(teamId: string): Promise<boolean> {
@@ -32,7 +33,9 @@ export async function switchTeam(teamId: string, next = '/team') {
 /** Mid-season teams pick a starting phase in one tap (16.3): the season starts at its first theme, today. */
 export async function setSeasonPhase(phaseId: string | null): Promise<{ ok: true } | { ok: false; error: string }> {
   const { team } = await requireTeam('/team');
-  const season = phaseId ? startOfPhase(phaseId, todayLocal()) : null;
+  // The phases a team picks from are the published set for its age group (decision 0061).
+  const set = live(await (await getThemeStore()).get(((AGE_GROUPS as readonly string[]).includes(team.ageGroup) ? team.ageGroup : 'U7') as AgeGroup));
+  const season = phaseId && set ? startOfPhase(phaseId, todayLocal(), set) : null;
   if (phaseId && !season) return { ok: false, error: 'That phase no longer exists.' };
   try {
     await (await getAppStore()).updateTeam({ ...team, season });
