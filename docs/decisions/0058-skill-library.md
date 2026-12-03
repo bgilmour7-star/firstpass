@@ -3,7 +3,7 @@
 Date: 2026-12-02 · Decided by: Brett ("shouldn't the ids be unique strings, and then we can change the slug or name to whatever we want?")
 
 ## Decision
-- **Three tiers, in code and copy:** area (the six scored areas, `FOCUS_ATTRIBUTES`) → **topic** → skill.
+- **Three tiers, in code and copy:** area (the scored areas, `FOCUS_ATTRIBUTES`; seven since 0062) → **topic** → skill.
   Not "skill group": that already means Sharks, Bears and Eagles (decisions 0006 and 0026).
 - **Ids are opaque and permanent**: `tp_` (topic) or `sk_` (skill) plus six random characters from a 30-letter alphabet,
   e.g. `sk_x7k2mq`. They are never derived from a name or from the hierarchy, so a skill can be renamed, reworded or moved to

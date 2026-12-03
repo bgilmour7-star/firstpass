@@ -65,7 +65,7 @@ export function ProgressScoring({ u, months, days, missing, now }: { u: Progress
           </div>
           <div className="border-t border-border-100" />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-6">
-            <Tile label="Time to score" value={minSec(u.medianSeconds)} note="median, all six skills" />
+            <Tile label="Time to score" value={minSec(u.medianSeconds)} note="median, all seven skills" />
             <Tile label="“No change” taps" value={pct(u.noChange)} note="of skills. High is fine: it’s meant to be quick." />
             <Tile label="Teams with a goal" value={u.withGoal.of ? of(u.withGoal) : '–'} note={`${u.withGoal.goals} ${u.withGoal.goals === 1 ? 'goal' : 'goals'} · ${u.withGoal.behind} behind this month’s target`} />
             <Tile label="Biggest gap between coaches" value={u.medianGap == null ? '–' : u.medianGap.toFixed(1)} note="median per team. Lower means the level descriptions work." />

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { FOCUS_ATTRIBUTES } from '../drills/schema';
 
-// The skill library (decision 0058): area → topic → skill. Areas are the six scored attributes.
+// The skill library (decision 0058): area → topic → skill. Areas are the scored attributes (seven since decision 0062).
 // "Topic" is the middle tier in code and copy; "skill group" already means Sharks, Bears and Eagles.
 // Ids are opaque and permanent: "tp_" or "sk_" plus six random characters, never derived from the name or
 // the hierarchy. They are stored in plans and check-ins. Names, wording and even a skill's topic can change;
@@ -40,7 +40,7 @@ export function libraryProblems(lib: SkillLibrary): string[] {
   };
   dupes(lib.topics.map((t) => t.id), 'topic');
   dupes(lib.skills.map((s) => s.id), 'skill');
-  if (lib.areas.join('|') !== FOCUS_ATTRIBUTES.join('|')) out.push('areas must be exactly the six scored areas, in order');
+  if (lib.areas.join('|') !== FOCUS_ATTRIBUTES.join('|')) out.push('areas must be exactly the scored areas, in order');
   const topics = new Map(lib.topics.map((t) => [t.id, t]));
   for (const s of lib.skills) if (!topics.has(s.topic)) out.push(`Skill ${s.id} points at unknown topic ${s.topic}`);
   for (const t of lib.topics) if (!lib.skills.some((s) => s.topic === t.id)) out.push(`Topic ${t.id} has no skills`);

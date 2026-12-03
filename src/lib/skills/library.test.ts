@@ -6,9 +6,9 @@ import { libraryProblems, type SkillLibrary } from './schema';
 const copy = (): SkillLibrary => JSON.parse(JSON.stringify(library));
 
 describe('skill library', () => {
-  it('loads 13 topics and 44 skills with no problems', () => {
-    expect(library.topics).toHaveLength(13);
-    expect(library.skills).toHaveLength(44);
+  it('loads 15 topics and 82 skills with no problems', () => {
+    expect(library.topics).toHaveLength(15);
+    expect(library.skills).toHaveLength(82);
     expect(libraryProblems(library)).toEqual([]);
   });
 
@@ -47,6 +47,6 @@ describe('skill library', () => {
 
     const areas = copy();
     areas.areas = areas.areas.slice(1);
-    expect(libraryProblems(areas).join()).toMatch(/six scored areas/);
+    expect(libraryProblems(areas).join()).toMatch(/scored areas/);
   });
 });

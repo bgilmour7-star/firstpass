@@ -5,6 +5,7 @@
     "Puck control",
     "Passing",
     "Shooting",
+    "Checking",
     "Game sense",
     "Effort & fun"
   ],
@@ -73,6 +74,16 @@
       "id": "tp_rfrccj",
       "area": "Effort & fun",
       "name": "Effort and fun"
+    },
+    {
+      "id": "tp_b2wbwn",
+      "area": "Checking",
+      "name": "Stick checks"
+    },
+    {
+      "id": "tp_swwby3",
+      "area": "Checking",
+      "name": "Winning the puck"
     }
   ],
   "skills": [
@@ -94,6 +105,24 @@
       "u7Level": 2
     },
     {
+      "id": "sk_bbegfa",
+      "topic": "tp_smb857",
+      "name": "Side steps",
+      "u7Level": 2
+    },
+    {
+      "id": "sk_zyxzav",
+      "topic": "tp_smb857",
+      "name": "Skating through an obstacle course",
+      "u7Level": 2
+    },
+    {
+      "id": "sk_fhqndn",
+      "topic": "tp_smb857",
+      "name": "Falling safely",
+      "u7Level": 2
+    },
+    {
       "id": "sk_qqhbed",
       "topic": "tp_zt8yhy",
       "name": "Outside-edge circles"
@@ -102,6 +131,18 @@
       "id": "sk_6d8cqv",
       "topic": "tp_zt8yhy",
       "name": "Figure 8s on the outside edge"
+    },
+    {
+      "id": "sk_9gz4gz",
+      "topic": "tp_zt8yhy",
+      "name": "Figure 8s on the inside edge",
+      "u7Level": 3
+    },
+    {
+      "id": "sk_tpr76r",
+      "topic": "tp_zt8yhy",
+      "name": "Backward figure 8s on the inside edge",
+      "u7Level": 4
     },
     {
       "id": "sk_43nv75",
@@ -113,6 +154,18 @@
       "id": "sk_mn5ytm",
       "topic": "tp_a2hdjn",
       "name": "Glide on one skate",
+      "u7Level": 3
+    },
+    {
+      "id": "sk_8dbh52",
+      "topic": "tp_a2hdjn",
+      "name": "Glide with arm pump",
+      "u7Level": 2
+    },
+    {
+      "id": "sk_cj2dnx",
+      "topic": "tp_a2hdjn",
+      "name": "Glide with knee bend",
       "u7Level": 3
     },
     {
@@ -132,6 +185,30 @@
       "u7Level": 5
     },
     {
+      "id": "sk_4x4nae",
+      "topic": "tp_3nz9kv",
+      "name": "Scooting",
+      "u7Level": 2
+    },
+    {
+      "id": "sk_yba59p",
+      "topic": "tp_3nz9kv",
+      "name": "T-push",
+      "u7Level": 2
+    },
+    {
+      "id": "sk_yfqwyk",
+      "topic": "tp_3nz9kv",
+      "name": "Forward C-cuts",
+      "u7Level": 2
+    },
+    {
+      "id": "sk_wwfsws",
+      "topic": "tp_3nz9kv",
+      "name": "Alternating C-cuts",
+      "u7Level": 3
+    },
+    {
       "id": "sk_zt5ych",
       "topic": "tp_v7k2kq",
       "name": "Snowplow stop",
@@ -142,6 +219,30 @@
       "topic": "tp_v7k2kq",
       "name": "Hockey stop, both ways",
       "u7Level": 4
+    },
+    {
+      "id": "sk_hpe9zp",
+      "topic": "tp_v7k2kq",
+      "name": "One-foot stop",
+      "u7Level": 4
+    },
+    {
+      "id": "sk_ekss2t",
+      "topic": "tp_v7k2kq",
+      "name": "Two-leg backward stop",
+      "u7Level": 4
+    },
+    {
+      "id": "sk_8p886t",
+      "topic": "tp_v7k2kq",
+      "name": "V-stop and front start",
+      "u7Level": 5
+    },
+    {
+      "id": "sk_b9byjq",
+      "topic": "tp_v7k2kq",
+      "name": "One-foot backward stop and T-push",
+      "u7Level": 5
     },
     {
       "id": "sk_bpq8ka",
@@ -158,6 +259,36 @@
       "id": "sk_qb4w7k",
       "topic": "tp_snavtk",
       "name": "Forward crossovers",
+      "u7Level": 4
+    },
+    {
+      "id": "sk_aa43nv",
+      "topic": "tp_snavtk",
+      "name": "Glide turns",
+      "u7Level": 3
+    },
+    {
+      "id": "sk_earg3r",
+      "topic": "tp_snavtk",
+      "name": "Tight turns",
+      "u7Level": 3
+    },
+    {
+      "id": "sk_sqhmta",
+      "topic": "tp_snavtk",
+      "name": "360s",
+      "u7Level": 4
+    },
+    {
+      "id": "sk_mcvhp9",
+      "topic": "tp_snavtk",
+      "name": "C-cuts around a circle",
+      "u7Level": 4
+    },
+    {
+      "id": "sk_tc5ybm",
+      "topic": "tp_snavtk",
+      "name": "Changing direction",
       "u7Level": 4
     },
     {
@@ -178,6 +309,18 @@
       "u7Level": 5
     },
     {
+      "id": "sk_krvk77",
+      "topic": "tp_k3886z",
+      "name": "Backward stance and walking backward",
+      "u7Level": 3
+    },
+    {
+      "id": "sk_g49edp",
+      "topic": "tp_k3886z",
+      "name": "Backward glide on one foot",
+      "u7Level": 5
+    },
+    {
       "id": "sk_6wbrmb",
       "topic": "tp_hztmv6",
       "name": "Stickhandling standing still",
@@ -187,6 +330,42 @@
       "id": "sk_zjwbsn",
       "topic": "tp_hztmv6",
       "name": "Toe drag"
+    },
+    {
+      "id": "sk_bgb7v7",
+      "topic": "tp_hztmv6",
+      "name": "Puckhandling stance",
+      "u7Level": 2
+    },
+    {
+      "id": "sk_68apcd",
+      "topic": "tp_hztmv6",
+      "name": "Puck side to side, narrow and wide",
+      "u7Level": 3
+    },
+    {
+      "id": "sk_r2mj43",
+      "topic": "tp_hztmv6",
+      "name": "Puck in front and on both sides",
+      "u7Level": 3
+    },
+    {
+      "id": "sk_m4mmwm",
+      "topic": "tp_hztmv6",
+      "name": "Stickhandling with hands together",
+      "u7Level": 4
+    },
+    {
+      "id": "sk_jrzw7f",
+      "topic": "tp_hztmv6",
+      "name": "Stickhandling with hands wide",
+      "u7Level": 4
+    },
+    {
+      "id": "sk_4h69tr",
+      "topic": "tp_hztmv6",
+      "name": "Stickhandling a figure 8",
+      "u7Level": 4
     },
     {
       "id": "sk_28jh7g",
@@ -216,6 +395,12 @@
       "topic": "tp_h479ec",
       "name": "Carrying at speed, head up",
       "u7Level": 5
+    },
+    {
+      "id": "sk_94kmbq",
+      "topic": "tp_h479ec",
+      "name": "Starting with the puck",
+      "u7Level": 3
     },
     {
       "id": "sk_byqj2g",
@@ -248,6 +433,24 @@
       "u7Level": 5
     },
     {
+      "id": "sk_hp2wdm",
+      "topic": "tp_d3tzfp",
+      "name": "Forehand pass and receive",
+      "u7Level": 3
+    },
+    {
+      "id": "sk_gcvzd6",
+      "topic": "tp_d3tzfp",
+      "name": "Backhand pass and receive",
+      "u7Level": 4
+    },
+    {
+      "id": "sk_zxeayd",
+      "topic": "tp_d3tzfp",
+      "name": "Bank pass off the boards",
+      "u7Level": 5
+    },
+    {
       "id": "sk_qpge5f",
       "topic": "tp_emyp3p",
       "name": "Pushing the puck at the net",
@@ -274,6 +477,12 @@
       "id": "sk_dk64sj",
       "topic": "tp_emyp3p",
       "name": "Lifting the puck",
+      "u7Level": 4
+    },
+    {
+      "id": "sk_6am9rn",
+      "topic": "tp_emyp3p",
+      "name": "Backhand shot",
       "u7Level": 4
     },
     {
@@ -328,6 +537,36 @@
       "id": "sk_d3dysk",
       "topic": "tp_rfrccj",
       "name": "Cheering teammates on",
+      "u7Level": 4
+    },
+    {
+      "id": "sk_z6rssh",
+      "topic": "tp_b2wbwn",
+      "name": "Press the stick",
+      "u7Level": 3
+    },
+    {
+      "id": "sk_arvd7y",
+      "topic": "tp_b2wbwn",
+      "name": "Lift the stick",
+      "u7Level": 3
+    },
+    {
+      "id": "sk_jdjjn8",
+      "topic": "tp_b2wbwn",
+      "name": "Poke check",
+      "u7Level": 4
+    },
+    {
+      "id": "sk_r3ktcd",
+      "topic": "tp_b2wbwn",
+      "name": "Sweep check",
+      "u7Level": 4
+    },
+    {
+      "id": "sk_kfvgqx",
+      "topic": "tp_swwby3",
+      "name": "Pick up the puck on the boards",
       "u7Level": 4
     }
   ]

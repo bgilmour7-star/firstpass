@@ -68,7 +68,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
     up?.kind === 'checkin'
       ? { key: `checkin:${up.practiceId}`, title: `How did ${weekday(up.date)} go?`, line: `Check in on ${weekday(up.date)}’s practice. About 20 seconds, and it shapes the next plan.`, action: 'Check in', href: `/plans/${up.practiceId}/check-in`, skip: { kind: 'checkin', ref: up.practiceId } }
       : up?.kind === 'score'
-        ? { key: `score:${up.roundId}`, title: `The ${monthName(up.month)} round is open.`, line: 'Score the six skills for the team. About 5 minutes.', action: `Score ${monthName(up.month)}`, href: '/progress/score', skip: { kind: 'score', ref: up.roundId } }
+        ? { key: `score:${up.roundId}`, title: `The ${monthName(up.month)} round is open.`, line: 'Score the seven skills for the team. About 5 minutes.', action: `Score ${monthName(up.month)}`, href: '/progress/score', skip: { kind: 'score', ref: up.roundId } }
         : up?.kind === 'plan'
           ? { key: `plan:${up.iceId}`, title: `${weekday(up.date)} has ice and no plan.`, line: `${dayLong(up.date)} · ${clock(up.startTime)} · ${up.minutes} min`, action: 'Make a plan', iceId: up.iceId, skip: { kind: 'plan', ref: up.iceId } }
           : null;

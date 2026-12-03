@@ -119,7 +119,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
                 )}
               </section>
             )}
-            <h2 className={showGoals ? 'font-display text-lg font-bold' : 'sr-only'}>All six</h2>
+            <h2 className={showGoals ? 'font-display text-lg font-bold' : 'sr-only'}>All seven</h2>
             <ul className="flex flex-col">
               {report.attributes.map((a) => (
                 <Row key={a.attribute} a={a} youId={coach.id} />

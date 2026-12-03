@@ -5,7 +5,7 @@ import { z } from 'zod';
 // outer shape here and leave the drawing details to the design-system renderer.
 
 export const GROUPS = ['Sharks', 'Bears', 'Eagles'] as const;
-export const FOCUS_ATTRIBUTES = ['Skating', 'Puck control', 'Passing', 'Shooting', 'Game sense', 'Effort & fun'] as const;
+export const FOCUS_ATTRIBUTES = ['Skating', 'Puck control', 'Passing', 'Shooting', 'Checking', 'Game sense', 'Effort & fun'] as const;
 export const STATUSES = ['draft', 'in_review', 'approved', 'live', 'archived'] as const;
 /** Which slot of a practice a drill fills (the Hockey Canada practice shape; see the season plan decision). */
 export const PARTS = ['warmup', 'skill', 'game'] as const;

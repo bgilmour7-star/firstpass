@@ -13,7 +13,7 @@ export type LevelSet = { ageGroup: string; version: string; levels: Record<Attri
 
 const U7: LevelSet = {
   ageGroup: 'U7',
-  version: 'U7-2026-11-15',
+  version: 'U7-2026-12-03',
   levels: {
     Skating: [
       'Needs help to stand up or glide, and falls often',
@@ -42,6 +42,13 @@ const U7: LevelSet = {
       'Shoots from a stop with a sweep and reaches the net from the dots',
       'Shoots while moving; sometimes lifts it off the ice',
       'Ahead of U7: lifts it most times, shoots in stride, aims for a spot',
+    ],
+    Checking: [
+      'Swings the stick at the puck carrier, or keeps away from them',
+      'Reaches for the puck with the stick, often high or too hard',
+      'Keeps the stick low and presses or lifts a standing player’s stick, no contact',
+      'Pokes or sweeps the puck from a skater, stick on the ice, and recovers loose pucks',
+      'Ahead of U7: takes the puck with a stick check while skating and keeps it',
     ],
     'Game sense': [
       'Watches or wanders in games; not sure where the puck or the net is',

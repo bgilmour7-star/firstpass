@@ -179,7 +179,7 @@ function Progress({ v, isHead }: { v: HomeProgress; isHead: boolean }) {
         <div className="flex flex-col gap-3 rounded-2xl border-[1.5px] border-dashed border-border-200 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
           <span className="flex flex-1 flex-col gap-1">
             <b className="text-[17px] font-semibold">Score your first round to see where the team starts.</b>
-            <span className="text-sm text-ink-200">Each coach places the team on the six skills, levels 1 to 5. About 5 minutes. After that, the change shows here every month.</span>
+            <span className="text-sm text-ink-200">Each coach places the team on the seven skills, levels 1 to 5. About 5 minutes. After that, the change shows here every month.</span>
           </span>
           {v.canScore ? (
             <Link href="/progress/score" className={`${primary} self-start sm:self-auto`}>
