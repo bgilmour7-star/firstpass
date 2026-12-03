@@ -84,7 +84,7 @@ describe('season position', () => {
 describe('season on another age group set', () => {
   it('runs on the set it is given, not the U7 file', async () => {
     const { startOfPhase, seasonPosition } = await import('./season');
-    const set = { version: 1 as const, draft: false, phases: [{ id: 'ph_aaaaaa', name: 'One' }], themes: [{ id: 'th_aaaaaa', phase: 'ph_aaaaaa', topic: themes.themes[0]!.topic, name: 'A', teaches: 'a' }, { id: 'th_bbbbbb', phase: 'ph_aaaaaa', topic: themes.themes[0]!.topic, name: 'B', teaches: 'b' }] };
+    const set = { version: 1 as const, draft: false, phases: [{ id: 'ph_aaaaaa', name: 'One' }], themes: [{ id: 'th_aaaaaa', phase: 'ph_aaaaaa', skills: [themes.themes[0]!.skills[0]!], name: 'A', teaches: 'a' }, { id: 'th_bbbbbb', phase: 'ph_aaaaaa', skills: [themes.themes[1]!.skills[0]!], name: 'B', teaches: 'b' }] };
     const start = startOfPhase('ph_aaaaaa', '2026-12-01', set);
     expect(start?.theme).toBe('th_aaaaaa');
     expect(seasonPosition(start, [], [], new Date(), set)?.theme.name).toBe('A');

@@ -3,7 +3,7 @@ import { AGE_GROUPS, type AgeGroup } from '@/lib/drills/schema';
 import { library } from '@/lib/skills/library';
 import { getThemeStore, live, working } from '@/lib/skills/themes-store';
 import { Chip } from '@/components/ui/chip';
-import { PhasesEditor, type TopicOption } from './editor';
+import { PhasesEditor, type SkillOption } from './editor';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +18,8 @@ export default async function PhasesPage({ searchParams }: { searchParams: Promi
   const age: AgeGroup = (AGE_GROUPS as readonly string[]).includes(q ?? '') ? (q as AgeGroup) : 'U7';
   const store = await getThemeStore();
   const [set, usage] = await Promise.all([store.get(age), store.usage(age)]);
-  const topics: TopicOption[] = library.topics.map((t) => ({ id: t.id, name: t.name, area: t.area, skills: library.skills.filter((s) => s.topic === t.id).map((s) => s.name) }));
+  const topicOf = new Map(library.topics.map((t) => [t.id, t]));
+  const skills: SkillOption[] = library.skills.map((s) => ({ id: s.id, name: s.name, topic: topicOf.get(s.topic)?.name ?? '', area: topicOf.get(s.topic)?.area ?? '' }));
   const seeded = !set.published && age === 'U7';
   const status = set.draft ? 'Unpublished edits' : set.published ? 'Published' : seeded ? 'Using the starting set. Not published yet' : 'Nothing yet';
   return (
@@ -27,7 +28,7 @@ export default async function PhasesPage({ searchParams }: { searchParams: Promi
         <div>
           <h1 className="text-2xl font-bold leading-8">Phases</h1>
           <p className="max-w-3xl text-sm text-ink-200">
-            The season as a playlist. A phase is a block of the season with two or three themes, played in order. A theme is what a team works on for a few practices, and it teaches one topic from the skill library.
+            The season as a playlist. A phase is a block of the season with two or three themes, played in order. A theme is what a team works on for a few practices, and it teaches one or more skills from the skill library. A skill belongs to one theme.
             Edits stay a draft until you publish them.
           </p>
         </div>
@@ -44,7 +45,7 @@ export default async function PhasesPage({ searchParams }: { searchParams: Promi
           {set.draftAt && ` · edited ${when(set.draftAt)}`}
         </p>
       </div>
-      <PhasesEditor key={age} age={age} initial={working(set)} live={live(set)} topics={topics} usage={usage} hasDraft={Boolean(set.draft)} />
+      <PhasesEditor key={age} age={age} initial={working(set)} live={live(set)} skills={skills} usage={usage} hasDraft={Boolean(set.draft)} />
     </div>
   );
 }
