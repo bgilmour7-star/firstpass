@@ -150,12 +150,12 @@ export async function stopSharing(practiceId: string): Promise<{ ok: boolean }> 
 }
 
 /** Skip is final: nothing asks this coach about this practice again. It stays offered on the practice itself. */
-export async function skipCheckin(practiceId: string): Promise<void> {
+export async function skipCheckin(source: 'home' | 'plan', practiceId: string): Promise<void> {
   const { coach, team } = await requireTeam('/plans');
   const store = await getAppStore();
   const p = await store.getPractice(practiceId);
   if (!p || p.teamId !== team.id) return;
-  await store.skipCheckin(p.id, coach.id);
+  await store.skipCheckin(p.id, coach.id, source === 'home' ? 'home' : 'plan');
   revalidatePath('/team');
   revalidatePath('/plans');
   revalidatePath('/today');

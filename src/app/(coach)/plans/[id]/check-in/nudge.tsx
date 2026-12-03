@@ -17,7 +17,7 @@ export function CheckinNudge({ practiceId, day }: { practiceId: string; day: str
         </Link>
       }
       dismiss={
-        <form action={skipCheckin.bind(null, practiceId)}>
+        <form action={skipCheckin.bind(null, 'plan', practiceId)}>
           <button type="submit" className={nextUpDismiss}>
             Skip
           </button>

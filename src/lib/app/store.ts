@@ -87,7 +87,7 @@ export interface AppStore {
   saveCheckin(c: Checkin): Promise<void>;
   /** Practices this coach skipped the check-in for: a skip is final, so nothing asks again (it stays offered on the practice itself). */
   checkinSkips(userId: string): Promise<string[]>;
-  skipCheckin(practiceId: string, userId: string): Promise<void>;
+  skipCheckin(practiceId: string, userId: string, source: 'home' | 'plan'): Promise<void>;
   /** Suggestions a coach kept as is on a plan (decision 0022), hidden for the whole team. */
   keptSuggestions(practiceId: string): Promise<KeptSuggestion[]>;
   keepSuggestion(k: { practiceId: string; teamId: string; userId: string; editor: string; key: string }): Promise<void>;

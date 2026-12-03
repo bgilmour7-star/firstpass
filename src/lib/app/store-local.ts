@@ -248,7 +248,7 @@ export class LocalAppStore implements AppStore {
   async checkinSkips(userId: string) {
     return Object.keys((await read()).skips ?? {}).filter((k) => k.endsWith(`:${userId}`)).map((k) => k.slice(0, k.length - userId.length - 1));
   }
-  async skipCheckin(practiceId: string, userId: string) {
+  async skipCheckin(practiceId: string, userId: string, _source: 'home' | 'plan') {
     const s = await read();
     (s.skips ??= {})[`${practiceId}:${userId}`] = new Date().toISOString();
     await write(s);

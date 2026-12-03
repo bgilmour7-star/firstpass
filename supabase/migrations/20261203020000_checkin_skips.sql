@@ -5,6 +5,8 @@ create table if not exists public.checkin_skips (
   practice_id uuid not null references public.practices (id) on delete cascade,
   user_id uuid not null references auth.users (id) on delete cascade,
   skipped_at timestamptz not null default now(),
+  -- Where Skip was pressed, for analytics only: the card on Home, or the prompt at the top of the next plan.
+  source text not null default 'plan' check (source in ('home', 'plan')),
   primary key (practice_id, user_id)
 );
 

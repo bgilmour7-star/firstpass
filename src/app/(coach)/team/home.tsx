@@ -80,7 +80,7 @@ export function Home(p: {
             dismiss={
               nextUp.skipPracticeId ? (
                 // A check-in's Skip is final (it never comes back as a prompt); anything else is "Later".
-                <form action={skipCheckin.bind(null, nextUp.skipPracticeId)}>
+                <form action={skipCheckin.bind(null, 'home', nextUp.skipPracticeId)}>
                   <button type="submit" className={nextUpDismiss}>
                     Skip
                   </button>
