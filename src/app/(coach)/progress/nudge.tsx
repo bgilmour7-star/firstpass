@@ -17,7 +17,7 @@ export async function ProgressNudge({ team, userId, after = false }: { team: Tea
       <span className="flex min-w-0 flex-1 flex-col">
         <b className="text-[15px]">{after ? `While it’s fresh: ${month} progress scoring` : `${month} progress scoring is open`}</b>
         <span className="text-[13px] text-ink-200">
-          {started ? `You’re ${s.mine!.done.length} of 6 in.` : 'About two minutes.'} {done} of {of} {of === 1 ? 'coach' : 'coaches'} done.
+          {started ? `You’re ${s.mine!.done.length} of 15 in.` : 'About two minutes.'} {done} of {of} {of === 1 ? 'coach' : 'coaches'} done.
         </span>
       </span>
       <Link href="/progress/score" className="grid min-h-11 place-items-center rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200">

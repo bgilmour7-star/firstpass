@@ -3,13 +3,13 @@ import { supabaseServer } from '../supabase/server';
 import type { Attribute } from './levels';
 import type { Answers, CoachScore, Counts, Round } from './report';
 import type { Goal } from './pace';
-import type { ProgressStore, RoundStatus, ScoreSave, ScoringFlags } from './store';
+import type { ProgressStore, RatingsSave, RoundStatus, ScoreSave, ScoringFlags } from './store';
 
 // Every query runs as the signed-in coach. RLS limits rounds to their teams and scores to their own,
 // plus teammates' once they've finished (supabase/migrations/20261116000000_team_progress.sql).
 
 type RoundRow = { id: string; team_id: string; month: string; opened_at: string; closed_at: string | null; levels_version: string; skaters: number; remind_at?: string | null };
-type ScoreRow = { round_id: string; user_id: string; answers: Answers; done: string[]; no_change: string[]; started_at: string; finished_at: string | null; seconds: number | null };
+type ScoreRow = { round_id: string; user_id: string; answers: Answers; ratings?: Record<string, number> | null; done: string[]; no_change: string[]; started_at: string; finished_at: string | null; seconds: number | null };
 
 const missing = (m: string) => /progress_|relation|schema cache|function/i.test(m);
 
@@ -22,15 +22,23 @@ export class SupabaseProgressStore implements ProgressStore {
   }
   async scores(teamId: string): Promise<Omit<CoachScore, 'name'>[]> {
     const db = await supabaseServer();
-    const { data, error } = await db.from('progress_scores').select('round_id, user_id, answers, done, no_change, started_at, finished_at, seconds').eq('team_id', teamId);
+    const { data, error } = await db.from('progress_scores').select('round_id, user_id, answers, ratings, done, no_change, started_at, finished_at, seconds').eq('team_id', teamId);
     if (error) return [];
-    return ((data ?? []) as ScoreRow[]).map((r) => ({ roundId: r.round_id, userId: r.user_id, answers: r.answers ?? {}, done: r.done as Attribute[], noChange: r.no_change as Attribute[], startedAt: r.started_at, finishedAt: r.finished_at, seconds: r.seconds }));
+    return ((data ?? []) as ScoreRow[]).map((r) => ({ roundId: r.round_id, userId: r.user_id, answers: r.answers ?? {}, ratings: r.ratings ?? {}, done: r.done as Attribute[], noChange: r.no_change as Attribute[], startedAt: r.started_at, finishedAt: r.finished_at, seconds: r.seconds }));
   }
   async saveScore(_teamId: string, _userId: string, s: ScoreSave) {
     const db = await supabaseServer();
     const { error } = await db.rpc('save_progress_score', { r: s.roundId, answers: s.answers, done: s.done, no_change: s.noChange, secs: s.seconds, finish: s.finish });
     if (error) {
       const known = error.message.match(/round-closed|not-scoring|bad-counts|bad-attribute|bad-answers|no-round/);
+      throw new Error(known ? known[0] : missing(error.message) ? 'progress-migration-missing' : error.message);
+    }
+  }
+  async saveRatings(_teamId: string, _userId: string, s: RatingsSave) {
+    const db = await supabaseServer();
+    const { error } = await db.rpc('save_progress_ratings', { r: s.roundId, ratings: s.ratings, secs: s.seconds, finish: s.finish });
+    if (error) {
+      const known = error.message.match(/round-closed|not-scoring|bad-ratings|no-round/);
       throw new Error(known ? known[0] : missing(error.message) ? 'progress-migration-missing' : error.message);
     }
   }

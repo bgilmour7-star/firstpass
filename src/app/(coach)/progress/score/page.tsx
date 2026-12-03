@@ -1,45 +1,41 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { requireTeam } from '@/lib/auth';
-import { ATTRIBUTES } from '@/lib/progress/levels';
-import { progressState, startingAnswers } from '@/lib/progress/load';
+import { groupLevelsFor } from '@/lib/progress/group-levels';
+import { progressState } from '@/lib/progress/load';
+import { ratingContext } from '@/lib/progress/ratings';
 import { monthName } from '@/lib/progress/report';
-import { Scoring } from './scoring';
+import { library } from '@/lib/skills/library';
+import { RatingFlow, type RatingGroup } from './ratings-flow';
 
 export const dynamic = 'force-dynamic';
 
-// Progress scoring (decision 0030): about two minutes, once a month, saved as you go.
+// Monthly skill group ratings (decision 0063): about two minutes, once a month, saved as you go.
 export default async function ScorePage() {
   const { coach, team } = await requireTeam('/progress/score');
   const state = await progressState(team, coach.id);
   if (state.kind !== 'ready') redirect('/progress');
   if (!state.current || !state.open || !state.scoring || state.mine?.finishedAt) redirect('/progress');
-  const { answers, before, first } = startingAnswers(state, coach.id);
-  const prev = state.rounds[1];
-  if (!state.current.skaters)
-    return (
-      <div className="mx-auto flex max-w-md flex-col gap-3 pt-10 text-center">
-        <h1 className="font-display text-2xl font-bold">Add your skaters first</h1>
-        <p className="text-sm text-ink-200">Progress scoring counts kids at each level, so the team needs its group sizes.</p>
-        <Link href="/team" className="mx-auto min-h-11 rounded-full bg-rink-100 px-5 py-2.5 text-sm font-medium text-surface-100">
-          Go to team
-        </Link>
-      </div>
-    );
+  const set = groupLevelsFor(team.ageGroup);
+  if (!set) redirect('/progress');
+  const groups: RatingGroup[] = library.topics.map((t) => ({
+    id: t.id,
+    name: t.name,
+    area: t.area,
+    lines: set.lines[t.id],
+    examples: [1, 2, 3, 4, 5].map((lv) => library.skills.filter((s) => s.topic === t.id && s.u7Level === lv).map((s) => s.name)),
+  }));
+  const ctx = ratingContext(state.rounds, state.scores, coach.id, state.current.id);
+  const prev = state.rounds.find((r) => r.id !== state.current!.id && state.scores.some((s) => s.roundId === r.id && s.finishedAt && s.ratings && Object.keys(s.ratings).length));
   return (
-    <Scoring
+    <RatingFlow
       roundId={state.current.id}
       month={monthName(state.current.month)}
       previousMonth={prev ? monthName(prev.month) : null}
-      attributes={ATTRIBUTES}
-      levels={state.levels.levels}
-      initial={answers}
-      before={before}
-      done={state.mine?.done ?? []}
-      noChange={state.mine?.noChange ?? []}
+      groups={groups}
+      initial={state.mine?.ratings ?? {}}
+      mine={ctx.mine}
+      avg={ctx.avg}
       seconds={state.mine?.seconds ?? 0}
-      skaters={state.current.skaters}
-      first={first}
     />
   );
 }

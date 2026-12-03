@@ -6,6 +6,7 @@ import { requireTeam, requireUser } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
 import { ATTRIBUTES } from '@/lib/progress/levels';
 import { getProgressStore } from '@/lib/progress/store';
+import { validRatings } from '@/lib/progress/ratings';
 
 // Progress scoring (decision 0030). The database checks the round is open, the coach scores, and the
 // counts fit the team; this only shapes the input.
@@ -23,6 +24,7 @@ const input = z.object({
 const MESSAGES: Record<string, string> = {
   'round-closed': 'This month’s scoring has closed. The next one opens after the first practice of next month.',
   'not-scoring': 'Your head coach has turned off progress scoring for you on this team.',
+  'bad-ratings': 'Those ratings don’t look right. Reload and try again.',
   'bad-counts': 'Those numbers don’t fit the team. Check each level adds up to your skaters.',
   'progress-migration-missing': 'Progress scoring needs its database update first.',
 };
@@ -33,6 +35,23 @@ export async function saveProgress(raw: unknown): Promise<{ ok: true } | { ok: f
   if (!parsed.success) return { ok: false, error: 'Something didn’t add up. Try again.' };
   try {
     await (await getProgressStore()).saveScore(team.id, coach.id, parsed.data);
+  } catch (e) {
+    const key = e instanceof Error ? e.message : '';
+    return { ok: false, error: MESSAGES[key] ?? 'Couldn’t save. Check your connection and try again.' };
+  }
+  if (parsed.data.finish) revalidatePath('/progress');
+  return { ok: true };
+}
+
+const ratingsInput = z.object({ roundId: z.string().min(1), ratings: z.record(z.string(), z.number().int().min(1).max(5)), seconds: z.number().int().min(0).max(24 * 3600), finish: z.boolean() });
+
+/** Skill group ratings (decision 0063): saved as you go, finished when all are in. */
+export async function saveRatings(raw: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { coach, team } = await requireTeam('/progress');
+  const parsed = ratingsInput.safeParse(raw);
+  if (!parsed.success || !validRatings(parsed.data.ratings)) return { ok: false, error: MESSAGES['bad-ratings'] };
+  try {
+    await (await getProgressStore()).saveRatings(team.id, coach.id, parsed.data);
   } catch (e) {
     const key = e instanceof Error ? e.message : '';
     return { ok: false, error: MESSAGES[key] ?? 'Couldn’t save. Check your connection and try again.' };

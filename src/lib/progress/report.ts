@@ -27,6 +27,8 @@ export type CoachScore = {
   /** First name, for "Brett 1.7 · Kara 2.7". */
   name: string;
   answers: Answers;
+  /** One 1..5 rating per skill group, by topic id (decision 0063). Empty on rounds scored with counts. */
+  ratings?: Record<string, number>;
   done: Attribute[];
   noChange: Attribute[];
   startedAt: string;
