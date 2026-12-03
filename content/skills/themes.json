@@ -31,100 +31,149 @@
     {
       "id": "th_b98z5s",
       "phase": "ph_nabhag",
-      "topic": "tp_smb857",
       "name": "Stand tall",
-      "teaches": "Ready stance, knees bent, and staying up on two feet."
+      "teaches": "Ready stance, knees bent, and staying up on two feet.",
+      "skills": [
+        "sk_x8ycdf",
+        "sk_9yfkjv",
+        "sk_jmsvey"
+      ]
     },
     {
       "id": "th_963pt8",
       "phase": "ph_nabhag",
-      "topic": "tp_zt8yhy",
       "name": "Lean on your edges",
-      "teaches": "Pushing and gliding on the inside and outside edges."
+      "teaches": "Pushing and gliding on the inside and outside edges.",
+      "skills": [
+        "sk_qqhbed",
+        "sk_6d8cqv"
+      ]
     },
     {
       "id": "th_3vcz6j",
       "phase": "ph_py6h3v",
-      "topic": "tp_a2hdjn",
       "name": "Hold the glide",
-      "teaches": "Pushing off, then coasting on one foot and two."
+      "teaches": "Pushing off, then coasting on one foot and two.",
+      "skills": [
+        "sk_43nv75",
+        "sk_mn5ytm"
+      ]
     },
     {
       "id": "th_rbc3a5",
       "phase": "ph_py6h3v",
-      "topic": "tp_3nz9kv",
       "name": "Push and go",
-      "teaches": "Powerful pushes and a quick start from standing still."
+      "teaches": "Powerful pushes and a quick start from standing still.",
+      "skills": [
+        "sk_thmyqp",
+        "sk_b292g2",
+        "sk_ykr4xs"
+      ]
     },
     {
       "id": "th_y8c9dj",
       "phase": "ph_py6h3v",
-      "topic": "tp_v7k2kq",
       "name": "Stop with control",
-      "teaches": "Snowplow and hockey stops, stopping on a signal."
+      "teaches": "Snowplow and hockey stops, stopping on a signal.",
+      "skills": [
+        "sk_zt5ych",
+        "sk_8btexg"
+      ]
     },
     {
       "id": "th_4t7j7e",
       "phase": "ph_e76w47",
-      "topic": "tp_hztmv6",
       "name": "Own the puck",
-      "teaches": "Handling the puck while standing and moving it side to side."
+      "teaches": "Handling the puck while standing and moving it side to side.",
+      "skills": [
+        "sk_6wbrmb",
+        "sk_zjwbsn"
+      ]
     },
     {
       "id": "th_9zaesj",
       "phase": "ph_e76w47",
-      "topic": "tp_h479ec",
       "name": "Carry it along",
-      "teaches": "Keeping the puck close while skating with your head up."
+      "teaches": "Keeping the puck close while skating with your head up.",
+      "skills": [
+        "sk_28jh7g",
+        "sk_z3g8a5",
+        "sk_2f2qdf",
+        "sk_prbfsy",
+        "sk_6xwz5a"
+      ]
     },
     {
       "id": "th_d7qgpr",
       "phase": "ph_e76w47",
-      "topic": "tp_emyp3p",
       "name": "Aim and sweep",
-      "teaches": "Sweeping the puck at the net with a pass-and-shoot rhythm."
+      "teaches": "Sweeping the puck at the net with a pass-and-shoot rhythm.",
+      "skills": [
+        "sk_qpge5f",
+        "sk_fcnkcz",
+        "sk_35hbjf",
+        "sk_b7f34q",
+        "sk_dk64sj"
+      ]
     },
     {
       "id": "th_zqctvk",
       "phase": "ph_avc9vb",
-      "topic": "tp_k3886z",
       "name": "Skate backward",
-      "teaches": "C-cuts and backward strides, looking over your shoulder."
+      "teaches": "C-cuts and backward strides, looking over your shoulder.",
+      "skills": [
+        "sk_dt7833",
+        "sk_whnqqy",
+        "sk_gp938t"
+      ]
     },
     {
       "id": "th_asce89",
       "phase": "ph_avc9vb",
-      "topic": "tp_snavtk",
       "name": "Turn both ways",
-      "teaches": "Turning left and right with knees bent."
+      "teaches": "Turning left and right with knees bent.",
+      "skills": [
+        "sk_bpq8ka"
+      ]
     },
     {
       "id": "th_sgvaxs",
       "phase": "ph_8kpepf",
-      "topic": "tp_d3tzfp",
       "name": "Pass to a partner",
-      "teaches": "Aiming a pass at a stick and sending it flat."
+      "teaches": "Aiming a pass at a stick and sending it flat.",
+      "skills": [
+        "sk_byqj2g",
+        "sk_3qcjfp"
+      ]
     },
     {
       "id": "th_e8rfnj",
       "phase": "ph_8kpepf",
-      "topic": "tp_d3tzfp",
       "name": "Catch it, move it",
-      "teaches": "Cushioning a pass and getting it moving right away."
+      "teaches": "Cushioning a pass and getting it moving right away.",
+      "skills": [
+        "sk_6xvesh",
+        "sk_bz2nkf",
+        "sk_jg3bm8"
+      ]
     },
     {
       "id": "th_vsc8wf",
       "phase": "ph_x6a2ds",
-      "topic": "tp_snavtk",
       "name": "Cross over",
-      "teaches": "Crossing one foot over the other to turn fast."
+      "teaches": "Crossing one foot over the other to turn fast.",
+      "skills": [
+        "sk_qb4w7k"
+      ]
     },
     {
       "id": "th_bw3977",
       "phase": "ph_x6a2ds",
-      "topic": "tp_snavtk",
       "name": "Pivot around",
-      "teaches": "Switching from forward to backward and back without stopping."
+      "teaches": "Switching from forward to backward and back without stopping.",
+      "skills": [
+        "sk_xbpb72"
+      ]
     }
   ]
 }

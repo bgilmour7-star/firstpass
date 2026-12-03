@@ -12,7 +12,7 @@ The season spine (phases and themes) lived in `content/skills/themes.json`, so c
 - **A theme a team is on can't be removed**, and Publish refuses while that would happen (counts only, through `theme_usage`).
 - **Publish needs a clean set:** every phase has two or three themes, every theme has a name, a line and a topic from the skill library.
 - **New age groups start empty.** U7 uses `content/skills/themes.json` until its first publish.
-- **One topic per theme** for now. A theme names a topic; the topic's skills show beneath it. Several topics or exact skills per theme is a later change if coaches need it.
+- **Skills, not a topic.** A theme teaches one or more skills picked from the library with a search lookup, grouped focus area → topic. A skill belongs to one theme per age group; Publish refuses overlaps and themes with no skills. A theme can span topics.
 
 ## Why
 - Wording is content, not code. A draft step lets Brett rework a phase without coaches seeing it half done.

@@ -1,14 +1,94 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useMemo, useState, useTransition } from 'react';
+import { Chip } from '@/components/ui/chip';
 import type { AgeGroup } from '@/lib/drills/schema';
 import { themeProblems, type ThemesDraft } from '@/lib/skills/themes';
 import { discardThemes, publishThemes, saveThemes } from './actions';
 
-export type TopicOption = { id: string; name: string; area: string; skills: string[] };
+export type SkillOption = { id: string; name: string; topic: string; area: string };
 
 const input = 'w-full rounded-md border border-border-100 bg-surface-100 px-3 py-2 text-[15px] leading-6 placeholder:text-ink-200/70 focus-visible:border-rink-100';
 const btn = 'min-h-11 rounded-full px-4 text-sm hover:bg-surface-200 disabled:opacity-[var(--opacity-disabled)]';
+
+/**
+ * The skills a theme teaches: chosen ones as removable chips, and a lookup to add more. The lookup is grouped
+ * focus area → topic like the drill review picker, searchable, and skills another theme in this age group
+ * already teaches are switched off and say which theme has them (a skill belongs to one theme).
+ */
+function SkillPicker({ all, value, taken, onChange }: { all: SkillOption[]; value: string[]; taken: Map<string, string>; onChange: (v: string[]) => void }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const byId = useMemo(() => new Map(all.map((x) => [x.id, x])), [all]);
+  const groups = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    const out: { area: string; topics: { topic: string; skills: SkillOption[] }[] }[] = [];
+    for (const s of all) {
+      if (needle && !`${s.name} ${s.topic} ${s.area}`.toLowerCase().includes(needle)) continue;
+      let a = out.find((x) => x.area === s.area);
+      if (!a) out.push((a = { area: s.area, topics: [] }));
+      let t = a.topics.find((x) => x.topic === s.topic);
+      if (!t) a.topics.push((t = { topic: s.topic, skills: [] }));
+      t.skills.push(s);
+    }
+    return out;
+  }, [all, q]);
+  const toggle = (id: string, on: boolean) => onChange(on ? [...value, id] : value.filter((k) => k !== id));
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm font-medium">
+        Skills <span className="font-normal text-ink-200">{value.length ? `${value.length} chosen from the skill library` : 'At least one, from the skill library'}</span>
+      </span>
+      {value.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {value.map((k) => (
+            <li key={k}>
+              <button type="button" onClick={() => toggle(k, false)} aria-label={`Remove ${byId.get(k)?.name ?? k}`} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-surface-200 px-3.5 text-sm hover:bg-surface-300">
+                {byId.get(k)?.name ?? k}
+                <span aria-hidden className="text-ink-200">×</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="min-h-11 self-start rounded-full border border-border-200 px-4 text-sm hover:bg-surface-200">
+        {open ? 'Done' : value.length ? 'Add or remove skills' : 'Choose skills'}
+      </button>
+      {open && (
+        <div className="flex flex-col gap-3 rounded-md border border-border-100 p-3">
+          <input type="search" aria-label="Search skills" placeholder="Search skills, topics or focus areas" className={input} value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="flex max-h-96 flex-col gap-4 overflow-y-auto">
+            {groups.length === 0 && <p className="text-sm text-ink-200">No skills match.</p>}
+            {groups.map((g) => (
+              <div key={g.area} className="flex flex-col gap-2">
+                <span className="text-xs font-medium uppercase tracking-wide text-ink-200">{g.area}</span>
+                {g.topics.map((t) => (
+                  <div key={t.topic} className="flex flex-col gap-1.5 border-l-2 border-border-100 pl-3">
+                    <span className="text-sm font-medium">{t.topic}</span>
+                    <div className="flex flex-wrap gap-2">
+                      {t.skills.map((s) => {
+                        const other = taken.get(s.id);
+                        return other ? (
+                          <span key={s.id} className="inline-flex h-11 items-center rounded-full border border-border-100 px-3.5 text-sm text-ink-200">
+                            {s.name} · in {other}
+                          </span>
+                        ) : (
+                          <Chip key={s.id} checked={value.includes(s.id)} onChange={(on) => toggle(s.id, on)}>
+                            {s.name}
+                          </Chip>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Field({ label, hint, className = '', children }: { label: string; hint?: string; className?: string; children: React.ReactNode }) {
   return (
@@ -28,7 +108,7 @@ const newId = (prefix: 'th' | 'ph') => `${prefix}_${Array.from({ length: 6 }, ()
 
 const same = (a: ThemesDraft, b: ThemesDraft) => JSON.stringify([a.phases, a.themes]) === JSON.stringify([b.phases, b.themes]);
 
-export function PhasesEditor({ age, initial, live, topics, usage, hasDraft }: { age: AgeGroup; initial: ThemesDraft; live: ThemesDraft | null; topics: TopicOption[]; usage: Record<string, number>; hasDraft: boolean }) {
+export function PhasesEditor({ age, initial, live, skills, usage, hasDraft }: { age: AgeGroup; initial: ThemesDraft; live: ThemesDraft | null; skills: SkillOption[]; usage: Record<string, number>; hasDraft: boolean }) {
   const [saved, setSaved] = useState(initial);
   const [doc, setDoc] = useState(initial);
   const [pending, start] = useTransition();
@@ -36,13 +116,11 @@ export function PhasesEditor({ age, initial, live, topics, usage, hasDraft }: { 
   const [problems, setProblems] = useState<string[]>([]);
   const [unpublished, setUnpublished] = useState(hasDraft);
   const dirty = !same(doc, saved);
-  const areas = [...new Set(topics.map((t) => t.area))];
-  const topicById = new Map(topics.map((t) => [t.id, t]));
 
   const setPhase = (id: string, name: string) => setDoc((d) => ({ ...d, phases: d.phases.map((p) => (p.id === id ? { ...p, name } : p)) }));
   const setTheme = (id: string, patch: Partial<ThemesDraft['themes'][number]>) => setDoc((d) => ({ ...d, themes: d.themes.map((t) => (t.id === id ? { ...t, ...patch } : t)) }));
   const addPhase = () => setDoc((d) => ({ ...d, phases: [...d.phases, { id: newId('ph'), name: '' }] }));
-  const addTheme = (phase: string) => setDoc((d) => ({ ...d, themes: [...d.themes, { id: newId('th'), phase, topic: '', name: '', teaches: '' }] }));
+  const addTheme = (phase: string) => setDoc((d) => ({ ...d, themes: [...d.themes, { id: newId('th'), phase, skills: [], name: '', teaches: '' }] }));
   const removeTheme = (id: string) => setDoc((d) => ({ ...d, themes: d.themes.filter((t) => t.id !== id) }));
   const removePhase = (id: string) => setDoc((d) => ({ ...d, phases: d.phases.filter((p) => p.id !== id), themes: d.themes.filter((t) => t.phase !== id) }));
   function movePhase(id: string, by: -1 | 1) {
@@ -89,7 +167,7 @@ export function PhasesEditor({ age, initial, live, topics, usage, hasDraft }: { 
   const publish = () => run(() => publishThemes(age, doc), 'Published. Seasons now run on this set.', () => { setSaved(doc); setUnpublished(false); });
   const discard = () => run(() => discardThemes(age), 'Edits thrown away.', () => { const back = live ?? { ...doc, phases: [], themes: [] }; setDoc(back); setSaved(back); setUnpublished(false); });
 
-  const issues = themeProblems(doc, new Set(topics.map((t) => t.id)));
+  const issues = themeProblems(doc, new Set(skills.map((x) => x.id)));
   const changedFromLive = !live || !same(doc, live);
 
   return (
@@ -117,7 +195,7 @@ export function PhasesEditor({ age, initial, live, topics, usage, hasDraft }: { 
 
             <div className="flex flex-col divide-y divide-border-100">
               {mates.map((t, ti) => {
-                const topic = topicById.get(t.topic);
+                const taken = new Map(doc.themes.filter((x) => x.id !== t.id).flatMap((x) => x.skills.map((k) => [k, x.name || 'another theme'] as const)));
                 const n = usage[t.id] ?? 0;
                 return (
                   <div key={t.id} className="flex flex-col gap-3 px-4 py-4">
@@ -130,31 +208,13 @@ export function PhasesEditor({ age, initial, live, topics, usage, hasDraft }: { 
                         <button type="button" className={btn} onClick={() => removeTheme(t.id)} disabled={n > 0} title={n > 0 ? 'Teams are on this theme' : undefined}>Remove theme</button>
                       </span>
                     </div>
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <Field label="Theme name" hint="What coaches see">
-                        <input placeholder="e.g. Stand tall" maxLength={40} className={input} value={t.name} onChange={(e) => setTheme(t.id, { name: e.target.value })} />
-                      </Field>
-                      <Field label="Works on" hint="A topic in the skill library">
-                        <select className={input} value={t.topic} onChange={(e) => setTheme(t.id, { topic: e.target.value })}>
-                          <option value="">Choose a topic…</option>
-                          {areas.map((a) => (
-                            <optgroup key={a} label={a}>
-                              {topics.filter((x) => x.area === a).map((x) => (
-                                <option key={x.id} value={x.id}>{x.name}</option>
-                              ))}
-                            </optgroup>
-                          ))}
-                        </select>
-                        {topic && (
-                          <span className="text-sm text-ink-200">
-                            <span className="font-medium text-ink-100">{topic.area}</span> · skills: {topic.skills.length ? topic.skills.join(', ') : 'none yet'}
-                          </span>
-                        )}
-                      </Field>
-                    </div>
+                    <Field label="Theme name" hint="What coaches see" className="sm:max-w-sm">
+                      <input placeholder="e.g. Stand tall" maxLength={40} className={input} value={t.name} onChange={(e) => setTheme(t.id, { name: e.target.value })} />
+                    </Field>
                     <Field label="What it teaches" hint="One plain line, shown under the theme name">
                       <textarea placeholder="e.g. Ready stance, knees bent, and staying up on two feet." rows={2} maxLength={300} className={input} value={t.teaches} onChange={(e) => setTheme(t.id, { teaches: e.target.value })} />
                     </Field>
+                    <SkillPicker all={skills} value={t.skills} taken={taken} onChange={(k) => setTheme(t.id, { skills: k })} />
                   </div>
                 );
               })}
