@@ -18,4 +18,22 @@ export const UI_REGISTRY: UiEntry[] = [
     use: 'The one "do this next" card: Home\'s Next up (check in, score a round, make a plan) and the check-in prompt at the top of a plan.',
     states: ['default', 'phone (stacked)'],
   },
+  {
+    name: 'Segmented',
+    file: 'src/components/ui/segmented.tsx',
+    use: 'Pick one of a few options as one pill row: usual ice, part of the practice, effort, format.',
+    states: ['md (settings, setup)', 'sm (admin forms)', 'selected', 'focus-visible'],
+  },
+  {
+    name: 'Chip',
+    file: 'src/components/ui/chip.tsx',
+    use: 'A small pill you choose: a checkbox chip (several allowed) or a link chip (a filter that is a page).',
+    states: ['off', 'selected (filled ink)', 'focus-visible'],
+  },
+  {
+    name: 'Stepper',
+    file: 'src/components/ui/stepper.tsx',
+    use: 'One outlined − value + control: minutes, skaters in a group, coaches, gear counts.',
+    states: ['sm (inside a row)', 'md (a panel)', 'lg (a dialog, settings)', 'at its minimum or maximum (that side disabled)'],
+  },
 ];

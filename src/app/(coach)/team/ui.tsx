@@ -2,6 +2,7 @@
 
 import { FOCUS_ATTRIBUTES, GROUPS, type Group } from '@/lib/drills/schema';
 import { GEAR, type Team } from '@/lib/plans/schema';
+import { Stepper } from '@/components/ui/stepper';
 
 export { Drawer } from '@/components/drawer';
 
@@ -13,47 +14,11 @@ export const primary = 'inline-flex h-12 items-center justify-center rounded-ful
 export const quiet = 'inline-flex h-12 items-center justify-center rounded-full px-5 text-[15px] font-medium hover:bg-surface-200';
 export const NO_KIDS = 'No kids’ names, please.';
 
-/** Half ice · Full ice · It changes, as one pill row (T3-Edit, W4-Ice). */
-export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void; label: string }) {
-  return (
-    <div role="group" aria-label={label} className="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-full bg-surface-300 p-1">
-      {options.map(([v, l]) => (
-        <button
-          key={v}
-          type="button"
-          aria-pressed={value === v}
-          onClick={() => onChange(v)}
-          className={`h-10 rounded-full px-[18px] text-sm ${value === v ? 'bg-surface-100 font-semibold text-ink-100 shadow-sm' : 'font-medium text-ink-200 hover:text-ink-100'}`}
-        >
-          {l}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export const ICE_OPTIONS = [
   ['half', 'Half ice'],
   ['full', 'Full ice'],
   ['varies', 'It changes'],
 ] as const;
-
-/** A count with − and + (44px targets). */
-export function Count({ value, min = 0, max, label, onChange }: { value: number; min?: number; max: number; label: string; onChange: (n: number) => void }) {
-  return (
-    <div role="group" aria-label={label} className="inline-flex shrink-0 items-center rounded-full border border-border-100">
-      <button type="button" aria-label={`One fewer: ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)} className="size-11 rounded-full text-lg hover:bg-surface-200 disabled:opacity-30">
-        −
-      </button>
-      <span className="min-w-8 text-center font-mono text-[15px]" aria-live="polite">
-        {value}
-      </span>
-      <button type="button" aria-label={`One more: ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)} className="size-11 rounded-full text-lg hover:bg-surface-200 disabled:opacity-30">
-        +
-      </button>
-    </div>
-  );
-}
 
 /** A plain-word hint under a prefilled answer: the guess and why (UX pattern "prefill with a reason"). */
 export function Why({ children }: { children: React.ReactNode }) {
@@ -123,7 +88,7 @@ export function GroupsEditor({ groups, onChange }: { groups: Groups; onChange: (
               />
               <span className="text-xs text-ink-200">{tier[i]?.short}</span>
             </span>
-            <Count value={g.skaters} min={0} max={20} label={`skaters in ${g.name || g.group}`} onChange={(n) => set(g.group, { skaters: n })} />
+            <Stepper size="lg" value={g.skaters} min={0} max={20} label="" name={`skaters in ${g.name || g.group}`} onChange={(n) => set(g.group, { skaters: n })} />
             <button
               type="button"
               aria-label={`Remove ${g.name || g.group}`}
@@ -171,7 +136,7 @@ export function GearEditor({ gear, onChange }: { gear: Team['gear']; onChange: (
       {GEAR.map(([k, label]) => (
         <li key={k} className="flex min-h-14 items-center justify-between gap-3 border-t border-border-100 first:border-t-0">
           <span className="text-[15px] first-letter:uppercase">{label}</span>
-          <Count value={gear[k] ?? 0} max={200} label={label} onChange={(n) => onChange({ ...gear, [k]: n })} />
+          <Stepper size="lg" value={gear[k] ?? 0} min={0} max={200} label="" name={label} onChange={(n) => onChange({ ...gear, [k]: n })} />
         </li>
       ))}
     </ul>
