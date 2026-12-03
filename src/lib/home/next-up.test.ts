@@ -13,6 +13,12 @@ describe('Next up on Home (decision 0031)', () => {
   it('asks for the check-in first', () => {
     expect(nextUp(base)).toEqual({ kind: 'checkin', practiceId: 'p-sun', date: '2026-11-15' });
   });
+  it('a skipped check-in is final: it is never offered again, and the rest of the list moves up', () => {
+    expect(nextUp({ ...base, skipped: ['p-sun'] })).toEqual({ kind: 'score', roundId: 'r-dec', month: '2026-12-01' });
+    // Only that practice: skipping Sunday doesn't hide the next one.
+    const later = new Date('2026-11-23T18:00:00Z');
+    expect(nextUp({ ...base, now: later, skipped: ['p-sun'] })).toEqual({ kind: 'checkin', practiceId: 'p-next', date: '2026-11-22' });
+  });
   it('then an open round this coach hasn’t finished', () => {
     expect(nextUp({ ...base, checkins: [{ practiceId: 'p-sun', userId: 'brett' }] })).toEqual({ kind: 'score', roundId: 'r-dec', month: '2026-12-01' });
   });

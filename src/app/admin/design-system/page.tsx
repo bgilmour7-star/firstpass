@@ -2,6 +2,7 @@ import { requireAdmin } from '@/lib/auth';
 import tokens from '../../../../design-system/tokens.json';
 import { UI_REGISTRY } from '@/components/ui/registry';
 import { rowCard } from '@/components/ui/row-card';
+import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
 
 export const dynamic = 'force-dynamic';
 
@@ -85,6 +86,17 @@ export default async function DesignSystemPage() {
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+            {e.name === 'NextUpCard' && (
+              <div className="flex max-w-3xl flex-col gap-3">
+                <NextUpCard
+                  title="First, how did Sunday go?"
+                  line="About 20 seconds. It shapes this plan."
+                  action={<span className="inline-flex h-12 items-center justify-center rounded-full bg-rink-100 px-7 text-[15px] font-semibold text-surface-100">Check in</span>}
+                  dismiss={<span className={nextUpDismiss}>Skip</span>}
+                />
+                <p className="text-xs text-ink-200">A check-in&apos;s dismiss is Skip and it is final. Other prompts use Later, which only hides the card for the day.</p>
               </div>
             )}
           </article>

@@ -60,12 +60,13 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
     now,
     practices,
     checkins,
+    skipped: await store.checkinSkips(coach.id).catch(() => []),
     round: ready?.current ? { id: ready.current.id, month: ready.current.month, open: ready.open, scoring: ready.scoring, finished: Boolean(ready.mine?.finishedAt) } : null,
     ice,
   });
   const nextUpView: NextUpView | null =
     up?.kind === 'checkin'
-      ? { key: `checkin:${up.practiceId}`, title: `How did ${weekday(up.date)} go?`, line: `Check in on ${weekday(up.date)}’s practice. About 20 seconds, and it shapes the next plan.`, action: 'Check in', href: `/plans/${up.practiceId}/check-in` }
+      ? { key: `checkin:${up.practiceId}`, title: `How did ${weekday(up.date)} go?`, line: `Check in on ${weekday(up.date)}’s practice. About 20 seconds, and it shapes the next plan.`, action: 'Check in', href: `/plans/${up.practiceId}/check-in`, skipPracticeId: up.practiceId }
       : up?.kind === 'score'
         ? { key: `score:${up.roundId}`, title: `The ${monthName(up.month)} round is open.`, line: 'Score the six skills for the team. About 5 minutes.', action: `Score ${monthName(up.month)}`, href: '/progress/score' }
         : up?.kind === 'plan'

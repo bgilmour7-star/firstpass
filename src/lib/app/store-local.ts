@@ -11,7 +11,7 @@ import { newShareToken, type AppStore, type IceTime, type IceTimeRow, type MyTea
 const FILE = join(process.cwd(), '.local', 'app.json');
 type ShareRow = { token: string; practiceId: string; teamId: string; expiresAt: string; revokedAt: string | null };
 type EditRow = { id: string; practiceId: string; teamId: string; userId: string; editor: string; summary: string; base: Snapshot | null; at: string };
-type State = { kept?: { practiceId: string; key: string; editor: string; at: string }[]; favorites?: Record<string, Record<string, Favorite>>; joinCodes?: Record<string, string>; emailsOff?: string[]; checkins?: Checkin[]; edits?: EditRow[]; views?: Record<string, string>; older?: (OlderInterest & { userId: string; at: string })[]; teams: Team[]; members: { teamId: string; userId: string; role: string; at?: string }[]; practices: Practice[]; shares?: ShareRow[]; calendars?: Record<string, { url: string; syncedAt: string | null }>; iceTimes?: IceTime[] };
+type State = { kept?: { practiceId: string; key: string; editor: string; at: string }[]; favorites?: Record<string, Record<string, Favorite>>; joinCodes?: Record<string, string>; emailsOff?: string[]; checkins?: Checkin[]; edits?: EditRow[]; views?: Record<string, string>; skips?: Record<string, string>; older?: (OlderInterest & { userId: string; at: string })[]; teams: Team[]; members: { teamId: string; userId: string; role: string; at?: string }[]; practices: Practice[]; shares?: ShareRow[]; calendars?: Record<string, { url: string; syncedAt: string | null }>; iceTimes?: IceTime[] };
 
 async function read(): Promise<State> {
   try {
@@ -244,6 +244,14 @@ export class LocalAppStore implements AppStore {
 
   async teamCheckins(teamId: string) {
     return ((await read()).checkins ?? []).filter((c) => c.teamId === teamId);
+  }
+  async checkinSkips(userId: string) {
+    return Object.keys((await read()).skips ?? {}).filter((k) => k.endsWith(`:${userId}`)).map((k) => k.slice(0, k.length - userId.length - 1));
+  }
+  async skipCheckin(practiceId: string, userId: string) {
+    const s = await read();
+    (s.skips ??= {})[`${practiceId}:${userId}`] = new Date().toISOString();
+    await write(s);
   }
   async saveCheckin(c: Checkin) {
     const s = await read();

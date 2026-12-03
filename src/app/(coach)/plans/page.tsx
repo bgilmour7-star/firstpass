@@ -28,7 +28,8 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
   // After the sync, so a cancelled or moved ice time isn't planned from stale data.
   await planIfDue(store, team, coach);
   const [plans, drills, ice, activity] = await Promise.all([store.listPractices(team.id), store.libraryDrills(), store.iceTimes(team.id), store.teamActivity(team.id, coach.id).catch(() => ({}) as Awaited<ReturnType<typeof store.teamActivity>>)]);
-  const [checkins, coachCount] = await Promise.all([store.teamCheckins(team.id).catch(() => []), store.coachCount(team.id).catch(() => 1)]);
+  const [checkins, coachCount, skippedIds] = await Promise.all([store.teamCheckins(team.id).catch(() => []), store.coachCount(team.id).catch(() => 1), store.checkinSkips(coach.id).catch(() => [] as string[])]);
+  const skips = new Set(skippedIds);
   const names = new Map(drills.map((d) => [d.id, d.funName]));
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
   const upcoming = plans.filter((p) => p.date >= today).reverse();
@@ -59,7 +60,10 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
     const over = practiceOver(p);
     const here = checkins.filter((c) => c.practiceId === p.id);
     // Only recent practices ask: a check-in from weeks ago is guesswork.
-    const needsMine = over && (Date.parse(today) - Date.parse(p.date)) / 864e5 <= 14 && !here.some((c) => c.userId === coach.id);
+    const mineDone = here.some((c) => c.userId === coach.id);
+    // A skip is final: no "Check in" badge, just a quiet note on the card (the plan itself offers it again).
+    const skipped = over && !mineDone && skips.has(p.id);
+    const needsMine = over && (Date.parse(today) - Date.parse(p.date)) / 864e5 <= 14 && !mineDone && !skipped;
     return (
       <li key={p.id}>
         <Link href={needsMine ? `/plans/${p.id}/check-in` : `/plans/${p.id}`} className="grid grid-cols-[112px_92px_minmax(0,1fr)_auto] items-center gap-3 border-t border-border-100 px-1 py-4 hover:bg-surface-200">
@@ -79,6 +83,7 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
             {it?.movedFrom && !it.cancelled && <span className="text-xs font-semibold text-whistle-100">Moved from {it.movedFrom}</span>}
             {overrun > 0 && !over && <span className="text-xs font-semibold text-flag-100">{overrun} min over</span>}
             {needsMine && <span className="rounded-full bg-rink-100 px-2.5 py-0.5 text-xs font-semibold text-surface-100">Check in</span>}
+            {skipped && <span className="text-xs text-ink-200">Check-in skipped</span>}
             {over && !needsMine && here.length > 0 && (
               <span className="text-xs text-ink-200">
                 Checked in {here.length} of {Math.max(coachCount, here.length)}

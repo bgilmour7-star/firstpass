@@ -333,6 +333,17 @@ export class SupabaseAppStore implements AppStore {
       practiceId: r.practice_id, teamId: r.team_id, userId: r.user_id, editor: r.editor, savedAt: r.saved_at,
     }));
   }
+  async checkinSkips(userId: string) {
+    const db = await supabaseServer();
+    const { data, error } = await db.from('checkin_skips').select('practice_id').eq('user_id', userId);
+    if (error || !data) return [];
+    return data.map((r) => r.practice_id as string);
+  }
+  async skipCheckin(practiceId: string, userId: string) {
+    const db = await supabaseServer();
+    const { error } = await db.from('checkin_skips').upsert({ practice_id: practiceId, user_id: userId, skipped_at: new Date().toISOString() });
+    if (error) logError('[store] checkin_skips:', error.message);
+  }
   async saveCheckin(c: Checkin) {
     const db = await supabaseServer();
     const { error } = await db.from('practice_checkins').upsert({

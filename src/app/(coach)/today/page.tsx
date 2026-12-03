@@ -55,7 +55,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
         {!isToday && <ProgressNudge team={team} userId={coach.id} />}
         {!isToday && <InstallCard />}
       </div>
-      <TodayView practice={practice} team={team} drills={used} favorites={favorites} today={today} known={knownHere} share={share} />
+      <TodayView checkinSkipped={(await store.checkinSkips(coach.id).catch(() => [] as string[])).includes(practice.id)} practice={practice} team={team} drills={used} favorites={favorites} today={today} known={knownHere} share={share} />
       {isToday && (
         <div className="mx-auto flex w-full max-w-xl flex-col gap-3 empty:hidden">
           <ProgressNudge team={team} userId={coach.id} />

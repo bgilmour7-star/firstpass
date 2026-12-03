@@ -20,6 +20,8 @@ export function nextUp(i: {
   now: Date;
   practices: Pick<Practice, 'id' | 'date' | 'startTime' | 'minutes'>[];
   checkins: { practiceId: string; userId: string }[];
+  /** Practices this coach skipped the check-in for. A skip is final, so the check-in is never offered here again. */
+  skipped?: string[];
   /** The current progress round, when the team has progress: open, and whether this coach scores and has finished. */
   round: { id: string; month: string; open: boolean; scoring: boolean; finished: boolean } | null;
   ice: Ice[];
@@ -29,7 +31,7 @@ export function nextUp(i: {
 
   // 1. The newest practice that's over, from the last two weeks, that this coach hasn't checked in on.
   const last = [...i.practices].sort((a, b) => (b.date + b.startTime).localeCompare(a.date + a.startTime)).find((p) => practiceOver(p, i.now));
-  if (last && days(last.date) <= 14 && !i.checkins.some((c) => c.practiceId === last.id && c.userId === i.userId)) return { kind: 'checkin', practiceId: last.id, date: last.date };
+  if (last && days(last.date) <= 14 && !i.checkins.some((c) => c.practiceId === last.id && c.userId === i.userId) && !i.skipped?.includes(last.id)) return { kind: 'checkin', practiceId: last.id, date: last.date };
 
   // 2. An open round this coach scores and hasn't finished.
   if (i.round?.open && i.round.scoring && !i.round.finished) return { kind: 'score', roundId: i.round.id, month: i.round.month };

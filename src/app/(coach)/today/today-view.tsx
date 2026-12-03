@@ -36,7 +36,10 @@ export function TodayView({
   today,
   known,
   share,
+  checkinSkipped = false,
 }: {
+  /** The coach skipped this practice's check-in: Today stops asking. The plan page still offers it. */
+  checkinSkipped?: boolean;
   practice: Practice;
   team: Team;
   drills: Drill[];
@@ -258,15 +261,17 @@ export function TodayView({
   } else
     body = (
       <div className="flex flex-col gap-5">
-        <section className="flex flex-col gap-3 rounded-xl bg-surface-200 p-4">
-          <div className="flex flex-col gap-1">
-            <h2 className="font-display text-xl font-bold">How did it go?</h2>
-            <p className="text-sm text-ink-200">Check in on the practice. About 20 seconds, and it shapes the next plan.</p>
-          </div>
-          <Link href={`/plans/${practice.id}/check-in`} className="w-fit min-h-11 content-center rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200">
-            Check in
-          </Link>
-        </section>
+        {!checkinSkipped && (
+          <section className="flex flex-col gap-3 rounded-xl bg-surface-200 p-4">
+            <div className="flex flex-col gap-1">
+              <h2 className="font-display text-xl font-bold">How did it go?</h2>
+              <p className="text-sm text-ink-200">Check in on the practice. About 20 seconds, and it shapes the next plan.</p>
+            </div>
+            <Link href={`/plans/${practice.id}/check-in`} className="w-fit min-h-11 content-center rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200">
+              Check in
+            </Link>
+          </section>
+        )}
         <section className="flex flex-col gap-2">
           <h2 className="font-display text-lg font-bold">What you ran</h2>
           <ol className="flex flex-col">

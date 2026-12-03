@@ -6,7 +6,8 @@ import type { TeamCoach } from '@/lib/app/store';
 import { activeGroups, clock, groupLabel, type Team } from '@/lib/plans/schema';
 import { Rink } from '@/components/ds';
 import type { RinkDiagramProps } from '../../../../design-system/index';
-import { planIceTime } from '../plans/actions';
+import { planIceTime, skipCheckin } from '../plans/actions';
+import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
 import { stripShown, type StripDrill } from '@/lib/home/strip';
 import { CopyLink } from './settings';
 import { ProgressChart } from '@/components/progress-chart';
@@ -14,7 +15,7 @@ import type { HomeProgress } from '@/lib/home/progress-view';
 import { primary, shownGroups } from './ui';
 
 /** The one thing to do next (decision 0031): a link, or a form that starts a plan from ice. */
-export type NextUpView = { key: string; title: string; line: string; action: string; href?: string; iceId?: string };
+export type NextUpView = { key: string; title: string; line: string; action: string; href?: string; iceId?: string; /** A check-in: its dismiss is Skip, which is final, not Later. */ skipPracticeId?: string };
 export type HomeNext =
   | { kind: 'plan'; id: string; date: string; startTime: string; line: string; strip: StripDrill[] }
   | { kind: 'ice'; iceId: string; date: string; startTime: string; line: string }
@@ -72,18 +73,25 @@ export function Home(p: {
         </header>
 
         {nextUp && (
-          <section aria-label="Next up" className="flex flex-col gap-3 rounded-2xl bg-surface-200 p-4 sm:flex-row sm:items-center sm:gap-5 sm:px-5 sm:py-[18px]">
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <b className="font-display text-[19px] font-bold leading-6 sm:text-xl">{nextUp.title}</b>
-              <span className="text-sm text-ink-200">{nextUp.line}</span>
-            </span>
-            <span className="flex shrink-0 items-center gap-1 sm:flex-row-reverse">
-              <NextUpAction v={nextUp} />
-              <button type="button" onClick={later.hide} className="min-h-11 rounded-full px-3 text-sm text-ink-200 hover:text-ink-100">
-                Later
-              </button>
-            </span>
-          </section>
+          <NextUpCard
+            title={nextUp.title}
+            line={nextUp.line}
+            action={<NextUpAction v={nextUp} />}
+            dismiss={
+              nextUp.skipPracticeId ? (
+                // A check-in's Skip is final (it never comes back as a prompt); anything else is "Later".
+                <form action={skipCheckin.bind(null, nextUp.skipPracticeId)}>
+                  <button type="submit" className={nextUpDismiss}>
+                    Skip
+                  </button>
+                </form>
+              ) : (
+                <button type="button" onClick={later.hide} className={nextUpDismiss}>
+                  Later
+                </button>
+              )
+            }
+          />
         )}
 
         <NextPractice next={p.next} quiet={Boolean(nextUp)} />

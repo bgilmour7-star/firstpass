@@ -149,6 +149,18 @@ export async function stopSharing(practiceId: string): Promise<{ ok: boolean }> 
   return { ok: true };
 }
 
+/** Skip is final: nothing asks this coach about this practice again. It stays offered on the practice itself. */
+export async function skipCheckin(practiceId: string): Promise<void> {
+  const { coach, team } = await requireTeam('/plans');
+  const store = await getAppStore();
+  const p = await store.getPractice(practiceId);
+  if (!p || p.teamId !== team.id) return;
+  await store.skipCheckin(p.id, coach.id);
+  revalidatePath('/team');
+  revalidatePath('/plans');
+  revalidatePath('/today');
+}
+
 /** A coach's after-practice check-in. One per coach per practice; saving again replaces it. */
 export async function saveCheckin(practiceId: string, input: unknown): Promise<{ ok: true; planned?: string; guessed?: boolean } | { ok: false; error: string }> {
   const { coach, team } = await requireTeam('/plans');
