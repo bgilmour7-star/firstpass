@@ -153,7 +153,7 @@ export function RatingFlow(p: Props) {
         disabled={pending || cur === null}
         className="mt-3 min-h-12 rounded-full bg-rink-100 px-5 text-base font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-50"
       >
-        {pending ? 'Saving…' : last ? 'Finish' : prev !== null && !changed ? `Same · next: ${next.name}` : `Next: ${next.name}`}
+        {pending ? 'Saving…' : last ? 'Finish' : cur !== null && prev !== null && !changed ? `Same · next: ${next.name}` : `Next: ${next.name}`}
       </button>
       <p className="mt-2 text-center text-xs text-ink-200">One rating per skill group · {p.groups.length} in all · saved after each</p>
     </div>
