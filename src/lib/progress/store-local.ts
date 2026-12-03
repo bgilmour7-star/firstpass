@@ -4,11 +4,12 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { Practice, Team } from '../plans/schema';
 import { practiceOver } from '../plans/checkin';
-import { levelSetFor } from './levels';
+import { groupLevelsFor } from './group-levels';
+import { validRatings } from './ratings';
 import { canSeeReport, monthOf, teamReport, total, validCounts, type CoachScore, type Counts, type Round } from './report';
 import type { Goal } from './pace';
 import type { Attribute } from './levels';
-import type { ProgressStore, RoundStatus, ScoreSave, ScoringFlags } from './store';
+import type { ProgressStore, RatingsSave, RoundStatus, ScoreSave, ScoringFlags } from './store';
 
 // Local mode (no Supabase): rounds and scores in .local/progress.json. The same rules as the
 // database: a coach sees teammates' scores only once they've finished their own round.
@@ -50,6 +51,19 @@ export class LocalProgressStore implements ProgressStore {
     const now = new Date().toISOString();
     const prev = s.scores.find((r) => r.roundId === x.roundId && r.userId === userId);
     const row: Row = { roundId: x.roundId, teamId, userId, answers: x.answers, done: x.done, noChange: x.noChange, seconds: x.seconds, startedAt: prev?.startedAt ?? now, finishedAt: prev?.finishedAt ?? (x.finish ? now : null) };
+    s.scores = [...s.scores.filter((r) => r !== prev), row];
+    await write(s);
+  }
+  async saveRatings(teamId: string, userId: string, x: RatingsSave) {
+    const s = await read();
+    const round = s.rounds.find((r) => r.id === x.roundId && r.teamId === teamId);
+    if (!round) throw new Error('no-round');
+    if (round.closedAt) throw new Error('round-closed');
+    if (s.off.some((o) => o.teamId === teamId && o.userId === userId)) throw new Error('not-scoring');
+    if (!validRatings(x.ratings)) throw new Error('bad-ratings');
+    const now = new Date().toISOString();
+    const prev = s.scores.find((r) => r.roundId === x.roundId && r.userId === userId);
+    const row: Row = { roundId: x.roundId, teamId, userId, answers: prev?.answers ?? {}, ratings: x.ratings, done: Object.keys(x.ratings) as never, noChange: [], seconds: x.seconds, startedAt: prev?.startedAt ?? now, finishedAt: prev?.finishedAt ?? (x.finish ? now : null) };
     s.scores = [...s.scores.filter((r) => r !== prev), row];
     await write(s);
   }
@@ -111,16 +125,16 @@ export class LocalProgressStore implements ProgressStore {
     // Local mode keeps no analytics.
   }
   async openDueRound(team: Team, practices: Practice[], now = new Date()) {
-    if (!levelSetFor(team.ageGroup)) return;
+    const set = groupLevelsFor(team.ageGroup);
+    if (!set) return;
     const month = monthOf(now);
     const s = await read();
     if (s.rounds.some((r) => r.teamId === team.id && r.month === month)) return;
-    const skaters = team.groups.reduce((a, g) => a + (g.off ? 0 : g.skaters), 0);
-    const due = skaters > 0 && practices.some((p) => p.date >= month && p.blocks.length > 0 && practiceOver(p, now));
+    const due = practices.some((p) => p.date >= month && p.blocks.length > 0 && practiceOver(p, now));
     if (!due) return;
     const at = now.toISOString();
     s.rounds = s.rounds.map((r) => (r.teamId === team.id && !r.closedAt ? { ...r, closedAt: at } : r));
-    s.rounds.push({ id: randomUUID(), teamId: team.id, month, openedAt: at, closedAt: null, levelsVersion: levelSetFor(team.ageGroup)!.version, skaters });
+    s.rounds.push({ id: randomUUID(), teamId: team.id, month, openedAt: at, closedAt: null, levelsVersion: set.version, skaters: 0 });
     await write(s);
   }
 }

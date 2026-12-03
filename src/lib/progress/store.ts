@@ -9,6 +9,7 @@ import type { Goal } from './pace';
 // a coach their own scores, and teammates' scores only once they've finished their own round.
 // A JSON file in .local/ in local mode, where rounds open on read (there is no timer).
 
+export type RatingsSave = { roundId: string; ratings: Record<string, number>; seconds: number; finish: boolean };
 export type ScoreSave = { roundId: string; answers: Answers; done: Attribute[]; noChange: Attribute[]; seconds: number; finish: boolean };
 /** Whether each coach on the team scores progress (head coach sets), by user id. */
 /** One coach's progress through a round. */
@@ -21,6 +22,8 @@ export interface ProgressStore {
   /** Scores this coach may see: their own, plus teammates' in rounds they've finished (names left blank). */
   scores(teamId: string): Promise<Omit<CoachScore, 'name'>[]>;
   saveScore(teamId: string, userId: string, s: ScoreSave): Promise<void>;
+  /** Skill group ratings, 1..5 each (decision 0063). Throws round-closed, not-scoring, bad-ratings, no-round. */
+  saveRatings(teamId: string, userId: string, s: RatingsSave): Promise<void>;
   /** Who has started and finished a round, without anyone's answers (for "1 of 3 done"). */
   status(roundId: string): Promise<RoundStatus[]>;
   scoringFlags(teamId: string): Promise<ScoringFlags>;
