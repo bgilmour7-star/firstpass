@@ -207,11 +207,11 @@ export function Menu({ items, trigger = 'icon', size = 36, align = 'right' }: { 
   );
 }
 
-export function PanelSec({ title, right, rightTone, children }: { title: string; right?: string; rightTone?: string; children: React.ReactNode }) {
+export function PanelSec({ title, right, rightTone, className = 'flex', children }: { title: string; right?: string; rightTone?: string; className?: string; children: React.ReactNode }) {
   return (
     // A section of the panel margin (design system: Panel). A hairline between sections, never an ink rule,
     // and titles one step below the plan's so the plan always leads.
-    <section className="flex flex-col gap-2.5 border-t border-border-100 py-[18px] first:border-t-0 first:pt-0 last:pb-0">
+    <section className={`${className} flex-col gap-2.5 border-t border-border-100 py-[18px] first:border-t-0 first:pt-0 last:pb-0`}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-sm font-semibold">{title}</h2>
         {right && <span className={`font-mono text-xs ${rightTone ?? 'text-ink-200'}`}>{right}</span>}
