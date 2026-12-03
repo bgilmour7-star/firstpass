@@ -49,6 +49,7 @@ import { DrillDrawer, OpenDrill, useOpenDrill } from '@/components/drill-drawer'
 import { A, ActionButton, AttendanceDialog, FeedbackLine, Icon, input, LibraryDrawer, Menu, PanelSec, ShareControl, Stepper, useDismiss, type DrawerFilter, type DrawerSlot, type MenuItem, type QuickActivity } from './parts';
 import type { DrillFeedback } from '@/lib/plans/feedback';
 import type { Favorite } from '@/lib/app/store';
+import { rowCard } from '@/components/ui/row-card';
 import { varietyWarnings, type VarietyRule, type VarietyWarning } from '@/lib/plans/variety';
 import { partForSlot } from '@/lib/plans/drawer';
 import { planShares, suggestions, type Suggestion } from '@/lib/plans/suggest';
@@ -795,11 +796,12 @@ export function Builder({
               {/* The whole row opens the drill (2026-11-25): a click anywhere but on the row's own controls acts
                   like a click on its name, so a tall row has no dead space. */}
               <section
+                data-selected={openId === b.id ? 'true' : undefined}
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest('button, a, input, select, textarea, label, [role="menu"], [role="menuitem"], [role="dialog"]')) return;
                   document.getElementById(`open-${b.id}`)?.click();
                 }}
-                className={`blk group relative grid cursor-pointer grid-cols-[56px_minmax(0,1fr)] gap-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-border-100 lg:-mx-3 lg:grid-cols-[96px_minmax(0,1fr)] lg:rounded-xl lg:px-3 lg:before:inset-x-3 ${i === 0 ? 'before:hidden' : ''} ${b.kind === 'activity' ? 'py-4' : 'py-6 lg:py-7'} ${openId === b.id ? '-mx-4 bg-surface-200/60 px-4 lg:outline lg:outline-2 lg:-outline-offset-2 lg:outline-rink-100' : 'lg:hover:bg-surface-200/50'}`}
+                className={`blk group relative grid cursor-pointer grid-cols-[56px_minmax(0,1fr)] gap-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-border-100 lg:-mx-3 lg:grid-cols-[96px_minmax(0,1fr)] lg:rounded-xl lg:px-3 lg:before:inset-x-3 ${i === 0 ? 'before:hidden' : ''} ${b.kind === 'activity' ? 'py-4' : 'py-6 lg:py-7'} ${openId === b.id ? '-mx-4 px-4' : ''} ${rowCard(openId === b.id, { from: 'lg' })}`}
               >
                 <div className="flex flex-col items-start gap-0.5 pt-1">
                   <span className={`font-mono text-sm font-medium ${b.kind === 'activity' ? 'text-ink-200' : ''}`}>{clock(times[i])}</span>
@@ -1183,6 +1185,8 @@ function BlockBody({
               <span className="font-display text-[22px] font-bold leading-7 text-rink-100">{b.drillId ? 'This drill isn’t live any more. Swap it' : b.kind === 'rotation' ? 'Choose a rotation' : 'Choose a drill'}</span>
             )}
           </button>
+          {/* What coaches said sits with the name, not under the thumbnail, so a row is only as tall as its picture. */}
+          {!box && feedback && <FeedbackLine fb={feedback} />}
           {actions && (
             <span className={`${selected ? 'flex' : 'hidden group-focus-within:flex group-hover:flex group-has-[[aria-expanded=true]]:flex'}`}>{actions}</span>
           )}
@@ -1195,7 +1199,6 @@ function BlockBody({
       </div>
       {appliedNotes}
       {box}
-      {!box && feedback && <FeedbackLine fb={feedback} />}
     </div>
   );
 }
