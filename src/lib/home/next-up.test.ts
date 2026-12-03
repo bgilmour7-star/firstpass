@@ -14,10 +14,18 @@ describe('Next up on Home (decision 0031)', () => {
     expect(nextUp(base)).toEqual({ kind: 'checkin', practiceId: 'p-sun', date: '2026-11-15' });
   });
   it('a skipped check-in is final: it is never offered again, and the rest of the list moves up', () => {
-    expect(nextUp({ ...base, skipped: ['p-sun'] })).toEqual({ kind: 'score', roundId: 'r-dec', month: '2026-12-01' });
+    expect(nextUp({ ...base, skipped: ['checkin:p-sun'] })).toEqual({ kind: 'score', roundId: 'r-dec', month: '2026-12-01' });
     // Only that practice: skipping Sunday doesn't hide the next one.
     const later = new Date('2026-11-23T18:00:00Z');
-    expect(nextUp({ ...base, now: later, skipped: ['p-sun'] })).toEqual({ kind: 'checkin', practiceId: 'p-next', date: '2026-11-22' });
+    expect(nextUp({ ...base, now: later, skipped: ['checkin:p-sun'] })).toEqual({ kind: 'checkin', practiceId: 'p-next', date: '2026-11-22' });
+  });
+  it('skipping a round or ice time is final too, and each kind only hides its own thing', () => {
+    const seen = { ...base, checkins: [{ practiceId: 'p-sun', userId: 'brett' }] };
+    expect(nextUp({ ...seen, skipped: ['score:r-dec'] })).toEqual({ kind: 'plan', iceId: 'ice-thu', date: '2026-11-19', startTime: '18:15', minutes: 50 });
+    expect(nextUp({ ...seen, skipped: ['score:r-dec', 'plan:ice-thu'] })).toBeNull();
+    // A round skipped doesn't hide a check-in, and a different round is still asked.
+    expect(nextUp({ ...base, skipped: ['score:r-dec'] })?.kind).toBe('checkin');
+    expect(nextUp({ ...seen, skipped: ['score:r-jan'] })?.kind).toBe('score');
   });
   it('then an open round this coach hasn’t finished', () => {
     expect(nextUp({ ...base, checkins: [{ practiceId: 'p-sun', userId: 'brett' }] })).toEqual({ kind: 'score', roundId: 'r-dec', month: '2026-12-01' });

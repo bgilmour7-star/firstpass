@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 
 /**
  * NextUpCard: the one "here's the thing to do next" card, on Home and at the top of a plan.
- * A title, one line, the action, and a quiet way out. The way out is the caller's: a check-in
- * is Skip (final, it never comes back as a prompt), anything else is Later.
+ * A title, one line, the action, and one quiet way out: Skip. A skip is final, so the prompt never
+ * comes back; what was skipped stays reachable where it lives. There is no "Later".
  * Decision 0060: this is the only place the card is styled.
  */
 export function NextUpCard({ title, line, action, dismiss, className = '' }: { title: ReactNode; line: ReactNode; action: ReactNode; dismiss?: ReactNode; className?: string }) {

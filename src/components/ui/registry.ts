@@ -15,7 +15,7 @@ export const UI_REGISTRY: UiEntry[] = [
   {
     name: 'NextUpCard',
     file: 'src/components/ui/next-up-card.tsx',
-    use: 'The one "do this next" card: Home\'s Next up and the check-in prompt at the top of a plan.',
-    states: ['default', 'with a dismiss (Skip or Later)', 'phone (stacked)'],
+    use: 'The one "do this next" card: Home\'s Next up (check in, score a round, make a plan) and the check-in prompt at the top of a plan.',
+    states: ['default', 'phone (stacked)'],
   },
 ];

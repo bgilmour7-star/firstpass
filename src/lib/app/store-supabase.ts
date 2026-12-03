@@ -5,6 +5,7 @@ import { attendanceSchema, blockSchema, practiceSchema, teamSchema, type Practic
 import { drillSchema, type Drill } from '../drills/schema';
 import type { PracticeActivity, Snapshot } from '../plans/activity';
 import { checkinInput, type Checkin } from '../plans/checkin';
+import { skipKey, type SkipKind, type SkipSource } from '../home/skips';
 import { newShareToken, type AppStore, type IceTime, type IceTimeRow, type MyTeam, type NewPractice, type OlderInterest, type Share, type SharedPractice, type TeamCoach, type TeamSetup, type Favorite, type JoinPreview } from './store';
 import { logError } from '@/lib/errors';
 
@@ -333,16 +334,16 @@ export class SupabaseAppStore implements AppStore {
       practiceId: r.practice_id, teamId: r.team_id, userId: r.user_id, editor: r.editor, savedAt: r.saved_at,
     }));
   }
-  async checkinSkips(userId: string) {
+  async promptSkips(userId: string) {
     const db = await supabaseServer();
-    const { data, error } = await db.from('checkin_skips').select('practice_id').eq('user_id', userId);
+    const { data, error } = await db.from('prompt_skips').select('kind, ref').eq('user_id', userId);
     if (error || !data) return [];
-    return data.map((r) => r.practice_id as string);
+    return data.map((r) => skipKey(r.kind as SkipKind, r.ref as string));
   }
-  async skipCheckin(practiceId: string, userId: string, source: 'home' | 'plan') {
+  async skipPrompt(kind: SkipKind, ref: string, userId: string, source: SkipSource) {
     const db = await supabaseServer();
-    const { error } = await db.from('checkin_skips').upsert({ practice_id: practiceId, user_id: userId, skipped_at: new Date().toISOString(), source });
-    if (error) logError('[store] checkin_skips:', error.message);
+    const { error } = await db.from('prompt_skips').upsert({ user_id: userId, kind, ref, source, skipped_at: new Date().toISOString() });
+    if (error) logError('[store] prompt_skips:', error.message);
   }
   async saveCheckin(c: Checkin) {
     const db = await supabaseServer();

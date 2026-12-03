@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
-import { skipCheckin } from '../../actions';
+import { skipPrompt } from '../../actions';
 
 // Opening the next plan asks about the last practice first, if you haven't checked in on it and haven't
 // skipped it. Skip is final: it's saved, and nothing asks about that practice again. The practice's own
@@ -17,7 +17,7 @@ export function CheckinNudge({ practiceId, day }: { practiceId: string; day: str
         </Link>
       }
       dismiss={
-        <form action={skipCheckin.bind(null, 'plan', practiceId)}>
+        <form action={skipPrompt.bind(null, 'plan', 'checkin', practiceId)}>
           <button type="submit" className={nextUpDismiss}>
             Skip
           </button>

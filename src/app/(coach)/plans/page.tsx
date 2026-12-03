@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireTeam } from '@/lib/auth';
 import { planIfDue } from '@/lib/plans/plan-next';
+import { skippedRefs } from '@/lib/home/skips';
 import { getAppStore } from '@/lib/app/store';
 import { clock, drillIds, newDrillIds, todayUnits, totalMinutes } from '@/lib/plans/schema';
 import { syncCalendar } from '@/lib/calendar/sync';
@@ -28,8 +29,8 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
   // After the sync, so a cancelled or moved ice time isn't planned from stale data.
   await planIfDue(store, team, coach);
   const [plans, drills, ice, activity] = await Promise.all([store.listPractices(team.id), store.libraryDrills(), store.iceTimes(team.id), store.teamActivity(team.id, coach.id).catch(() => ({}) as Awaited<ReturnType<typeof store.teamActivity>>)]);
-  const [checkins, coachCount, skippedIds] = await Promise.all([store.teamCheckins(team.id).catch(() => []), store.coachCount(team.id).catch(() => 1), store.checkinSkips(coach.id).catch(() => [] as string[])]);
-  const skips = new Set(skippedIds);
+  const [checkins, coachCount, skippedIds] = await Promise.all([store.teamCheckins(team.id).catch(() => []), store.coachCount(team.id).catch(() => 1), store.promptSkips(coach.id).catch(() => [] as string[])]);
+  const skips = skippedRefs(skippedIds, 'checkin');
   const names = new Map(drills.map((d) => [d.id, d.funName]));
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
   const upcoming = plans.filter((p) => p.date >= today).reverse();

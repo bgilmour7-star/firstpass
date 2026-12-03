@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import type { TeamCoach } from '@/lib/app/store';
 import { activeGroups, clock, groupLabel, type Team } from '@/lib/plans/schema';
 import { Rink } from '@/components/ds';
 import type { RinkDiagramProps } from '../../../../design-system/index';
-import { planIceTime, skipCheckin } from '../plans/actions';
+import { planIceTime, skipPrompt } from '../plans/actions';
+import type { SkipKind } from '@/lib/home/skips';
 import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
 import { stripShown, type StripDrill } from '@/lib/home/strip';
 import { CopyLink } from './settings';
@@ -15,7 +16,7 @@ import type { HomeProgress } from '@/lib/home/progress-view';
 import { primary, shownGroups } from './ui';
 
 /** The one thing to do next (decision 0031): a link, or a form that starts a plan from ice. */
-export type NextUpView = { key: string; title: string; line: string; action: string; href?: string; iceId?: string; /** A check-in: its dismiss is Skip, which is final, not Later. */ skipPracticeId?: string };
+export type NextUpView = { key: string; title: string; line: string; action: string; href?: string; iceId?: string; /** What Skip saves. Every Next up prompt has one, and a skip is final. */ skip: { kind: SkipKind; ref: string } };
 export type HomeNext =
   | { kind: 'plan'; id: string; date: string; startTime: string; line: string; strip: StripDrill[] }
   | { kind: 'ice'; iceId: string; date: string; startTime: string; line: string }
@@ -48,8 +49,7 @@ export function Home(p: {
     const to = { '#emails': '/account#emails', '#coaches': '/team/settings#coaches' }[location.hash];
     if (to) location.replace(to);
   }, []);
-  const later = useLater(p.nextUp?.key ?? null);
-  const nextUp = later.hidden ? null : p.nextUp;
+  const nextUp = p.nextUp;
   const groups = shownGroups(team.groups);
   const skaters = groups.reduce((n, g) => n + g.skaters, 0);
   const names = activeGroups(team).map((g) => groupLabel(team, g)).join(', ');
@@ -78,18 +78,11 @@ export function Home(p: {
             line={nextUp.line}
             action={<NextUpAction v={nextUp} />}
             dismiss={
-              nextUp.skipPracticeId ? (
-                // A check-in's Skip is final (it never comes back as a prompt); anything else is "Later".
-                <form action={skipCheckin.bind(null, 'home', nextUp.skipPracticeId)}>
-                  <button type="submit" className={nextUpDismiss}>
-                    Skip
-                  </button>
-                </form>
-              ) : (
-                <button type="button" onClick={later.hide} className={nextUpDismiss}>
-                  Later
+              <form action={skipPrompt.bind(null, 'home', nextUp.skip.kind, nextUp.skip.ref)}>
+                <button type="submit" className={nextUpDismiss}>
+                  Skip
                 </button>
-              )
+              </form>
             }
           />
         )}
@@ -248,31 +241,6 @@ function NextUpAction({ v }: { v: NextUpView }) {
       {v.action}
     </Link>
   );
-}
-
-/** "Later" hides Next up on this device until tomorrow, for that one item. */
-function useLater(key: string | null) {
-  const [hidden, setHidden] = useState(false);
-  const today = () => new Date().toLocaleDateString('en-CA');
-  useEffect(() => {
-    if (!key) return;
-    try {
-      setHidden(localStorage.getItem(`fp-later:${key}`) === today());
-    } catch {
-      /* private mode: Later just doesn't stick */
-    }
-  }, [key]);
-  return {
-    hidden,
-    hide: () => {
-      setHidden(true);
-      try {
-        if (key) localStorage.setItem(`fp-later:${key}`, today());
-      } catch {
-        /* as above */
-      }
-    },
-  };
 }
 
 function NextPractice({ next, quiet }: { next: HomeNext; quiet: boolean }) {

@@ -96,7 +96,7 @@ export default async function DesignSystemPage() {
                   action={<span className="inline-flex h-12 items-center justify-center rounded-full bg-rink-100 px-7 text-[15px] font-semibold text-surface-100">Check in</span>}
                   dismiss={<span className={nextUpDismiss}>Skip</span>}
                 />
-                <p className="text-xs text-ink-200">A check-in&apos;s dismiss is Skip and it is final. Other prompts use Later, which only hides the card for the day.</p>
+                <p className="text-xs text-ink-200">The one way out is Skip, and it is final: the prompt never comes back, and what was skipped stays reachable where it lives. There is no Later.</p>
               </div>
             )}
           </article>

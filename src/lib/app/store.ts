@@ -5,6 +5,7 @@ import type { Practice, Team } from '../plans/schema';
 import type { IceEvent } from '../calendar/ics';
 import type { PracticeActivity, Snapshot } from '../plans/activity';
 import type { Checkin } from '../plans/checkin';
+import type { SkipKind, SkipSource } from '../home/skips';
 
 // The seam between coach screens and storage (teams, practices, the live drill library).
 // Supabase in production (RLS by team membership); a JSON file in .local/ in local mode.
@@ -85,9 +86,9 @@ export interface AppStore {
   /** Every coach's check-ins for the team (small: a few rows per practice). */
   teamCheckins(teamId: string): Promise<Checkin[]>;
   saveCheckin(c: Checkin): Promise<void>;
-  /** Practices this coach skipped the check-in for: a skip is final, so nothing asks again (it stays offered on the practice itself). */
-  checkinSkips(userId: string): Promise<string[]>;
-  skipCheckin(practiceId: string, userId: string, source: 'home' | 'plan'): Promise<void>;
+  /** What this coach skipped, as `kind:ref` keys (src/lib/home/skips.ts). A skip is final: nothing asks about it again. */
+  promptSkips(userId: string): Promise<string[]>;
+  skipPrompt(kind: SkipKind, ref: string, userId: string, source: SkipSource): Promise<void>;
   /** Suggestions a coach kept as is on a plan (decision 0022), hidden for the whole team. */
   keptSuggestions(practiceId: string): Promise<KeptSuggestion[]>;
   keepSuggestion(k: { practiceId: string; teamId: string; userId: string; editor: string; key: string }): Promise<void>;

@@ -6,6 +6,7 @@ import { drillIds, practiceSchema, teamSchema, type Practice, type Team } from '
 import { drillSchema, type Drill } from '../drills/schema';
 import type { PracticeActivity, Snapshot } from '../plans/activity';
 import type { Checkin } from '../plans/checkin';
+import { skipKey, type SkipKind } from '../home/skips';
 import { newShareToken, type AppStore, type IceTime, type IceTimeRow, type MyTeam, type NewPractice, type OlderInterest, type Share, type SharedPractice, type TeamCoach, type TeamSetup, type Favorite } from './store';
 
 const FILE = join(process.cwd(), '.local', 'app.json');
@@ -245,12 +246,12 @@ export class LocalAppStore implements AppStore {
   async teamCheckins(teamId: string) {
     return ((await read()).checkins ?? []).filter((c) => c.teamId === teamId);
   }
-  async checkinSkips(userId: string) {
-    return Object.keys((await read()).skips ?? {}).filter((k) => k.endsWith(`:${userId}`)).map((k) => k.slice(0, k.length - userId.length - 1));
+  async promptSkips(userId: string) {
+    return Object.keys((await read()).skips ?? {}).filter((k) => k.endsWith(`|${userId}`)).map((k) => k.slice(0, k.length - userId.length - 1));
   }
-  async skipCheckin(practiceId: string, userId: string) {
+  async skipPrompt(kind: SkipKind, ref: string, userId: string) {
     const s = await read();
-    (s.skips ??= {})[`${practiceId}:${userId}`] = new Date().toISOString();
+    (s.skips ??= {})[`${skipKey(kind, ref)}|${userId}`] = new Date().toISOString();
     await write(s);
   }
   async saveCheckin(c: Checkin) {
