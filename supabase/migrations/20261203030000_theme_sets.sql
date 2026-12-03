@@ -1,4 +1,4 @@
--- Themes and phases per age group, editable in Admin → Themes (decision 0061).
+-- Themes and phases per age group, editable in Admin → Phases (decision 0061).
 -- A set is a draft the admins edit and a published copy coaches' seasons run on. Publishing copies the
 -- draft over the published row and clears the draft. Until U7 is first published, the app uses the set in
 -- content/skills/themes.json. Ids inside a set are permanent (teams store their position by theme id).
