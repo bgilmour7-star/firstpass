@@ -82,6 +82,8 @@ export function Builder({
   favorites,
   copiedFrom,
   initialShare,
+  nudge,
+  skippedCheckin,
 }: {
   initial: Practice;
   team: Team;
@@ -99,6 +101,10 @@ export function Builder({
   favorites: Record<string, Favorite>;
   copiedFrom: string | null;
   initialShare: { token: string; expiresAt: string } | null;
+  /** The check-in prompt for the practice before this one, shown above the plan (never over the plan bar). */
+  nudge?: React.ReactNode;
+  /** This practice's own check-in was skipped: the quiet way back. */
+  skippedCheckin?: boolean;
 }) {
   const [plan, setPlan] = useState<Practice>(initial);
   // The drill open in the side drawer, and team favourites as starred here (the drawer and the picker share them).
@@ -741,6 +747,15 @@ export function Builder({
       {/* The plan leads on the white page; practice-wide info sits in a grey margin column beside it (design system: Panel). */}
       <div className="grid lg:-mb-24 lg:-mr-8 lg:-mt-5 lg:grid-cols-[minmax(0,1fr)_clamp(340px,30vw,560px)] lg:items-stretch">
         <ol className="flex min-w-0 flex-col pb-6 lg:pr-14 lg:pt-5">
+          {nudge && <li className="list-none">{nudge}</li>}
+          {skippedCheckin && (
+            <li className="mb-3 list-none text-sm text-ink-200">
+              You skipped this check-in.{' '}
+              <Link href={`/plans/${plan.id}/check-in`} className="font-medium text-rink-100 hover:underline">
+                Check in now
+              </Link>
+            </li>
+          )}
           {changed && (
             <li role="status" className="mb-2 mt-3 flex flex-col gap-2 rounded-xl border border-rink-100 px-3.5 py-3 lg:mt-0">
               <span className="text-sm leading-normal">{changed.text}</span>

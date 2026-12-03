@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import type { TeamCoach } from '@/lib/app/store';
 import { activeGroups, clock, groupLabel, type Team } from '@/lib/plans/schema';
 import { Rink } from '@/components/ds';
 import type { RinkDiagramProps } from '../../../../design-system/index';
-import { planIceTime } from '../plans/actions';
+import { planIceTime, skipPrompt } from '../plans/actions';
+import type { SkipKind } from '@/lib/home/skips';
+import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
 import { stripShown, type StripDrill } from '@/lib/home/strip';
 import { CopyLink } from './settings';
 import { ProgressChart } from '@/components/progress-chart';
@@ -14,7 +16,7 @@ import type { HomeProgress } from '@/lib/home/progress-view';
 import { primary, shownGroups } from './ui';
 
 /** The one thing to do next (decision 0031): a link, or a form that starts a plan from ice. */
-export type NextUpView = { key: string; title: string; line: string; action: string; href?: string; iceId?: string };
+export type NextUpView = { key: string; title: string; line: string; action: string; href?: string; iceId?: string; /** What Skip saves. Every Next up prompt has one, and a skip is final. */ skip: { kind: SkipKind; ref: string } };
 export type HomeNext =
   | { kind: 'plan'; id: string; date: string; startTime: string; line: string; strip: StripDrill[] }
   | { kind: 'ice'; iceId: string; date: string; startTime: string; line: string }
@@ -47,8 +49,7 @@ export function Home(p: {
     const to = { '#emails': '/account#emails', '#coaches': '/team/settings#coaches' }[location.hash];
     if (to) location.replace(to);
   }, []);
-  const later = useLater(p.nextUp?.key ?? null);
-  const nextUp = later.hidden ? null : p.nextUp;
+  const nextUp = p.nextUp;
   const groups = shownGroups(team.groups);
   const skaters = groups.reduce((n, g) => n + g.skaters, 0);
   const names = activeGroups(team).map((g) => groupLabel(team, g)).join(', ');
@@ -72,18 +73,18 @@ export function Home(p: {
         </header>
 
         {nextUp && (
-          <section aria-label="Next up" className="flex flex-col gap-3 rounded-2xl bg-surface-200 p-4 sm:flex-row sm:items-center sm:gap-5 sm:px-5 sm:py-[18px]">
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <b className="font-display text-[19px] font-bold leading-6 sm:text-xl">{nextUp.title}</b>
-              <span className="text-sm text-ink-200">{nextUp.line}</span>
-            </span>
-            <span className="flex shrink-0 items-center gap-1 sm:flex-row-reverse">
-              <NextUpAction v={nextUp} />
-              <button type="button" onClick={later.hide} className="min-h-11 rounded-full px-3 text-sm text-ink-200 hover:text-ink-100">
-                Later
-              </button>
-            </span>
-          </section>
+          <NextUpCard
+            title={nextUp.title}
+            line={nextUp.line}
+            action={<NextUpAction v={nextUp} />}
+            dismiss={
+              <form action={skipPrompt.bind(null, 'home', nextUp.skip.kind, nextUp.skip.ref)}>
+                <button type="submit" className={nextUpDismiss}>
+                  Skip
+                </button>
+              </form>
+            }
+          />
         )}
 
         <NextPractice next={p.next} quiet={Boolean(nextUp)} />
@@ -240,31 +241,6 @@ function NextUpAction({ v }: { v: NextUpView }) {
       {v.action}
     </Link>
   );
-}
-
-/** "Later" hides Next up on this device until tomorrow, for that one item. */
-function useLater(key: string | null) {
-  const [hidden, setHidden] = useState(false);
-  const today = () => new Date().toLocaleDateString('en-CA');
-  useEffect(() => {
-    if (!key) return;
-    try {
-      setHidden(localStorage.getItem(`fp-later:${key}`) === today());
-    } catch {
-      /* private mode: Later just doesn't stick */
-    }
-  }, [key]);
-  return {
-    hidden,
-    hide: () => {
-      setHidden(true);
-      try {
-        if (key) localStorage.setItem(`fp-later:${key}`, today());
-      } catch {
-        /* as above */
-      }
-    },
-  };
 }
 
 function NextPractice({ next, quiet }: { next: HomeNext; quiet: boolean }) {

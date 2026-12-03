@@ -1,26 +1,28 @@
-'use client';
-
 import Link from 'next/link';
-import { useState } from 'react';
+import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
+import { skipPrompt } from '../../actions';
 
-// Opening the next plan asks about the last practice first, if you skipped its check-in.
-// It never blocks planning: Skip hides it.
+// Opening the next plan asks about the last practice first, if you haven't checked in on it and haven't
+// skipped it. Skip is final: it's saved, and nothing asks about that practice again. The practice's own
+// card and page still offer the check-in. It never blocks planning.
 export function CheckinNudge({ practiceId, day }: { practiceId: string; day: string }) {
-  const [hidden, setHidden] = useState(false);
-  if (hidden) return null;
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-border-100 bg-surface-200 px-4 py-3">
-      <p className="text-[15px]">
-        <b>First, how did {day} go?</b> <span className="text-ink-200">About 20 seconds. It shapes this plan.</span>
-      </p>
-      <span className="ml-auto flex gap-1.5">
-        <button type="button" onClick={() => setHidden(true)} className="min-h-11 rounded-full px-4 text-sm text-ink-200 hover:bg-surface-300">
-          Skip
-        </button>
-        <Link href={`/plans/${practiceId}/check-in`} className="grid min-h-11 place-items-center rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200">
+    <NextUpCard
+      className="mb-5"
+      title={`First, how did ${day} go?`}
+      line="About 20 seconds. It shapes this plan."
+      action={
+        <Link href={`/plans/${practiceId}/check-in`} className="inline-flex h-12 items-center justify-center rounded-full bg-rink-100 px-7 text-[15px] font-semibold text-surface-100 hover:bg-rink-200">
           Check in
         </Link>
-      </span>
-    </div>
+      }
+      dismiss={
+        <form action={skipPrompt.bind(null, 'plan', 'checkin', practiceId)}>
+          <button type="submit" className={nextUpDismiss}>
+            Skip
+          </button>
+        </form>
+      }
+    />
   );
 }

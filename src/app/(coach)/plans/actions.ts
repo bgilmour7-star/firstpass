@@ -14,6 +14,7 @@ import { checkinInput, cleanMarks, practiceOver, rateUnits } from '@/lib/plans/c
 import { cookies } from 'next/headers';
 import { SKIP_COOKIE, nextTarget, planNext } from '@/lib/plans/plan-next';
 import { logError } from '@/lib/errors';
+import { SKIP_KINDS, type SkipKind, type SkipSource } from '@/lib/home/skips';
 
 const snap = (p: Practice): Snapshot => ({ blocks: p.blocks, status: p.status, attendance: p.attendance, minutes: p.minutes, startTime: p.startTime, date: p.date });
 const shortDay = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
@@ -147,6 +148,25 @@ export async function stopSharing(practiceId: string): Promise<{ ok: boolean }> 
   if (!p || p.teamId !== team.id) return { ok: false };
   await store.revokeShares(practiceId);
   return { ok: true };
+}
+
+/**
+ * Skip is final: this coach is never asked about this same thing again. Check-ins, scoring a round and making
+ * a plan for ice all skip the same way; what was skipped stays reachable where it lives.
+ */
+export async function skipPrompt(source: SkipSource, kind: SkipKind, ref: string): Promise<void> {
+  const { coach, team } = await requireTeam('/plans');
+  if (!SKIP_KINDS.includes(kind) || !ref) return;
+  const store = await getAppStore();
+  // A check-in is about one of this team's practices; the other kinds' ids are the app's own.
+  if (kind === 'checkin') {
+    const p = await store.getPractice(ref);
+    if (!p || p.teamId !== team.id) return;
+  }
+  await store.skipPrompt(kind, ref, coach.id, source === 'home' ? 'home' : 'plan');
+  revalidatePath('/team');
+  revalidatePath('/plans');
+  revalidatePath('/today');
 }
 
 /** A coach's after-practice check-in. One per coach per practice; saving again replaces it. */

@@ -3,6 +3,7 @@ import { requireTeam } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
 import { drillIds, withStationDrills } from '@/lib/plans/schema';
 import { Builder } from './builder';
+import { skippedRefs } from '@/lib/home/skips';
 import { CheckinNudge } from './check-in/nudge';
 import { asRun, blockOf, effectiveSkips, practiceOver, rateUnits } from '@/lib/plans/checkin';
 import type { GoalSteer, SuggestContext } from './suggestions';
@@ -41,7 +42,8 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   // The practice just before this one, if it happened in the last two weeks and you haven't checked in on it.
   const prev = earlier.find((p) => practiceOver(p));
   const recentEnough = prev && (Date.parse(practice.date) - Date.parse(prev.date)) / 864e5 <= 14;
-  const checkedIn = prev ? checkins.some((c) => c.practiceId === prev.id && c.userId === coach.id) : true;
+  const skips = skippedRefs(await store.promptSkips(coach.id).catch(() => [] as string[]), 'checkin');
+  const checkedIn = prev ? checkins.some((c) => c.practiceId === prev.id && c.userId === coach.id) || skips.has(prev.id) : true;
   // What coaches said about each drill at earlier practices, shown on the drill wherever it turns up.
   const byPractice = new Map(all.map((p) => [p.id, p]));
   const fb = drillFeedback(checkins, new Map(all.map((p) => [p.id, p.date])), practice.date, (c) => {
@@ -76,11 +78,13 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
       : goals
         ? { last: { date: last?.date ?? '', blocks: last?.blocks ?? [] }, checkins: [], units: [], runs, kept, day: null, goals }
         : null;
+  // This plan is itself a past practice you skipped: a quiet way to do it after all, and nothing else.
+  const mine = checkins.some((c) => c.practiceId === practice.id && c.userId === coach.id);
+  const skippedHere = practiceOver(practice) && !mine && skips.has(practice.id);
   const nudge = prev && recentEnough && !checkedIn ? <CheckinNudge practiceId={prev.id} day={new Date(`${prev.date}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'long' })} /> : null;
   return (
     <>
-      {nudge}
-      <Builder initial={{ ...practice, blocks: withStationDrills(practice.blocks, byId) }} team={team} drills={drills} pool={forAge.drills} ageNotice={forAge.notice} known={known} lastRun={lastRun} recent={recent} feedback={feedback} suggest={suggest} favorites={favorites} copiedFrom={copied ?? null} initialShare={share} />
+      <Builder nudge={nudge} skippedCheckin={skippedHere} initial={{ ...practice, blocks: withStationDrills(practice.blocks, byId) }} team={team} drills={drills} pool={forAge.drills} ageNotice={forAge.notice} known={known} lastRun={lastRun} recent={recent} feedback={feedback} suggest={suggest} favorites={favorites} copiedFrom={copied ?? null} initialShare={share} />
     </>
   );
 }

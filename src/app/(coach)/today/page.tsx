@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireTeam } from '@/lib/auth';
 import { planIfDue } from '@/lib/plans/plan-next';
+import { skippedRefs } from '@/lib/home/skips';
 import { getAppStore } from '@/lib/app/store';
 import { drillIds, withStationDrills } from '@/lib/plans/schema';
 import { TodayView } from './today-view';
@@ -55,7 +56,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
         {!isToday && <ProgressNudge team={team} userId={coach.id} />}
         {!isToday && <InstallCard />}
       </div>
-      <TodayView practice={practice} team={team} drills={used} favorites={favorites} today={today} known={knownHere} share={share} />
+      <TodayView checkinSkipped={skippedRefs(await store.promptSkips(coach.id).catch(() => [] as string[]), 'checkin').has(practice.id)} practice={practice} team={team} drills={used} favorites={favorites} today={today} known={knownHere} share={share} />
       {isToday && (
         <div className="mx-auto flex w-full max-w-xl flex-col gap-3 empty:hidden">
           <ProgressNudge team={team} userId={coach.id} />
