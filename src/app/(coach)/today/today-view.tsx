@@ -11,6 +11,7 @@ import { addMinutes, blockLevels, blockMinutes, clock, coachesToday, groupLabels
 import { currentIndex, practicePhase, upNextIndex, whenLabel, type Phase } from '@/lib/today/phase';
 import { Icon, ShareControl } from '../plans/[id]/parts';
 import { FormatLabel } from '@/components/drill-format';
+import { rowCard } from '@/components/ui/row-card';
 import type { RinkDiagramProps } from '../../../../design-system/index';
 
 // Next practice (decision 0032), in three states set by the clock:
@@ -337,7 +338,7 @@ function SheetRow({ span, byId, known, gc, fmt, selected, onSelect }: { span: Sp
         type="button"
         onClick={onSelect}
         aria-pressed={selected}
-        className={`grid w-full grid-cols-[44px_96px_minmax(0,1fr)] items-center gap-3 rounded-xl border p-2 pr-3 text-left sm:grid-cols-[52px_132px_minmax(0,1fr)] sm:gap-4 ${selected ? 'lg:border-2 lg:border-rink-100 lg:p-[7px] lg:pr-[11px]' : ''} border-border-100 hover:bg-surface-200`}
+        className={`grid w-full grid-cols-[44px_96px_minmax(0,1fr)] items-center gap-3 rounded-xl border p-2 pr-3 text-left sm:grid-cols-[52px_132px_minmax(0,1fr)] sm:gap-4 border-border-100 ${rowCard(selected, { outlined: true })}`}
       >
         <span className="self-start pt-1 font-mono text-sm">{fmt(s)}</span>
         <span className="grid aspect-[102/87] place-items-center overflow-hidden rounded-lg border border-border-100 bg-surface-100">

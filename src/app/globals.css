@@ -199,3 +199,16 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   .blk .blk-ctl { transition: none; }
 }
+
+/* Plan builder dividers: the hairline between two rows steps aside next to a hovered or selected row,
+   so it never crosses the card's edge (the RowCard surface, src/components/ui/row-card.ts). */
+.blk::before { transition: opacity 120ms ease; }
+.blk[data-selected='true']::before,
+li:has(> .blk[data-selected='true']) + li > .blk::before { opacity: 0; }
+@media (hover: hover) and (min-width: 1024px) {
+  .blk:hover::before,
+  li:has(> .blk:hover) + li > .blk::before { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blk::before { transition: none; }
+}
