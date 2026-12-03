@@ -624,6 +624,24 @@ export function Builder({
       {saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved' : `Not saved: ${saveError}`}
     </span>
   );
+  // What kind of practice this is (decision 0059). Changeable on any plan, so a plan can become a scrimmage when the ice does.
+  const typeChip = (
+    <label className="relative inline-flex">
+      <span className="sr-only">Practice type</span>
+      <select
+        value={plan.type}
+        onChange={(e) => setPlan((p) => ({ ...p, type: e.target.value as Practice['type'] }))}
+        className="min-h-9 cursor-pointer appearance-none rounded-full border border-border-100 bg-surface-200 py-0 pl-3 pr-7 text-[13px] font-semibold text-ink-100 hover:bg-surface-300"
+      >
+        {PRACTICE_TYPES.map((t) => (
+          <option key={t} value={t}>
+            {PRACTICE_TYPE_LABEL[t]}
+          </option>
+        ))}
+      </select>
+      <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-ink-200">▾</span>
+    </label>
+  );
   const attChip = (
     <button
       type="button"
@@ -660,9 +678,10 @@ export function Builder({
             <button type="button" onClick={() => setDetailsOpen(true)} className="flex min-w-0 flex-col items-start text-left" aria-label="Date, time and ice">
               <span className="font-display text-xl font-extrabold leading-6">{day(plan.date)}</span>
               <span className="truncate text-[13px] text-ink-200">
-                {clock(plan.startTime)}–{clock(addMinutes(plan.startTime, plan.minutes))} · {plan.ice === 'half' ? 'Half ice' : 'Full ice'}{plan.type !== 'skills' ? ` · ${PRACTICE_TYPE_LABEL[plan.type]}` : ''} · {saved}
+                {clock(plan.startTime)}–{clock(addMinutes(plan.startTime, plan.minutes))} · {plan.ice === 'half' ? 'Half ice' : 'Full ice'} · {saved}
               </span>
             </button>
+            {typeChip}
             {attChip}
           </div>
           <div className="flex items-center justify-end gap-2">
@@ -708,9 +727,10 @@ export function Builder({
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-200">
+          {typeChip}
           {attChip}
           <span>
-            {clock(plan.startTime)} · {plan.ice === 'half' ? 'Half ice' : 'Full ice'}{plan.type !== 'skills' ? ` · ${PRACTICE_TYPE_LABEL[plan.type]}` : ''} · {saved}
+            {clock(plan.startTime)} · {plan.ice === 'half' ? 'Half ice' : 'Full ice'} · {saved}
           </span>
         </div>
         {startNote('text-xs')}
@@ -915,7 +935,7 @@ export function Builder({
             </button>
           </PanelSec>
           <PanelSec title="Focus" right={`${used} min`}>
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-2">
               {FOCUS_ATTRIBUTES.map((a) => {
                 const f = focus.find((x) => x.attribute === a)!;
                 // The team's focus from Create a team (decision 0039): marked, and flagged when this plan doesn't work it.
