@@ -327,6 +327,7 @@ function Nav({
             </div>
             {link('/admin/drills', 'Drill review', <Icon d="M7 4h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 4V3h6v1M9 13l2 2 4-4.5" />, undefined, reviewCount)}
             {link('/admin/themes', 'Themes', <Icon d="M4 7h16M4 12h16M4 17h10" />)}
+            {link('/admin/design-system', 'Design system', <Icon d="M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM16.5 13a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z" />)}
             {/* Brett's pages (requireAnalytics): leads and emails hold personal emails (decision 0019). */}
             {analytics && (
               <>
