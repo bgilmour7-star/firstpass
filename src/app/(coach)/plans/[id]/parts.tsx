@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { Rink } from '@/components/ds';
+import { Stepper } from '@/components/ui/stepper';
 import { FORMAT_NAME, ShapeLabel, formatWhat } from '@/components/drill-format';
 import { FOCUS_ATTRIBUTES, startLevelFor, type Drill, type Group } from '@/lib/drills/schema';
 import { activeGroups, groupLabel, todayUnits, usualCounts, type Attendance, type Team } from '@/lib/plans/schema';
@@ -78,25 +79,6 @@ export function ActionButton({ icon, label, onClick, disabled, iconOnly, ...rest
 
 export function Badge({ zone, dim }: { zone: string; dim?: boolean }) {
   return <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs text-surface-100 ${dim ? 'bg-ink-200/50' : 'bg-ink-100'}`}>{zone}</span>;
-}
-
-/** One outlined − value + control. Minutes by default; pass `name` to count something else (skaters in a group). */
-export function Stepper({ value, min, max, label, onChange, size = 'md', name }: { value: number; min: number; max: number; label: string; onChange: (n: number) => void; size?: 'sm' | 'md' | 'lg'; name?: string }) {
-  const b = size === 'lg' ? 'h-12 w-11' : size === 'sm' ? 'h-8 w-8' : 'h-10 w-10';
-  return (
-    <div className="inline-flex w-max items-center rounded-full border border-border-100 bg-surface-100" role="group" aria-label={name ?? `Minutes (${label})`}>
-      <button type="button" aria-label={name ? `Fewer ${name}` : 'One minute less'} disabled={value <= min} onClick={() => onChange(value - 1)} className={`${b} rounded-full text-lg hover:bg-surface-200 disabled:opacity-30`}>
-        −
-      </button>
-      <span className={`${size === 'sm' ? 'min-w-6' : 'min-w-14'} whitespace-nowrap text-center font-mono text-sm`}>
-        {value}
-        {label && <span className="text-ink-200"> {label}</span>}
-      </span>
-      <button type="button" aria-label={name ? `More ${name}` : 'One minute more'} disabled={value >= max} onClick={() => onChange(value + 1)} className={`${b} rounded-full text-lg hover:bg-surface-200 disabled:opacity-30`}>
-        +
-      </button>
-    </div>
-  );
 }
 
 /** Close a popover on Escape or a click outside it. */

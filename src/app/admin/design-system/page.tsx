@@ -3,6 +3,7 @@ import tokens from '../../../../design-system/tokens.json';
 import { UI_REGISTRY } from '@/components/ui/registry';
 import { rowCard } from '@/components/ui/row-card';
 import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
+import { ChipDemo, SegmentedDemo, StepperDemo } from './demos';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,7 +62,7 @@ export default async function DesignSystemPage() {
         </nav>
       </div>
 
-      <Section id="controls" title="Controls" note={`${UI_REGISTRY.length} shared ${UI_REGISTRY.length === 1 ? 'control' : 'controls'} so far. Segmented, Chip, Pill and Stepper move in next; each is added here in the same PR.`}>
+      <Section id="controls" title="Controls" note={`${UI_REGISTRY.length} shared ${UI_REGISTRY.length === 1 ? 'control' : 'controls'} so far. Each is the only one of its kind: a new one is added here in the same PR as the control.`}>
         {UI_REGISTRY.map((e) => (
           <article key={e.name} className="flex flex-col gap-3 rounded-xl border border-border-100 p-4">
             <div>
@@ -88,6 +89,9 @@ export default async function DesignSystemPage() {
                 ))}
               </div>
             )}
+            {e.name === 'Segmented' && <SegmentedDemo />}
+            {e.name === 'Chip' && <ChipDemo />}
+            {e.name === 'Stepper' && <StepperDemo />}
             {e.name === 'NextUpCard' && (
               <div className="flex max-w-3xl flex-col gap-3">
                 <NextUpCard

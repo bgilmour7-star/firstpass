@@ -10,7 +10,9 @@ import type { WeeklySlot } from '@/lib/plans/team-summary';
 import { deleteTeam, leaveTeam, saveTeam } from './actions';
 import { CalendarSettings } from './calendar';
 import { Coaches } from './coaches';
-import { Count, Drawer, FocusPicker, GearEditor, GroupsEditor, ICE_OPTIONS, Segmented, field, gearLine, primary, quiet, shownGroups, tiers } from './ui';
+import { Segmented } from '@/components/ui/segmented';
+import { Stepper } from '@/components/ui/stepper';
+import { Drawer, FocusPicker, GearEditor, GroupsEditor, ICE_OPTIONS, field, gearLine, primary, quiet, shownGroups, tiers } from './ui';
 
 type Section = 'name' | 'ice' | 'groups' | 'gear' | 'planning';
 const ICE_WORD = { half: 'Half ice', full: 'Full ice', varies: 'Ice changes' } as const;
@@ -167,7 +169,7 @@ export function TeamSettings(p: {
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold">Usual length</span>
                 <span className="flex items-center gap-2">
-                  <Count value={t.practiceMinutes} min={20} max={120} label="minutes" onChange={(n) => set({ ...t, practiceMinutes: n })} />
+                  <Stepper size="lg" value={t.practiceMinutes} min={20} max={120} label="" name="minutes" onChange={(n) => set({ ...t, practiceMinutes: n })} />
                   <span className="text-sm text-ink-200">min</span>
                 </span>
               </div>
@@ -194,11 +196,11 @@ export function TeamSettings(p: {
                   <span className="text-sm font-semibold">New drills a week</span>
                   <span className="text-[13px] text-ink-200">A default, not a rule.</span>
                 </span>
-                <Count value={t.newDrillsPerWeek} max={10} label="new drills a week" onChange={(n) => set({ ...t, newDrillsPerWeek: n })} />
+                <Stepper size="lg" value={t.newDrillsPerWeek} min={0} max={10} label="" name="new drills a week" onChange={(n) => set({ ...t, newDrillsPerWeek: n })} />
               </div>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold">Coaches on the ice</span>
-                <Count value={t.coachesOnIce} min={1} max={10} label="coaches on the ice" onChange={(n) => set({ ...t, coachesOnIce: n })} />
+                <Stepper size="lg" value={t.coachesOnIce} min={1} max={10} label="" name="coaches on the ice" onChange={(n) => set({ ...t, coachesOnIce: n })} />
               </div>
               <fieldset className="flex flex-col gap-2.5">
                 <legend className="mb-1 text-sm font-semibold">When something changes</legend>

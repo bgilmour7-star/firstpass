@@ -1,5 +1,6 @@
 'use client';
 
+import { Chip } from '@/components/ui/chip';
 import Link from 'next/link';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
@@ -95,7 +96,7 @@ export function Survey({ token, audience, email, preview = false }: { token: str
           </legend>
           <div className="flex flex-wrap gap-2">
             {AGES.map((a) => (
-              <Chip key={a.value} on={s.ageGroups.includes(a.value)} onChange={(on) => set({ ageGroups: on ? [...s.ageGroups, a.value] : s.ageGroups.filter((x) => x !== a.value) })}>
+              <Chip key={a.value} checked={s.ageGroups.includes(a.value)} onChange={(on) => set({ ageGroups: on ? [...s.ageGroups, a.value] : s.ageGroups.filter((x) => x !== a.value) })}>
                 {a.label}
               </Chip>
             ))}
@@ -230,15 +231,6 @@ function Open({ id, legend, sub, value, onChange }: { id: string; legend: string
   );
 }
 
-function Chip({ on, onChange, children }: { on: boolean; onChange: (on: boolean) => void; children: React.ReactNode }) {
-  return (
-    <label className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm ${on ? 'bg-ink-100 text-surface-100' : 'border border-border-200 hover:bg-surface-200'}`}>
-      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} className="size-4 accent-[var(--rink-100)]" />
-      {children}
-    </label>
-  );
-}
-
 function Call({ s, set, email, phoneError }: { s: State; set: (p: Partial<State>) => void; email: string; phoneError: string }) {
   return (
     <>
@@ -271,7 +263,7 @@ function Call({ s, set, email, phoneError }: { s: State; set: (p: Partial<State>
             <legend className="mb-2.5 text-sm font-semibold">Good times for you</legend>
             <div className="flex flex-wrap gap-2">
               {CALL_TIMES.map((t) => (
-                <Chip key={t.value} on={s.callTimes.includes(t.value)} onChange={(on) => set({ callTimes: on ? [...s.callTimes, t.value] : s.callTimes.filter((x) => x !== t.value) })}>
+                <Chip key={t.value} checked={s.callTimes.includes(t.value)} onChange={(on) => set({ callTimes: on ? [...s.callTimes, t.value] : s.callTimes.filter((x) => x !== t.value) })}>
                   {t.label}
                 </Chip>
               ))}

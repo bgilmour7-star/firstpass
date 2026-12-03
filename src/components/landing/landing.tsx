@@ -127,7 +127,7 @@ function Crop({ label, children, pad = 'p-3 sm:p-6', fit = false }: { label: str
   );
 }
 
-function Stepper({ n }: { n: number }) {
+function MockStepper({ n }: { n: number }) {
   const dot = 'inline-flex size-[26px] items-center justify-center rounded-full border border-border-200 text-ink-200';
   return (
     <span className="inline-flex items-center gap-2.5">
@@ -138,7 +138,7 @@ function Stepper({ n }: { n: number }) {
   );
 }
 
-function Pill({ on, children, className = '' }: { on?: boolean; children: React.ReactNode; className?: string }) {
+function MockPill({ on, children, className = '' }: { on?: boolean; children: React.ReactNode; className?: string }) {
   return <span className={`rounded-full py-[9px] text-center ${on ? 'border-[1.5px] border-ink-100 bg-surface-300 font-semibold' : 'border border-border-200'} ${className}`}>{children}</span>;
 }
 
@@ -279,7 +279,7 @@ export function Landing() {
                       ).map(([g, n], i) => (
                         <div key={g} className={`flex items-center justify-between py-2 ${i < 2 ? 'border-b border-border-100' : ''}`}>
                           <span>{g}</span>
-                          <Stepper n={n} />
+                          <MockStepper n={n} />
                         </div>
                       ))}
                     </div>
@@ -382,15 +382,15 @@ export function Landing() {
                   <div aria-hidden="true" className="flex flex-col gap-4 rounded-xl border border-border-100 bg-surface-100 p-5 text-[13px]">
                     <span className="font-display text-lg font-bold">How was Saturday?</span>
                     <div className="grid grid-cols-3 gap-1.5">
-                      <Pill>Rough</Pill>
-                      <Pill>OK</Pill>
-                      <Pill on>Great</Pill>
+                      <MockPill>Rough</MockPill>
+                      <MockPill>OK</MockPill>
+                      <MockPill on>Great</MockPill>
                     </div>
                     <span className="font-semibold">Did they lose steam?</span>
                     <div className="-mt-2 grid grid-cols-3 gap-1.5">
-                      <Pill on>No</Pill>
-                      <Pill>Got bored</Pill>
-                      <Pill>Got tired</Pill>
+                      <MockPill on>No</MockPill>
+                      <MockPill>Got bored</MockPill>
+                      <MockPill>Got tired</MockPill>
                     </div>
                     <span className="font-semibold">Any standouts?</span>
                     <div className="-mt-2 flex items-center justify-between rounded-lg bg-surface-200 px-3 py-2.5">
@@ -399,11 +399,11 @@ export function Landing() {
                     </div>
                     <span className="font-semibold">Ready for harder?</span>
                     <div className="-mt-2 flex gap-1.5">
-                      <Pill className="px-3.5 py-[7px]">Sharks</Pill>
-                      <Pill on className="px-3.5 py-[7px]">
+                      <MockPill className="px-3.5 py-[7px]">Sharks</MockPill>
+                      <MockPill on className="px-3.5 py-[7px]">
                         Bears
-                      </Pill>
-                      <Pill className="px-3.5 py-[7px]">Eagles</Pill>
+                      </MockPill>
+                      <MockPill className="px-3.5 py-[7px]">Eagles</MockPill>
                     </div>
                   </div>
                 </figure>

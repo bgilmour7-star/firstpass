@@ -5,7 +5,8 @@ import { useMemo, useState, useTransition } from 'react';
 import { AGE_GROUPS, AGE_LABEL, type AgeGroup } from '@/lib/drills/schema';
 import { clock, type Team } from '@/lib/plans/schema';
 import { ageFromName, DEFAULT_GEAR, guessFocus } from '@/lib/plans/team-summary';
-import { FocusPicker, GearEditor, GroupsEditor, ICE_OPTIONS, NO_KIDS, Segmented, Why, field, gearLine, primary, shownGroups } from '../ui';
+import { Segmented } from '@/components/ui/segmented';
+import { FocusPicker, GearEditor, GroupsEditor, ICE_OPTIONS, NO_KIDS, Why, field, gearLine, primary, shownGroups } from '../ui';
 import { buildTeam, checkCalendar, sendOlderInterest, type CalendarGuess } from './actions';
 
 // Create a team, one question per screen (decision 0026, W1b–W7 and W3b on the canvas). Every screen

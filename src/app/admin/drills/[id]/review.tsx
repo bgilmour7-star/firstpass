@@ -1,5 +1,6 @@
 'use client';
 
+import { Segmented } from '@/components/ui/segmented';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -365,17 +366,17 @@ export function DrillReview({ detail, asked = null }: { detail: DrillDetail; ask
           <Section title="Where it goes in a practice" hint="Effort and format drive the variety check in the plan builder.">
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <Segmented label="Part of the practice" options={PARTS} labels={PART_LABEL} value={draft.part} onChange={(p) => set('part', p)} />
+                <Segmented size="sm" label="Part of the practice" options={PARTS.map((o) => [o, PART_LABEL[o]] as const)} value={draft.part} onChange={(p) => set('part', p)} />
                 {draft.lessons.length > 0 && <span className="text-sm text-ink-200">Hockey Canada U7 Lesson {draft.lessons.join(', ')}</span>}
               </div>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <span className="flex items-center gap-2">
                   <span className="text-sm font-semibold">Effort</span>
-                  <Segmented label="Effort" options={EFFORTS} labels={EFFORT_LABEL} value={draft.effort} onChange={(v) => set('effort', v)} />
+                  <Segmented size="sm" label="Effort" options={EFFORTS.map((o) => [o, EFFORT_LABEL[o]] as const)} value={draft.effort} onChange={(v) => set('effort', v)} />
                 </span>
                 <span className="flex items-center gap-2">
                   <span className="text-sm font-semibold">Format</span>
-                  <Segmented label="Format" options={FORMATS} labels={FORMAT_LABEL} value={draft.format} onChange={(v) => set('format', v)} />
+                  <Segmented size="sm" label="Format" options={FORMATS.map((o) => [o, FORMAT_LABEL[o]] as const)} value={draft.format} onChange={(v) => set('format', v)} />
                 </span>
               </div>
             </div>
@@ -533,25 +534,6 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
       </div>
       {children}
     </section>
-  );
-}
-
-function Segmented<T extends string>({ label, options, labels, value, onChange }: { label: string; options: readonly T[]; labels: Record<T, string>; value: T | undefined; onChange: (v: T) => void }) {
-  return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full bg-surface-300 p-[3px]">
-      {options.map((o) => (
-        <button
-          key={o}
-          type="button"
-          role="radio"
-          aria-checked={value === o}
-          onClick={() => onChange(o)}
-          className={`min-h-9 rounded-full px-4 text-sm ${value === o ? 'bg-surface-100 font-semibold shadow-sm' : 'text-ink-200 hover:text-ink-100'}`}
-        >
-          {labels[o]}
-        </button>
-      ))}
-    </div>
   );
 }
 

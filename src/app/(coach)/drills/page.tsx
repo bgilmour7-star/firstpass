@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Chip } from '@/components/ui/chip';
 import { requireTeam } from "@/lib/auth";
 import { getAppStore } from "@/lib/app/store";
 import { FOCUS_ATTRIBUTES, startLevelFor } from "@/lib/drills/schema";
@@ -209,22 +210,3 @@ export default async function Library({
   );
 }
 
-function Chip({
-  href,
-  on,
-  children,
-}: {
-  href: string;
-  on: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-current={on ? "page" : undefined}
-      className={`inline-flex min-h-9 items-center whitespace-nowrap rounded-full border px-3.5 text-sm ${on ? "border-ink-100 bg-ink-100 text-surface-100" : "border-border-100 text-ink-100 hover:bg-surface-200"}`}
-    >
-      {children}
-    </Link>
-  );
-}
