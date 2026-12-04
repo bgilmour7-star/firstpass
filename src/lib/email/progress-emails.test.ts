@@ -22,7 +22,8 @@ describe('progress scoring email', () => {
     expect(sam.text).not.toContain('October answers');
     // Brett and Kara have finished, so they won't get it: nobody else is named.
     expect(sam.text).not.toContain('get this too');
-    const brett = progressScoringEmail(scoringInput(due('scoring', 'b'), rows, l));
+    const lastRated = rows.map((r) => (r.round_id === 'oct' && r.finished ? { ...r, ratings: { g: 3 } } : r));
+    const brett = progressScoringEmail(scoringInput(due('scoring', 'b'), lastRated, l));
     expect(brett.text).toContain('see your October rating');
     expect(brett.html).toContain('https://firstpass.coach/progress/score');
     // Before anyone finishes: names only coaches who'll get it (emails on).
@@ -76,6 +77,15 @@ describe('progress report email from skill group ratings', () => {
     expect(e.text).not.toContain('0 skaters');
     expect(e.html).not.toContain('0 skaters');
     expect(e.text).toContain('3.0');
+  });
+});
+
+describe('first ratings round after counts rounds', () => {
+  it('does not promise last month\u2019s rating, and ignores a coach with neither answers nor ratings', () => {
+    const e = progressScoringEmail(scoringInput(due('scoring', 'b'), rows, l));
+    expect(e.text).not.toContain('rating next to');
+    const empty = rows.map((r) => (r.round_id === 'nov' && r.finished ? { ...r, answers: {} as ScoreRow['answers'], ratings: null } : r));
+    expect(reportInput(due('report', 'b'), empty, l)).toBeNull();
   });
 });
 

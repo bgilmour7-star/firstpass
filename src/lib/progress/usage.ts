@@ -134,7 +134,7 @@ export function summarizeProgress(r: ProgressUsageRows, month: string, now = new
     stillPlanning: { scoring: { n: r.teams.filter((t) => scoringTeams.has(t.id) && planning(t)).length, of: scoringTeams.size }, others: { n: others.filter(planning).length, of: others.length } },
     scored: { ...of(scorers, doneNow), head: of(heads, doneNow), assistants: of(assistants, doneNow) },
     medianSeconds: median(finished.flatMap((s) => (s.seconds != null ? [s.seconds] : []))),
-    noChange: same.of ? same.n / same.of : allNoChange > 0 && allDone ? allNoChange / allDone : null,
+    noChange: finished.some((s) => s.ratings) ? (same.of ? same.n / same.of : null) : allDone ? allNoChange / allDone : null,
     withGoal: { n: new Set(goals.map((g) => g.teamId)).size, of: teams.length, goals: goals.length, behind: [...behindBy.values()].reduce((a, b) => a + b, 0) },
     medianGap: median(gaps),
     funnel: {
