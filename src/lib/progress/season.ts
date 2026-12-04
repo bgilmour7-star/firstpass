@@ -6,7 +6,7 @@ import type { Drill } from '../drills/schema';
 import { practiceFocus, type Practice } from '../plans/schema';
 import { timeShares } from './ice-time';
 import { ATTRIBUTES, type Attribute } from './levels';
-import { expectedAt, goalScore, pace, STATUS_WORDS, type Goal, type Status } from './pace';
+import { expectedAt, goalTarget, pace, STATUS_WORDS, type Goal, type Status } from './pace';
 import { canSeeReport, monthName, round1, teamReport, type CoachScore, type Round, type TeamReport } from './report';
 
 export type SeasonMonth = { roundId: string; month: string; label: string; opened: string; coaches: number; report: TeamReport };
@@ -64,7 +64,7 @@ export function season(rounds: Round[], scores: CoachScore[], userId: string, go
   });
 
   const seasonGoals: SeasonGoal[] = goals.map((g) => {
-    const target = goalScore(g.target);
+    const target = goalTarget(g);
     const startMonth = rounds.find((r) => r.id === g.baselineRoundId)?.month ?? monthKey(g.setAt);
     const from = { score: g.baselineScore, date: startMonth };
     const to = { score: target, date: g.byDate };

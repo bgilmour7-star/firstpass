@@ -77,15 +77,23 @@ export class SupabaseProgressStore implements ProgressStore {
   }
   async goals(teamId: string): Promise<Goal[]> {
     const db = await supabaseServer();
-    const { data, error } = await db.from('progress_goals').select('id, attribute, target, by_date, baseline_round_id, baseline_score, set_at').eq('team_id', teamId).is('ended_at', null).order('set_at');
+    const { data, error } = await db.from('progress_goals').select('id, attribute, target, target_score, by_date, baseline_round_id, baseline_score, set_at').eq('team_id', teamId).is('ended_at', null).not('target_score', 'is', null).order('set_at');
     if (error) return [];
-    return ((data ?? []) as { id: string; attribute: Attribute; target: number[]; by_date: string; baseline_round_id: string; baseline_score: number | string; set_at: string }[]).map((g) => ({ id: g.id, attribute: g.attribute, target: g.target as Counts, byDate: g.by_date, baselineRoundId: g.baseline_round_id, baselineScore: Number(g.baseline_score), setAt: g.set_at }));
+    return ((data ?? []) as { id: string; attribute: Attribute; target: number[] | null; target_score: number | string | null; by_date: string; baseline_round_id: string; baseline_score: number | string; set_at: string }[]).map((g) => ({ id: g.id, attribute: g.attribute, target: g.target as Counts | null, targetScore: g.target_score != null ? Number(g.target_score) : null, byDate: g.by_date, baselineRoundId: g.baseline_round_id, baselineScore: Number(g.baseline_score), setAt: g.set_at }));
   }
   async setGoal(teamId: string, _userId: string, g: { attribute: Attribute; target: Counts; byDate: string }) {
     const db = await supabaseServer();
     const { error } = await db.rpc('set_progress_goal', { team: teamId, attr: g.attribute, target: g.target, by_date: g.byDate });
     if (error) {
       const known = error.message.match(/not-head-coach|no-report|too-many-goals|bad-target|bad-date|bad-attribute/);
+      throw new Error(known ? known[0] : missing(error.message) ? 'goals-migration-missing' : error.message);
+    }
+  }
+  async setGoalScore(teamId: string, _userId: string, g: { attribute: Attribute; targetScore: number; byDate: string; baselineRoundId: string; baseline: number }) {
+    const db = await supabaseServer();
+    const { error } = await db.rpc('set_progress_goal_score', { team: teamId, attr: g.attribute, target_score: g.targetScore, by_date: g.byDate, baseline_round: g.baselineRoundId, baseline: g.baseline });
+    if (error) {
+      const known = error.message.match(/not-head-coach|no-report|bad-target|bad-date|bad-attribute/);
       throw new Error(known ? known[0] : missing(error.message) ? 'goals-migration-missing' : error.message);
     }
   }

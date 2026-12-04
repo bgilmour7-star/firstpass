@@ -95,7 +95,7 @@ export class LocalProgressStore implements ProgressStore {
     await write(s);
   }
   async goals(teamId: string): Promise<Goal[]> {
-    return ((await read()).goals ?? []).filter((g) => g.teamId === teamId && !g.endedAt).map(({ teamId: _t, endedAt: _e, ...g }) => (void _t, void _e, g));
+    return ((await read()).goals ?? []).filter((g) => g.teamId === teamId && !g.endedAt && g.targetScore != null).map(({ teamId: _t, endedAt: _e, ...g }) => (void _t, void _e, g));
   }
   async setGoal(teamId: string, userId: string, g: { attribute: Attribute; target: Counts; byDate: string }) {
     const s = await read();
@@ -108,6 +108,16 @@ export class LocalProgressStore implements ProgressStore {
     const goals = s.goals ?? [];
     const now = new Date().toISOString();
     s.goals = [...goals.map((x) => (x.teamId === teamId && x.attribute === g.attribute && !x.endedAt ? { ...x, endedAt: now } : x)), { id: randomUUID(), teamId, attribute: g.attribute, target: g.target, byDate: g.byDate, baselineRoundId: base.id, baselineScore: start, setAt: now, endedAt: null }];
+    await write(s);
+  }
+  async setGoalScore(teamId: string, userId: string, g: { attribute: Attribute; targetScore: number; byDate: string; baselineRoundId: string; baseline: number }) {
+    const s = await read();
+    const base = s.rounds.find((r) => r.id === g.baselineRoundId && r.teamId === teamId && s.scores.some((x) => x.roundId === r.id && x.userId === userId && x.finishedAt));
+    if (!base) throw new Error('no-report');
+    if (!(g.targetScore >= 1 && g.targetScore <= 5) || g.targetScore * 2 !== Math.round(g.targetScore * 2) || !(g.baseline >= 1 && g.baseline <= 5) || g.targetScore <= g.baseline) throw new Error('bad-target');
+    if (g.byDate <= new Date().toISOString().slice(0, 10)) throw new Error('bad-date');
+    const now = new Date().toISOString();
+    s.goals = [...(s.goals ?? []).map((x) => (x.teamId === teamId && x.attribute === g.attribute && !x.endedAt ? { ...x, endedAt: now } : x)), { id: randomUUID(), teamId, attribute: g.attribute, target: null, targetScore: g.targetScore, byDate: g.byDate, baselineRoundId: base.id, baselineScore: Math.round(g.baseline * 10) / 10, setAt: now, endedAt: null }];
     await write(s);
   }
   async endGoal(teamId: string, goalId: string) {
