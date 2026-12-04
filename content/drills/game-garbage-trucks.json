@@ -132,5 +132,15 @@
       }
     ]
   },
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_v7k2kq",
+      "level": 1
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 2
+    }
+  ]
 }

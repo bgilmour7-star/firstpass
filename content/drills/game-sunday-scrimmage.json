@@ -84,5 +84,15 @@
       }
     ]
   },
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_x48m29",
+      "level": 1
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 2
+    }
+  ]
 }

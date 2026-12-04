@@ -139,5 +139,23 @@
     ],
     "cones": []
   },
-  "status": "archived"
+  "status": "archived",
+  "topics": [
+    {
+      "topic": "tp_smb857",
+      "level": 2
+    },
+    {
+      "topic": "tp_a2hdjn",
+      "level": 2
+    },
+    {
+      "topic": "tp_3nz9kv",
+      "level": 1
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 1
+    }
+  ]
 }

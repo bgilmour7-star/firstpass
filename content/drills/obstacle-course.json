@@ -420,5 +420,19 @@
       }
     ]
   },
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_smb857",
+      "level": 2
+    },
+    {
+      "topic": "tp_snavtk",
+      "level": 1
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 1
+    }
+  ]
 }

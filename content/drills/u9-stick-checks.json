@@ -261,5 +261,19 @@
   "status": "in_review",
   "ageGroups": [
     "U9"
+  ],
+  "topics": [
+    {
+      "topic": "tp_hztmv6",
+      "level": 1
+    },
+    {
+      "topic": "tp_x48m29",
+      "level": 2
+    },
+    {
+      "topic": "tp_b2wbwn",
+      "level": 2
+    }
   ]
 }

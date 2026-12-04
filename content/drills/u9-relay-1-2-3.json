@@ -198,5 +198,15 @@
   "status": "live",
   "ageGroups": [
     "U9"
+  ],
+  "topics": [
+    {
+      "topic": "tp_d3tzfp",
+      "level": 1
+    },
+    {
+      "topic": "tp_emyp3p",
+      "level": 2
+    }
   ]
 }

@@ -230,5 +230,19 @@
   "ageGroups": [
     "U7"
   ],
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_3nz9kv",
+      "level": 1
+    },
+    {
+      "topic": "tp_d3tzfp",
+      "level": 2
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 2
+    }
+  ]
 }

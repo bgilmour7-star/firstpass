@@ -442,6 +442,19 @@
     "U7",
     "U9"
   ],
-  "topics": [],
+  "topics": [
+    {
+      "topic": "tp_h479ec",
+      "level": 2
+    },
+    {
+      "topic": "tp_emyp3p",
+      "level": 1
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 2
+    }
+  ],
   "skills": []
 }

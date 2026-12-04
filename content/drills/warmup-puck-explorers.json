@@ -579,5 +579,15 @@
   "ageGroups": [
     "U7"
   ],
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_snavtk",
+      "level": 1
+    },
+    {
+      "topic": "tp_h479ec",
+      "level": 2
+    }
+  ]
 }

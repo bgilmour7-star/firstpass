@@ -182,5 +182,19 @@
   "status": "in_review",
   "ageGroups": [
     "U9"
+  ],
+  "topics": [
+    {
+      "topic": "tp_v7k2kq",
+      "level": 1
+    },
+    {
+      "topic": "tp_snavtk",
+      "level": 1
+    },
+    {
+      "topic": "tp_x48m29",
+      "level": 2
+    }
   ]
 }

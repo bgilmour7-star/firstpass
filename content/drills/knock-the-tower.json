@@ -277,5 +277,23 @@
       ]
     }
   },
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_h479ec",
+      "level": 1
+    },
+    {
+      "topic": "tp_emyp3p",
+      "level": 1
+    },
+    {
+      "topic": "tp_x48m29",
+      "level": 2
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 2
+    }
+  ]
 }
