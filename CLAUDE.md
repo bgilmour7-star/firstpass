@@ -2,6 +2,13 @@
 
 Hockey practice planner for U5–U9 teams (age groups: decision 0025). Coaches arrange curated drills into practice plans and stations. Coaches don't author drills: drills come from existing sources or coaches' requests and are reviewed by admins (Brett and the head coach).
 
+## Tracking work
+- Status lives on the GitHub Project board (Later, Discovery, Design, Ready to build, Building, Review, Deployed, Parked). `docs/build-plan.md` keeps the detail and checklists and links each ticket as `#n`. How the board moves is in `docs/work-tracking.md`.
+- Every task starts from a ticket (one per PR-sized chunk). Open the PR with `Closes #n` (the PR template has it) and tick the matching boxes in the build plan in the same PR. The board follows the PR on its own: draft PR is Building, ready for review is Review, merged is Deployed.
+- Before a PR exists, move a ticket by commenting on the issue: `/status discovery`, `/status design`, `/status ready` or `/status building`. Claude posts these comments when work starts or changes. Park with `/status parked` and a one-line reason.
+- No more than two tickets in Building. The workflow warns on the ticket when a third goes in.
+- A step only Brett can do gets the `needs-brett` label and stays in Review until it's done.
+
 ## Read first
 - `docs/build-plan.md` — milestones and the next task. Work one task at a time, in order.
 - `docs/setup.md` — Supabase, Vercel and environment variables.
