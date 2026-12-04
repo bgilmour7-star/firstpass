@@ -4,7 +4,7 @@
 
 **Conventions:** see `CLAUDE.md`. Every task ends with `npm run check` passing, a screenshot of any changed screen (desktop and 390px, light and dark), and a PR that Brett merges (Vercel deploys `main`).
 
-**Tracking:** status lives on the GitHub Project board (Later · Discovery · Design · Ready to build · Building · Review · Deployed · Parked). One ticket per PR-sized chunk, linked here as `#n`; this file keeps the detail and the checklist. When a ticket moves, tick the matching boxes here in the same PR. At most two tickets in Building.
+**Tracking:** status lives on the GitHub Project board (Later · Discovery · Design · Ready to build · Building · Review · Deployed · Parked), moved by `.github/workflows/project-board.yml` (see `docs/work-tracking.md`). One ticket per PR-sized chunk, linked here as `#n`; this file keeps the detail and the checklist. When a ticket moves, tick the matching boxes here in the same PR. At most two tickets in Building.
 
 **Goal of the pilot:** Brett's team runs its season on Firstpass: plans built in minutes, used rink-side, improved by check-ins. Each milestone leaves the app usable.
 
