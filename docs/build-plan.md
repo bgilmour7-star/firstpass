@@ -267,7 +267,7 @@ Replaces counts of skaters with one 1–5 rating per skill group (15). Canvas "F
 - [ ] PR B: report and season page on ratings; area average from groups; past rounds still show their counts.
 - [ ] PR C: progress emails and Admin → Analytics on ratings.
 - [ ] PR D: goals at area level (own decision first). Goals and pace stay hidden until then.
-- [x] U7 level lines read and fine (Brett, 2026-12-03). The group is named "Edge control". Still to settle: a word for the team's groups (Sharks, Bears, Eagles) now that "skill group" means the 15 topics.
+- [x] U7 level lines read and fine (Brett, 2026-12-03). The group is named "Edge control". The team's groups are now "squads" (decision 0064); public pages still say "skill groups" and need a wording pass.
 
 ## Later
 Stripe billing (second team), parent feedback, association admin, progression chains across weeks, TeamSnap/SportNinja APIs.

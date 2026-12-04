@@ -123,7 +123,7 @@ export function TeamSettings(p: {
         )}
       </SettingsRow>
 
-      <SettingsRow isHead={isHead} onEdit={setEdit} s="groups" title="Skill groups">
+      <SettingsRow isHead={isHead} onEdit={setEdit} s="groups" title="Squads">
         <ul className={`grid gap-2 sm:gap-4 ${groups.length === 1 ? 'grid-cols-1' : groups.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
           {groups.map((g, i) => (
             <li key={g.group} className="flex min-w-0 flex-col gap-0.5">
@@ -178,7 +178,7 @@ export function TeamSettings(p: {
         </SectionDrawer>
       )}
       {edit === 'groups' && (
-        <SectionDrawer title="Skill groups" team={team} onClose={close} note="Each practice can still set who’s there that day.">
+        <SectionDrawer title="Squads" team={team} onClose={close} note="Each practice can still set who’s there that day.">
           {(t, set) => <GroupsEditor groups={t.groups} onChange={(g) => set({ ...t, groups: g })} />}
         </SectionDrawer>
       )}
