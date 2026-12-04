@@ -1,6 +1,6 @@
 # 0065 · Season goals are a target score per area
 
-Date: 2026-12-04 · Status: **proposed, Brett to confirm** · Changes: 0030 P4 (goals are a target spread), 0031 (a goal for every skill)
+Date: 2026-12-04 · Status: accepted by Brett (steps and date answered 2026-12-04) · Changes: 0030 P4 (goals are a target spread), 0031 (a goal for every skill)
 
 ## Context
 0063 retired counts of skaters and paused goals and pace. A goal today is a target spread ("6 kids at level 3 or better"),
@@ -11,7 +11,7 @@ entered and described.
 ## Decision
 - **A goal is a target score for one area and a date.** "Raise Skating from 2.4 to 3.5 by March 15." One active goal
   per area (seven areas, 0062), set by the head coach, as today.
-- **The target moves in steps of 0.5**, from the area's current score up to 5.0. The editor starts at the current score
+- **The target moves in steps of 0.5** (Brett), from the area's current score up to 5.0. The editor starts at the current score
   plus 1.0 (capped at 5.0), so setting a goal is one tap and a date.
 - **The editor shows the skill groups under each area** with their team averages, so the coach sees which ones hold the
   area back. The goal is still at area level: no goals on single skill groups (15 would be too many to follow).
@@ -42,10 +42,12 @@ coach rates each month. It keeps every pace and steering rule we already built a
 A score target hides how: 2.4 to 3.5 could be one group jumping or all of them nudging. The group list in the editor and
 the group averages on the report are where a coach sees which. If coaches ask for it, add goals on skill groups later.
 
-## Open for Brett
-- Steps of 0.5 or whole numbers? (0.5 gives a month-by-month pace that moves; whole numbers read simpler.)
-- Default date: the team's last practice in the calendar feed, else March 15, as today.
+## Season end date (Brett, 2026-12-04)
+- **Default: the team's last practice in the calendar feed.**
+- **No feed or no practices: no default, and no assumed date.** The coach enters their own end-of-season date before the
+  goal can be saved. The March 15 fallback in the current goals editor goes.
+- The date is per goal, and the head coach can change it later like any goal.
 
 ## Build (milestone 14, PR D)
-Migration and `set_progress_goal_score`; goals editor and page; local store; report goal cards and season page copy; unpause
+Migration and `set_progress_goal_score`; goals editor and page (date required when there is no calendar feed, no March 15 fallback); local store; report goal cards and season page copy; unpause
 goals, pace and steering for ratings rounds; tests for pace on ratings scores and the 0.5 steps. Full SQL in the PR.
