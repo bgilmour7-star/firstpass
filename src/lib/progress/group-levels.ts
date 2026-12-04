@@ -21,7 +21,7 @@ export const U7_GROUPS: GroupLevelSet = {
       'Stays balanced while moving, bends and rises smoothly, and falls safely when it happens',
       'Ahead of U7: steady on one foot and moves through traffic without losing balance',
     ],
-    // Edges
+    // Edge control
     tp_zt8yhy: [
       'Skates flat-footed with no lean',
       'Leans a little into a curve while gliding on two feet',

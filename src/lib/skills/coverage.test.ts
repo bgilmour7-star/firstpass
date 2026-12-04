@@ -16,7 +16,7 @@ describe('topic coverage (proposal only)', () => {
 
   it('counts live and in-review drills per topic, and area-only drills separately', () => {
     const rows = coverage([d('x 1.2.02', [{ attribute: 'Skating', level: 2 }]), d('y 1.2.01', [{ attribute: 'Skating', level: 2 }], 'in_review'), d('z', [{ attribute: 'Shooting', level: 2 }])]);
-    const edges = rows.find((r) => r.topic === topic('Edges'))!;
+    const edges = rows.find((r) => r.topic === topic('Edge control'))!;
     expect([edges.live, edges.review]).toEqual([1, 1]);
     expect(rows.find((r) => r.topic === topic('Shots'))!.areaOnly).toBe(1);
   });

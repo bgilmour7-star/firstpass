@@ -17,7 +17,7 @@ describe('drill topic tags', () => {
   });
 
   it('errors on unknown or repeated ids; only warns when the area is off', () => {
-    const edges = topic('Edges');
+    const edges = topic('Edge control');
     expect(tagProblems({ topics: [{ topic: 'tp_zzzzzz', level: 1 }], skills: [], focus: [focus('Skating', 2)] }).errors[0]).toMatch(/Unknown topic/);
     expect(tagProblems({ topics: [{ topic: edges, level: 1 }, { topic: edges, level: 2 }], skills: [], focus: [focus('Skating', 2)] }).errors.join()).toMatch(/twice/);
     const off = tagProblems({ topics: [{ topic: edges, level: 2 }], skills: [], focus: [focus('Passing', 2)] });
