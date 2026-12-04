@@ -4,6 +4,8 @@
 
 **Conventions:** see `CLAUDE.md`. Every task ends with `npm run check` passing, a screenshot of any changed screen (desktop and 390px, light and dark), and a PR that Brett merges (Vercel deploys `main`).
 
+**Tracking:** status lives on the GitHub Project board (Later · Discovery · Design · Ready to build · Building · Review · Deployed · Parked). One ticket per PR-sized chunk, linked here as `#n`; this file keeps the detail and the checklist. When a ticket moves, tick the matching boxes here in the same PR. At most two tickets in Building.
+
 **Goal of the pilot:** Brett's team runs its season on Firstpass: plans built in minutes, used rink-side, improved by check-ins. Each milestone leaves the app usable.
 
 ---
@@ -76,9 +78,9 @@ Design: canvas "Key screens" and "Plan next practice".
 - [x] **5.2 Feedback on the drill and the variety check (decision 0008, 2026-10-18):** Effort and Format tags on every drill (set in drill review); what coaches said last time shown on plan blocks and drawer cards (flops and lost steam warn, Big hits get a heart and a "Kids loved it" filter, older than six weeks fades); the variety check warns inside the third block in a row that's Hard, skill-with-no-game, or the same Main skill, with Swap / Add a break / Keep as is.
 - [x] **5.4 Suggestions on the next plan (decision 0022, 2026-10-20):** rules from the last check-in, at most three, each on its block with Add Level / Swap it in / Other drills / Keep as is (kept for the whole team), Undo after a tap, a check-in section in the margin, a line at the top on phones. **Brett: run `supabase/migrations/20261027000000_kept_suggestions.sql`** (suggestions show without it; Keep as is explains what to run).
 - [x] **5.5 Analytics: In the app and Speed (decision 0029, 2026-10-22):** Admin → Analytics gains how coaches use Firstpass (active teams and coaches, plans made, practices checked in, teams coming back, installed-app coaches, coaches per day, drills on the ice with Big hits and Flops, shares, kept suggestions, stars, drill requests) and page speed from real visits (LCP, INP, CLS by page and device). **Brett: run `supabase/migrations/20261101000000_app_usage_and_speed.sql`.**
-- [ ] Only then: AI suggestions through one module (Vercel AI SDK, default Claude Haiku, model in config), validated against the live library, with a 20-case eval set and a per-team monthly cap.
+- [ ] Only then: AI suggestions through one module (Vercel AI SDK, default Claude Haiku, model in config), validated against the live library, with a 20-case eval set and a per-team monthly cap. (#128)
 
-## Milestone 2 — Onboarding (when a second team is ready)
+## Milestone 2 — Onboarding (when a second team is ready) · reconcile with what is built: #124
 Design: canvas "Onboarding & home" page.
 
 ### 2.1 Teams, coaches and tenancy
@@ -93,7 +95,7 @@ Out of scope: billing (stub `plan`, `price_cents`, `currency='CAD'` only).
 ### 2.2 Season and practice slots
 - [ ] Season dates (date picker with presets), practice slots (day, time, length, ice: half / full / it changes).
 - [x] Calendar import from an iCal link (decision 0005, 2026-10-14): Team page link; Plans shows ice times with Plan it / Not ours; games left out unless planned anyway; the other team read from the event name; moved ice times move their plans. **Brett: run `supabase/migrations/20261016000000_calendar.sql`.**
-- [ ] Re-check the link daily (Vercel cron). For now it's re-read when a coach opens Plans, at most hourly.
+- [ ] Re-check the link daily (Vercel cron). For now it's re-read when a coach opens Plans, at most hourly. (#129)
 
 ### 2.3 Groups, gear and focus
 - [ ] Skater count and group counts (Eagles, Bears, Sharks) — counts only, never names.
@@ -101,10 +103,10 @@ Out of scope: billing (stub `plan`, `price_cents`, `currency='CAD'` only).
 - [ ] Ends on "First practice ready" (needs Milestone 3).
 
 ## Milestone 6 — Pilot hardening
-- [ ] Error tracking with phone alerts, uptime check on sign-in and Today.
-- [ ] Supabase backup restore tested once. Privacy policy (coach email only; data in Canada).
-- [ ] Launch readiness check before any outside team.
-- [ ] Vercel Pro and Supabase Pro before outside teams.
+- [ ] Error tracking with phone alerts, uptime check on sign-in and Today. (#125)
+- [ ] Supabase backup restore tested once. Privacy policy (coach email only; data in Canada). (#126)
+- [ ] Launch readiness check before any outside team. (#127)
+- [ ] Vercel Pro and Supabase Pro before outside teams. (#127)
 
 ## Milestone 7 — Team progress (spec `docs/specs/team-progress.md`, 2026-11-15)
 
@@ -229,28 +231,28 @@ Measured: real visits wait 2–4 s for the first byte on Home, Drills, the plann
 - [x] Independent queries in parallel in the app and admin layouts.
 - [x] Next practice sends only the drills the practice uses (185 KB → 29 KB of page data). The planner keeps the library: its drawer adds drills from it.
 - [x] Vercel: functions in Montreal (`yul1`, the same AWS region as Supabase's ca-central-1) and Fluid compute on, in `vercel.json`.
-- [ ] Decision for Brett: cache the live drill library across coaches, refreshed when a drill goes live.
+- [ ] Decision for Brett: cache the live drill library across coaches, refreshed when a drill goes live. (#118)
 Acceptance: TTFB p50 under 1 s on Home and the planner in web_vitals over the following week.
 
 ## Milestone 11 — Open sign-up and Continue with Google (decision 0033, 2026-11-16)
 - [x] Sign-up open to any email; a join link must still work to sign up through it, and joins the team as before.
 - [x] Continue with Google on sign-in and join (`googleSignIn`, `/auth/callback`): Google's first name, no password offer, `afterSignIn` joins from a join link.
 - [x] `safeNext` refuses `/\…` and control characters (open redirect through the callback), with tests.
-- [ ] Brett: Google Cloud OAuth client and Supabase Google provider (docs/setup.md step 8).
+- [ ] Brett: Google Cloud OAuth client and Supabase Google provider (docs/setup.md step 8). (#119)
 - [x] Landing page, waitlist emails and the survey thank-you no longer talk about the waitlist (PRs #42, #46, decision 0034).
 - [x] Sign-up email journey: welcome + survey on sign-up, day-3 nudge; first-practice email waits for it (decision 0034).
 - [x] Admin: Waitlist tab is now Leads; Analytics counts new accounts and adds "Created an account" to the funnel.
-- [ ] Brett: run `supabase/migrations/20261121000000_signup_journey.sql`.
+- [ ] Brett: run `supabase/migrations/20261121000000_signup_journey.sql`. (#120)
 Acceptance: a new coach taps Continue with Google on a join link and lands on "You're on <team>", and the head coach gets the email; an existing email account signs in with Google to the same account.
 
 ## Milestone 12 — Emails to coaches (decision 0035, 2026-11-18)
 - [x] Admin → Send: blocks editor (text, heading, image, button) in the Firstpass template, live preview, test send.
 - [x] Segments: all coaches, head coaches, by age group, signed up but stalled; count confirmed before sending.
 - [x] Batch sending through Resend with carry-on; its own opt-out for update emails; image uploads to Supabase Storage.
-- [ ] Brett: run `supabase/migrations/20261123000000_broadcasts.sql`.
+- [ ] Brett: run `supabase/migrations/20261123000000_broadcasts.sql`. (#120)
 - [x] Link attribution: tagged firstpass.coach links, clicks recorded for signed-in coaches, "After this email" per link and 7-day activity (decision 0036).
 - [x] Brett: run `supabase/migrations/20261124000000_email_attribution.sql`.
-- [ ] Brett: run `supabase/migrations/20261125000000_email_attribution_fixes.sql`.
+- [ ] Brett: run `supabase/migrations/20261125000000_email_attribution_fixes.sql`. (#120)
 
 ## Milestone 13 — Every practice planned, stations for the coaches you have (decision 0046, 2026-11-20)
 Spec `docs/specs/every-practice-planned.md`. Before association views.
@@ -258,16 +260,16 @@ Spec `docs/specs/every-practice-planned.md`. Before association views.
 - [x] PR A: Groups today follow the coaches; say what changes; team setting "When something changes"; first plan
       with 1 coach has no rotation.
 - [x] PR B: the next practice plans itself after a check-in, or within 36 hours when anyone opens the app.
-- [ ] Library: Level 2 and 3 for the 18 live basic drills without levels (drill review).
-- [ ] Then restore the stronger claims on `/associations`, the stations page and the comparison page.
+- [ ] Library: Level 2 and 3 for the 18 live basic drills without levels (drill review). (#121)
+- [ ] Then restore the stronger claims on `/associations`, the stations page and the comparison page. (#122)
 
 ## Milestone 14 — Monthly skill group ratings (decision 0063, 2026-12-03)
 Replaces counts of skaters with one 1–5 rating per skill group (15). Canvas "Firstpass: skill groups, ratings and season phases".
 - [x] PR A (done, #109): `ratings` column on `progress_scores`, `save_progress_ratings` function, rating screen (one group per step, last month and all-coach average, level lines with skills as examples), U7 level lines in `group-levels.ts`.
 - [x] PR B: report on ratings (a skill is the average of its skill groups, group averages shown), goals paused on ratings rounds, finishing needs all 15 (migration 20261205000000). Counts rounds still read as before.
 - [x] PR C: progress emails and Admin → Analytics on ratings (migration 20261206000000 adds `ratings` to `progress_email_scores` and `progress_usage`).
-- [ ] PR D: goals at area level (decision 0065: a target score per area in 0.5 steps; end date from the calendar feed, else the coach's own, never assumed). Goals and pace stay hidden until it ships.
-- [x] U7 level lines read and fine (Brett, 2026-12-03). The group is named "Edge control". The team's groups are now "squads" (decision 0064); public pages still say "skill groups" and need a wording pass.
+- [ ] PR D: goals at area level (decision 0065: a target score per area in 0.5 steps; end date from the calendar feed, else the coach's own, never assumed). Goals and pace stay hidden until it ships. (#116, PR #115)
+- [x] U7 level lines read and fine (Brett, 2026-12-03). The group is named "Edge control". The team's groups are now "squads" (decision 0064); public pages still say "skill groups" and need a wording pass. Public wording pass: #123.
 
 ## Later
-Stripe billing (second team), parent feedback, association admin, progression chains across weeks, TeamSnap/SportNinja APIs.
+Stripe billing (second team) #130, parent feedback #131, association admin #132, progression chains across weeks #133, TeamSnap/SportNinja APIs #134.
