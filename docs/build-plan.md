@@ -271,6 +271,7 @@ Replaces counts of skaters with one 1–5 rating per skill group (15). Canvas "F
 - [x] PR B: report on ratings (a skill is the average of its skill groups, group averages shown), goals paused on ratings rounds, finishing needs all 15 (migration 20261205000000). Counts rounds still read as before.
 - [x] PR C: progress emails and Admin → Analytics on ratings (migration 20261206000000 adds `ratings` to `progress_email_scores` and `progress_usage`).
 - [ ] PR D (in review, migration 20261207000000): goals at area level (decision 0065: a target score per area in 0.5 steps; end date from the calendar feed, else the coach's own, never assumed). Goals and pace stay hidden until it ships. (#116, PR #115)
+- [x] Drill review tagging table (#141): "What it works on" is full width. Areas, skill groups and skills in one table with None / Some / Main radios, and a click-to-cycle chip for each skill.
 - [x] U7 level lines read and fine (Brett, 2026-12-03). The group is named "Edge control". The team's groups are now "squads" (decision 0064); public pages still say "skill groups" and need a wording pass. Public wording pass: #123.
 
 ## Later
