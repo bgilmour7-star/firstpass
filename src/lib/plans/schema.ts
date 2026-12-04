@@ -126,7 +126,7 @@ export const practiceSchema = z.object({
 });
 
 /**
- * A team's skill groups (decision 0026): always three slots, easiest first by key (Sharks, Bears, Eagles).
+ * A team's squads (decision 0026): always three slots, easiest first by key (Sharks, Bears, Eagles).
  * The slot is the internal key plans, drills and check-ins store; `name` is what the team calls the
  * group (defaults to the slot). A slot the team doesn't use is `off` (and has 0 skaters): hidden everywhere.
  * Names are team-chosen labels like "Eagles", never kids' names.
@@ -182,7 +182,7 @@ export type Team = z.infer<typeof teamSchema>;
 
 // ---------------------------------------------------------------- who's here today
 
-/** A group as it skates today: one skill group, or several merged. Ordered easiest first. `names` are the team's names for `groups`. */
+/** A group as it skates today: one squad, or several merged. Ordered easiest first. `names` are the team's names for `groups`. */
 export type Unit = { key: string; label: string; groups: Group[]; names: string[]; skaters: number };
 
 type TeamGroups = { groups: readonly { group: Group; skaters: number; name?: string; off?: boolean }[]; coachesOnIce?: number; planning?: 'auto' | 'ask' };

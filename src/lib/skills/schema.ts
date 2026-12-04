@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { FOCUS_ATTRIBUTES } from '../drills/schema';
 
 // The skill library (decision 0058): area → topic → skill. Areas are the scored attributes (seven since decision 0062).
-// "Topic" is the middle tier in code and copy; "skill group" already means Sharks, Bears and Eagles.
+// "Topic" is the middle tier in code and copy; "squad" is the team's own groups (Sharks, Bears and Eagles, decision 0064); "skill group" is a topic in coach-facing copy (decision 0063).
 // Ids are opaque and permanent: "tp_" or "sk_" plus six random characters, never derived from the name or
 // the hierarchy. They are stored in plans and check-ins. Names, wording and even a skill's topic can change;
 // the id never does and is never reused. Add new ones with `npm run skills -- id tp|sk`.

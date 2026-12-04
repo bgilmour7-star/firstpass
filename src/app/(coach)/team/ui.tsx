@@ -25,7 +25,7 @@ export function Why({ children }: { children: React.ReactNode }) {
   return <p className="text-[13px] leading-[18px] text-ink-200">{children}</p>;
 }
 
-// ---------------------------------------------------------------- skill groups
+// ---------------------------------------------------------------- squads
 
 type Groups = Team['groups'];
 /** Strongest first, as coaches think of them. */
@@ -52,7 +52,7 @@ export function tiers(count: number): { short: string; long: string }[] {
 export const shownGroups = (groups: Groups) => STRONGEST_FIRST.map((slot) => groups.find((g) => g.group === slot)!).filter((g) => g && !g.off);
 
 /**
- * 1 to 3 skill groups with team-chosen names (decision 0026). The slots stay the internal keys,
+ * 1 to 3 squads with team-chosen names (decision 0026). The slots stay the internal keys,
  * easiest to hardest; a removed group is turned off. A fourth group is deferred: "3 is the most for now".
  */
 export function GroupsEditor({ groups, onChange }: { groups: Groups; onChange: (g: Groups) => void }) {

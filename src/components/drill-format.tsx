@@ -3,16 +3,16 @@ import { shapeLabel, type Drill } from '@/lib/drills/schema';
 // How a drill is run, in one word and a small picture, on every drill and block (decisions 0024, 0048).
 // "Station" is a place on the ice; the label says who moves:
 //   rotation  Rotate        Everyone moves. A different drill at each station.
-//   stations  Skill groups  Everyone stays. The same game at each station, easier or harder.
+//   stations  Squads  Everyone stays. The same game at each station, easier or harder.
 //   basic     Together      Everyone does one drill.
 
 type Model = Drill['groupModel'];
 
-export const FORMAT_NAME: Record<Model, string> = { rotation: 'Rotate', stations: 'Skill groups', basic: 'Together' };
+export const FORMAT_NAME: Record<Model, string> = { rotation: 'Rotate', stations: 'Squads', basic: 'Together' };
 
 export function formatWhat(model: Model, zones = 3): string {
   if (model === 'rotation') return zones === 1 ? 'Everyone together at one station' : `Everyone moves. Every group does all ${zones} stations, one after another`;
-  if (model === 'stations') return 'Everyone stays. Each skill group plays its own version, at the same time';
+  if (model === 'stations') return 'Everyone stays. Each squad plays its own version, at the same time';
   return 'Everyone does one drill together';
 }
 

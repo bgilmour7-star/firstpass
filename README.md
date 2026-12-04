@@ -1,6 +1,6 @@
 # Firstpass
 
-Practice plans for U7 hockey coaches: curated drills, arranged into stations for three skill groups, used rink-side.
+Practice plans for U7 hockey coaches: curated drills, arranged into stations for three squads, used rink-side.
 
 **Now:** the admin drill review screen (`/admin/drills`). **Next:** see `docs/build-plan.md`.
 

@@ -23,7 +23,7 @@ export type WizardContext = {
 };
 
 type Step = 'name' | 'copy' | 'age' | 'ice' | 'groups' | 'coaches' | 'gear' | 'focus' | 'check';
-const TITLE: Record<Step, string> = { name: 'Team name', copy: 'Copy settings', age: 'Age group', ice: 'Ice times', groups: 'Skill groups', coaches: 'Coaches', gear: 'Gear', focus: 'Focus', check: 'Check' };
+const TITLE: Record<Step, string> = { name: 'Team name', copy: 'Copy settings', age: 'Age group', ice: 'Ice times', groups: 'Squads', coaches: 'Coaches', gear: 'Gear', focus: 'Focus', check: 'Check' };
 type Age = AgeGroup;
 const AGES = AGE_GROUPS.map((a) => [a, AGE_LABEL[a]] as const);
 const isAge = (a: string | null | undefined): a is Age => (AGE_GROUPS as readonly string[]).includes(a ?? '');
@@ -143,7 +143,7 @@ export function Wizard({ ctx }: { ctx: WizardContext }) {
               </label>
             ))}
           </fieldset>
-          <Why>Not copied: ice times, skill groups and coaches. Those are the next few questions.</Why>
+          <Why>Not copied: ice times, squads and coaches. Those are the next few questions.</Why>
         </Screen>
       )}
 
@@ -268,7 +268,7 @@ export function Wizard({ ctx }: { ctx: WizardContext }) {
               [
                 ['Age group', ageNow, 'age'],
                 ['Ice times', calOk?.slots.length ? calOk.slots.map((s) => `${s.label.slice(0, 3)} ${clock(s.startTime)}`).join(' · ') + ` · ${ICE_OPTIONS.find(([v]) => v === iceNow)![1].toLowerCase()}` : `${ICE_OPTIONS.find(([v]) => v === iceNow)![1]} · ${minutesNow} min`, 'ice'],
-                ['Skill groups', shownGroups(groups).map((g) => `${g.skaters} ${g.name || g.group}`).join(' · '), 'groups'],
+                ['Squads', shownGroups(groups).map((g) => `${g.skaters} ${g.name || g.group}`).join(' · '), 'groups'],
                 ['Coaches', invites.length ? `You and ${invites.length} invited` : 'Just you for now', 'coaches'],
                 ['Focus to start', focusNow.join(', ') || 'None yet', 'focus'],
                 ...(o && (copy.gear || copy.minutes || copy.drills)

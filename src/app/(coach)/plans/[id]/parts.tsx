@@ -620,7 +620,7 @@ export function AttendanceDialog({
             </div>
             <span className="text-[13px] leading-normal text-ink-200">
               {coaches < groups ? `${coaches} coach${coaches === 1 ? '' : 'es'} for ${groups} groups: ${groups - coaches === 1 ? 'one zone has' : `${groups - coaches} zones have`} no coach. ` : ''}
-              {groups === 1 ? 'Everyone skates as one group.' : groups < present ? `Split the ${kids} kids into ${groups} even groups.` : 'Every skill group skates on its own.'}
+              {groups === 1 ? 'Everyone skates as one group.' : groups < present ? `Split the ${kids} kids into ${groups} even groups.` : 'Every squad skates on its own.'}
             </span>
           </fieldset>
         )}

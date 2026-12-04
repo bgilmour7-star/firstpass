@@ -24,7 +24,7 @@ export const STATUS_LABEL: Record<Status, string> = {
 };
 
 export const GROUP_MODELS = ['basic', 'stations', 'rotation'] as const;
-export const GROUP_MODEL_LABEL: Record<(typeof GROUP_MODELS)[number], string> = { basic: 'Together', stations: 'Skill groups', rotation: 'Rotate' };
+export const GROUP_MODEL_LABEL: Record<(typeof GROUP_MODELS)[number], string> = { basic: 'Together', stations: 'Squads', rotation: 'Rotate' };
 /** A basic drill plus at most two added levels: one level per group. */
 export const MAX_LEVELS = 3;
 /** The ages a drill can suit (decision 0025). A coach's library shows only drills for their team's age. */
@@ -76,7 +76,7 @@ const drillObject = z.object({
     .min(1)
     .refine((f) => f.filter((x) => x.level === 2).length <= 2, 'At most two Main focus attributes')
     .refine((f) => new Set(f.map((x) => x.attribute)).size === f.length, 'Each attribute once'),
-  // How skill groups use the drill (decision 0006):
+  // How squads use the drill (decision 0006):
   // 'basic': one drill everyone can do. It is Level 1; up to two harder levels can be added.
   // 'stations': each group plays its own version at its own spot on half ice, all at once.
   // 'rotation': 2-3 zones with their own activity; every group does every zone (decision 0004).
@@ -188,15 +188,15 @@ export function upgradeDrill(raw: unknown): unknown {
   return rest;
 }
 
-/** A drill's shape in a few words, the same on every screen (decision 0048): "Together · 3 levels", "Skill groups", "Rotate · 3 zones". */
+/** A drill's shape in a few words, the same on every screen (decision 0048): "Together · 3 levels", "Squads", "Rotate · 3 zones". */
 export function shapeLabel(d: Pick<Drill, 'groupModel' | 'levels' | 'zones'>): string {
   if (d.groupModel === 'rotation') return `Rotate · ${d.zones?.length ?? 0} zones`;
-  if (d.groupModel === 'stations') return 'Skill groups';
+  if (d.groupModel === 'stations') return 'Squads';
   return d.levels?.length ? `Together · ${d.levels.length + 1} levels` : 'Together';
 }
 
 /** The block a drill goes in (decision 0006: the drill decides the block). */
-export const BLOCK_FOR: Record<(typeof GROUP_MODELS)[number], string> = { basic: 'Together', stations: 'Skill groups', rotation: 'Rotate' };
+export const BLOCK_FOR: Record<(typeof GROUP_MODELS)[number], string> = { basic: 'Together', stations: 'Squads', rotation: 'Rotate' };
 
 /** How many levels a drill has: 1 for a drill with nothing added, up to 3. */
 export function levelCount(d: Pick<Drill, 'groupModel' | 'levels'>): number {
