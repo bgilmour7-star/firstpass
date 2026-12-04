@@ -26,6 +26,11 @@ describe('drill topic tags', () => {
   });
 
   it('drills without tags still validate (additive)', () => {
-    expect(drills.filter((d) => !d.topics.length).length).toBeGreaterThan(0);
+    const raw = JSON.parse(readFileSync(join(dir, readdirSync(dir)[0]), 'utf8'));
+    delete raw.topics;
+    delete raw.skills;
+    const d = drillSchema.parse(raw);
+    expect(d.topics).toEqual([]);
+    expect(d.skills).toEqual([]);
   });
 });
