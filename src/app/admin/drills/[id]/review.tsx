@@ -9,7 +9,7 @@ import { DiagramFlag, StatusPill } from '@/components/status';
 import { AGE_GROUPS, BLOCK_FOR, FOCUS_ATTRIBUTES, levelCount, levelOf, startLevelFor, type AgeGroup, GROUPS, MAX_LEVELS, firstSentenceOf, fromZones, shapeLabel, nextStatuses, PART_LABEL, PARTS, EFFORTS, EFFORT_LABEL, FORMATS, FORMAT_LABEL, type DiagramRequest, type Drill, type Status } from '@/lib/drills/schema';
 import type { DrillDetail } from '@/lib/drills/store';
 import { sameDrill } from '@/lib/drills/same';
-import { library, topicById } from '@/lib/skills/library';
+import { areaOf, library, skillById, topicById } from '@/lib/skills/library';
 import { tagProblems } from '@/lib/skills/tags';
 import type { DrillRequest } from '@/lib/requests/schema';
 import { addReviewNote, closeDiagramRequest, moveStatus, requestDiagramChange, saveDrill } from '../actions';
@@ -413,8 +413,8 @@ export function DrillReview({ detail, asked = null }: { detail: DrillDetail; ask
             </>
           )}
 
-          <Section title="What it works on" hint="Main for one or two, Some for others. Pick a skill, then its topics.">
-            <FocusEditor drill={draft} onChange={(focus, topics) => setDraft((d) => ({ ...d, focus, topics }))} error={errors.focus} topicsError={errors.topics} />
+          <Section title="What it works on" hint="Main for one or two, Some for others. Pick an area, then its skill groups, then the skills.">
+            <FocusEditor drill={draft} onChange={(focus, topics, skills) => setDraft((d) => ({ ...d, focus, topics, ...(skills ? { skills } : {}) }))} error={errors.focus} topicsError={errors.topics} />
           </Section>
 
           <Section title="Review notes" hint="For you and the head coach. Not shown to coaches.">
@@ -571,20 +571,28 @@ function ListEditor({ items, onChange, max, numbered, error, addLabel }: { items
 }
 
 type Focus = Drill['focus'];
-function FocusEditor({ drill, onChange: change, error, topicsError }: { drill: Drill; onChange: (focus: Focus, topics: Drill['topics']) => void; error?: string; topicsError?: string }) {
+function FocusEditor({ drill, onChange: change, error, topicsError }: { drill: Drill; onChange: (focus: Focus, topics: Drill['topics'], skills?: Drill['skills']) => void; error?: string; topicsError?: string }) {
   const value = drill.focus;
   const topics = drill.topics;
+  const skills = drill.skills;
   const onChange = (v: Focus) => change(v, topics);
   const topicLevel = (id: string) => (topics.find((t) => t.topic === id)?.level ?? 0) as 0 | 1 | 2;
   function setTopic(id: string, level: 0 | 1 | 2) {
     const rest = topics.filter((t) => t.topic !== id);
     const next = level === 0 ? rest : [...rest, { topic: id, level }];
-    change(value, library.topics.flatMap((t) => next.filter((x) => x.topic === t.id)));
+    // A skill needs its topic: taking the topic off takes its skills off too.
+    change(value, library.topics.flatMap((t) => next.filter((x) => x.topic === t.id)), level === 0 ? skills.filter((k) => skillById.get(k.skill)?.topic !== id) : undefined);
+  }
+  const skillLevel = (id: string) => (skills.find((k) => k.skill === id)?.level ?? 0) as 0 | 1 | 2;
+  function setSkill(id: string, level: 0 | 1 | 2) {
+    const rest = skills.filter((k) => k.skill !== id);
+    const next = level === 0 ? rest : [...rest, { skill: id, level }];
+    change(value, topics, library.skills.flatMap((k) => next.filter((x) => x.skill === k.id)));
   }
   const { warnings } = tagProblems(drill);
   const levelOf = (a: string) => (value.find((f) => f.attribute === a)?.level ?? 0) as 0 | 1 | 2;
   function setLevel(a: (typeof FOCUS_ATTRIBUTES)[number], level: 0 | 1 | 2) {
-    if (level === 0) return change(value.filter((f) => f.attribute !== a), topics.filter((t) => topicById.get(t.topic)?.area !== a));
+    if (level === 0) return change(value.filter((f) => f.attribute !== a), topics.filter((t) => topicById.get(t.topic)?.area !== a), skills.filter((k) => areaOf(k.skill) !== a));
     const existing = value.find((f) => f.attribute === a);
     const next = existing ? value.map((f) => (f.attribute === a ? { ...f, level } : f)) : [...value, { attribute: a, level, why: '' }];
     onChange(FOCUS_ATTRIBUTES.flatMap((x) => next.filter((f) => f.attribute === x)));
@@ -635,6 +643,24 @@ function FocusEditor({ drill, onChange: change, error, topicsError }: { drill: D
                             </button>
                           ))}
                         </div>
+                        {tl > 0 &&
+                          library.skills
+                            .filter((k) => k.topic === t.id)
+                            .map((k) => {
+                              const kl = skillLevel(k.id);
+                              return (
+                                <div key={k.id} className="flex basis-full flex-wrap items-center justify-between gap-2 pl-3">
+                                  <span className={`text-[13px] ${kl === 2 ? 'font-bold' : kl === 1 ? 'font-medium' : 'text-ink-200'}`}>{k.name}</span>
+                                  <div role="radiogroup" aria-label={`${k.name} skill`} className="inline-flex rounded-full border border-border-100 p-0.5">
+                                    {(['None', 'Some', 'Main'] as const).map((w, i) => (
+                                      <button key={w} type="button" role="radio" aria-checked={kl === i} onClick={() => setSkill(k.id, i as 0 | 1 | 2)} className={`min-h-7 rounded-full px-2.5 text-xs ${kl === i ? 'bg-ink-100 text-surface-100' : 'text-ink-200 hover:bg-surface-200'}`}>
+                                        {w}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+                              );
+                            })}
                       </div>
                     );
                   })}
