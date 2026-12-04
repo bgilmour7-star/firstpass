@@ -2,7 +2,9 @@
 // A coach's answer for one attribute is five counts, kids at levels 1..5 ([2,5,5,0,0]). The report
 // is always computed from the finished coaches' answers; it is never stored.
 
+import { library } from '../skills/library';
 import { ATTRIBUTES, type Attribute } from './levels';
+import { isRating } from './ratings';
 
 export type Counts = [number, number, number, number, number];
 export type Answers = Partial<Record<Attribute, Counts>>;
@@ -114,6 +116,10 @@ export type AttributeReport = {
   coaches: { userId: string; name: string; average: number | null }[];
   /** Highest minus lowest coach average, when two or more coaches scored; flagged at 1 level. */
   gap: number | null;
+  /** 'ratings' when the round was scored with skill group ratings (decision 0063); absent or 'counts' otherwise. */
+  method?: 'counts' | 'ratings';
+  /** Ratings rounds: each skill group in this area with the team's average rating. `spread` is empty then. */
+  groups?: { id: string; name: string; score: number | null }[];
 };
 
 export type TeamReport = {
@@ -128,6 +134,7 @@ export const GAP_FLAG = 1;
 /** The report for a round from its finished coaches. `previous` gives the change column. */
 export function teamReport(round: Round, scores: CoachScore[], previous?: TeamReport | null): TeamReport {
   const done = scores.filter((s) => s.roundId === round.id && s.finishedAt);
+  if (done.some((s) => s.ratings && Object.keys(s.ratings).length > 0)) return ratingsReport(round, done, previous);
   const attributes = ATTRIBUTES.map((attribute): AttributeReport => {
     const rows = done.flatMap((s) => (s.answers[attribute] && total(s.answers[attribute]!) ? [{ s, c: s.answers[attribute]! }] : []));
     const sum: Counts = [0, 0, 0, 0, 0];
@@ -147,6 +154,34 @@ export function teamReport(round: Round, scores: CoachScore[], previous?: TeamRe
       coaches,
       gap: avgs.length >= 2 ? round1(Math.max(...avgs) - Math.min(...avgs)) : null,
     };
+  });
+  return { roundId: round.id, month: round.month, coaches: done.map((s) => ({ userId: s.userId, name: s.name })), attributes };
+}
+
+const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+
+/**
+ * A ratings round (decision 0063): a coach's area score is the average of their ratings for the area's skill groups;
+ * the team's is the average of the finished coaches' area scores. Each group also gets the team's average rating.
+ * The change column only compares rounds scored the same way.
+ */
+function ratingsReport(round: Round, done: CoachScore[], previous?: TeamReport | null): TeamReport {
+  const attributes = ATTRIBUTES.map((attribute): AttributeReport => {
+    const topics = library.topics.filter((t) => t.area === attribute);
+    const rows = done.flatMap((s) => {
+      const vals = topics.map((t) => s.ratings?.[t.id]).filter(isRating);
+      return vals.length ? [{ s, avg: mean(vals) }] : [];
+    });
+    const score = rows.length ? round1(mean(rows.map((r) => r.avg))) : null;
+    const coaches = rows.map(({ s, avg }) => ({ userId: s.userId, name: s.name, average: round1(avg) }));
+    const avgs = coaches.map((c) => c.average).filter((x): x is number => x != null);
+    const before = previous?.attributes.find((a) => a.attribute === attribute);
+    const prev = before && before.method === 'ratings' ? before.score : null;
+    const groups = topics.map((t) => {
+      const xs = done.map((s) => s.ratings?.[t.id]).filter(isRating);
+      return { id: t.id, name: t.name, score: xs.length ? round1(mean(xs)) : null };
+    });
+    return { attribute, score, change: score != null && prev != null ? round1(score - prev) : null, spread: [0, 0, 0, 0, 0], coaches, gap: avgs.length >= 2 ? round1(Math.max(...avgs) - Math.min(...avgs)) : null, method: 'ratings', groups };
   });
   return { roundId: round.id, month: round.month, coaches: done.map((s) => ({ userId: s.userId, name: s.name })), attributes };
 }

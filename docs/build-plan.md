@@ -263,8 +263,8 @@ Spec `docs/specs/every-practice-planned.md`. Before association views.
 
 ## Milestone 14 — Monthly skill group ratings (decision 0063, 2026-12-03)
 Replaces counts of skaters with one 1–5 rating per skill group (15). Canvas "Firstpass: skill groups, ratings and season phases".
-- [ ] PR A: `progress_ratings` table with RLS, `save_progress_rating` function, rating screen (one group per step, last month and all-coach average, level lines with skills as examples), U7 level lines in `levels.ts`. **Brett: ask for the migration to be run once merged.**
-- [ ] PR B: report and season page on ratings; area average from groups; past rounds still show their counts.
+- [x] PR A (done, #109): `ratings` column on `progress_scores`, `save_progress_ratings` function, rating screen (one group per step, last month and all-coach average, level lines with skills as examples), U7 level lines in `group-levels.ts`.
+- [ ] PR B (in progress): report on ratings (a skill is the average of its skill groups, group averages shown), goals paused on ratings rounds, finishing needs all 15 (migration 20261205000000). Counts rounds still read as before.
 - [ ] PR C: progress emails and Admin → Analytics on ratings.
 - [ ] PR D: goals at area level (own decision first). Goals and pace stay hidden until then.
 - [x] U7 level lines read and fine (Brett, 2026-12-03). The group is named "Edge control". The team's groups are now "squads" (decision 0064); public pages still say "skill groups" and need a wording pass.
