@@ -413,10 +413,6 @@ export function DrillReview({ detail, asked = null }: { detail: DrillDetail; ask
             </>
           )}
 
-          <Section title="What it works on" hint="Main for one or two, Some for others. Pick an area, then its skill groups, then the skills.">
-            <FocusEditor drill={draft} onChange={(focus, topics, skills) => setDraft((d) => ({ ...d, focus, topics, ...(skills ? { skills } : {}) }))} error={errors.focus} topicsError={errors.topics} />
-          </Section>
-
           <Section title="Review notes" hint="For you and the head coach. Not shown to coaches.">
             <NoteBox drillId={draft.id} onDone={() => router.refresh()} />
             {detail.notes.length > 0 && (
@@ -434,6 +430,10 @@ export function DrillReview({ detail, asked = null }: { detail: DrillDetail; ask
           </Section>
         </div>
       </div>
+
+      <Section title="What it works on" hint="Main for one or two, Some for others. Pick an area, then its skill groups. Click a skill to cycle none, Some, Main.">
+        <FocusEditor drill={draft} onChange={(focus, topics, skills) => setDraft((d) => ({ ...d, focus, topics, ...(skills ? { skills } : {}) }))} error={errors.focus} topicsError={errors.topics} />
+      </Section>
 
       {dirty && (
         <div className="fixed bottom-0 left-[var(--rail-w,0px)] right-0 z-30 border-t border-border-100 bg-surface-100 pb-[env(safe-area-inset-bottom,0px)]">
@@ -597,74 +597,71 @@ function FocusEditor({ drill, onChange: change, error, topicsError }: { drill: D
     const next = existing ? value.map((f) => (f.attribute === a ? { ...f, level } : f)) : [...value, { attribute: a, level, why: '' }];
     onChange(FOCUS_ATTRIBUTES.flatMap((x) => next.filter((f) => f.attribute === x)));
   }
+  const cols = 'md:grid-cols-[minmax(0,260px)_repeat(3,64px)_minmax(0,1fr)]';
   return (
     <div className="flex flex-col">
+      <div className={`hidden gap-x-2 border-b border-border-100 pb-2 text-xs font-medium text-ink-200 md:grid ${cols}`}>
+        <span>Area and skill group</span>
+        <span className="text-center">None</span>
+        <span className="text-center">Some</span>
+        <span className="text-center">Main</span>
+        <span>Why, and skills</span>
+      </div>
       {FOCUS_ATTRIBUTES.map((a) => {
         const l = levelOf(a);
         const f = value.find((x) => x.attribute === a);
         return (
-          <div key={a} className="grid grid-cols-[22px_minmax(0,1fr)] gap-x-2 border-t border-border-100 py-2">
-            <span className="pt-1">
-              <Pips level={l} />
-            </span>
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className={`text-sm ${l === 2 ? 'font-bold' : l === 1 ? 'font-medium' : 'text-ink-200'}`}>{a}</span>
-                <div role="radiogroup" aria-label={`${a} focus`} className="inline-flex rounded-full border border-border-100 p-0.5">
-                  {(['None', 'Some', 'Main'] as const).map((w, i) => (
-                    <button
-                      key={w}
-                      type="button"
-                      role="radio"
-                      aria-checked={l === i}
-                      onClick={() => setLevel(a, i as 0 | 1 | 2)}
-                      className={`min-h-7 rounded-full px-2.5 text-xs ${l === i ? 'bg-ink-100 text-surface-100' : 'text-ink-200 hover:bg-surface-200'}`}
-                    >
-                      {w}
-                    </button>
-                  ))}
-                </div>
+          <div key={a} className="mt-2 flex flex-col first:mt-0">
+            <div className={`grid items-center gap-x-2 border-t border-border-100 bg-surface-200 px-2 md:px-0 ${cols}`}>
+              <span className={`flex items-center gap-2 pt-2 text-sm md:py-0 md:pl-2 ${l === 2 ? 'font-bold' : l === 1 ? 'font-semibold' : 'font-medium'}`}>
+                <Pips level={l} />
+                {a}
+              </span>
+              <LevelRadios name={`focus-${a}`} label={`${a} focus`} level={l} onChange={(v) => setLevel(a, v)} />
+              <div className="pb-2 md:py-1 md:pr-2">
+                {f && <input aria-label={`Why ${a}`} placeholder="Why, in one line" className={`${input} py-1.5 text-sm`} value={f.why} onChange={(e) => onChange(value.map((x) => (x.attribute === a ? { ...x, why: e.target.value } : x)))} />}
               </div>
-              {f && (
-                <input aria-label={`Why ${a}`} placeholder="Why, in one line" className={`${input} py-1.5 text-sm`} value={f.why} onChange={(e) => onChange(value.map((x) => (x.attribute === a ? { ...x, why: e.target.value } : x)))} />
-              )}
-              {l > 0 &&
-                library.topics
-                  .filter((t) => t.area === a)
-                  .map((t) => {
-                    const tl = topicLevel(t.id);
-                    return (
-                      <div key={t.id} className="flex flex-wrap items-center justify-between gap-2 border-l-2 border-border-100 pl-3">
-                        <span className={`text-sm ${tl === 2 ? 'font-bold' : tl === 1 ? 'font-medium' : 'text-ink-200'}`}>{t.name}</span>
-                        <div role="radiogroup" aria-label={`${t.name} topic`} className="inline-flex rounded-full border border-border-100 p-0.5">
-                          {(['None', 'Some', 'Main'] as const).map((w, i) => (
-                            <button key={w} type="button" role="radio" aria-checked={tl === i} onClick={() => setTopic(t.id, i as 0 | 1 | 2)} className={`min-h-7 rounded-full px-2.5 text-xs ${tl === i ? 'bg-ink-100 text-surface-100' : 'text-ink-200 hover:bg-surface-200'}`}>
-                              {w}
-                            </button>
-                          ))}
-                        </div>
-                        {tl > 0 &&
-                          library.skills
-                            .filter((k) => k.topic === t.id)
-                            .map((k) => {
-                              const kl = skillLevel(k.id);
-                              return (
-                                <div key={k.id} className="flex basis-full flex-wrap items-center justify-between gap-2 pl-3">
-                                  <span className={`text-[13px] ${kl === 2 ? 'font-bold' : kl === 1 ? 'font-medium' : 'text-ink-200'}`}>{k.name}</span>
-                                  <div role="radiogroup" aria-label={`${k.name} skill`} className="inline-flex rounded-full border border-border-100 p-0.5">
-                                    {(['None', 'Some', 'Main'] as const).map((w, i) => (
-                                      <button key={w} type="button" role="radio" aria-checked={kl === i} onClick={() => setSkill(k.id, i as 0 | 1 | 2)} className={`min-h-7 rounded-full px-2.5 text-xs ${kl === i ? 'bg-ink-100 text-surface-100' : 'text-ink-200 hover:bg-surface-200'}`}>
-                                        {w}
-                                      </button>
-                                    ))}
-                                  </div>
-                                </div>
-                              );
-                            })}
-                      </div>
-                    );
-                  })}
             </div>
+            {library.topics
+              .filter((t) => t.area === a)
+              .map((t) => {
+                const tl = topicLevel(t.id);
+                const off = l === 0;
+                return (
+                  <div key={t.id} className={`grid items-center gap-x-2 border-t border-border-100 px-2 md:px-0 ${cols} ${off ? 'opacity-55' : ''}`}>
+                    <span className={`py-1.5 text-[13px] leading-snug md:pl-5 ${tl === 2 ? 'font-bold' : tl === 1 ? 'font-medium' : 'text-ink-200'}`}>{t.name}</span>
+                    <LevelRadios name={`topic-${t.id}`} label={`${t.name} skill group`} level={tl} disabled={off} onChange={(v) => setTopic(t.id, v)} />
+                    <div className="flex flex-wrap gap-1.5 pb-2 md:py-1.5 md:pr-2">
+                      {tl > 0 &&
+                        library.skills
+                          .filter((k) => k.topic === t.id)
+                          .map((k) => {
+                            const kl = skillLevel(k.id);
+                            return (
+                              <button
+                                key={k.id}
+                                type="button"
+                                aria-label={`${k.name}: ${['not used', 'Some', 'Main'][kl]}. Press to change.`}
+                                onClick={() => setSkill(k.id, ((kl + 1) % 3) as 0 | 1 | 2)}
+                                className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs leading-tight ${
+                                  kl === 2 ? 'border-rink-100 bg-rink-100 font-semibold text-surface-100' : kl === 1 ? 'border-rink-100 bg-rink-100/10 font-medium text-rink-200' : 'border-border-100 bg-surface-100 text-ink-200 hover:bg-surface-200'
+                                }`}
+                              >
+                                {k.name}
+                                {kl > 0 && (
+                                  <span aria-hidden="true" className="inline-flex gap-0.5">
+                                    {[1, 2].map((n) => (
+                                      <i key={n} className={`block size-1.5 rounded-full border border-current ${n <= kl ? 'bg-current' : ''}`} />
+                                    ))}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                    </div>
+                  </div>
+                );
+              })}
           </div>
         );
       })}
@@ -673,6 +670,20 @@ function FocusEditor({ drill, onChange: change, error, topicsError }: { drill: D
       ))}
       {error && <span className="pt-1 text-xs font-medium text-flag-100">{error}</span>}
       {topicsError && <span className="pt-1 text-xs font-medium text-flag-100">{topicsError}</span>}
+    </div>
+  );
+}
+
+/** None / Some / Main as three radios. From md up they sit in the table's three level columns (the header names them). */
+function LevelRadios({ name, label, level, onChange, disabled }: { name: string; label: string; level: 0 | 1 | 2; onChange: (v: 0 | 1 | 2) => void; disabled?: boolean }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="grid grid-cols-3 md:contents">
+      {(['None', 'Some', 'Main'] as const).map((w, i) => (
+        <label key={w} className={`flex min-h-11 items-center justify-center gap-2 text-xs md:min-h-9 ${disabled ? 'cursor-default' : 'cursor-pointer'}`}>
+          <input type="radio" name={name} checked={level === i} disabled={disabled} onChange={() => onChange(i as 0 | 1 | 2)} className="size-[18px] accent-rink-100" />
+          <span className="md:sr-only">{w}</span>
+        </label>
+      ))}
     </div>
   );
 }
