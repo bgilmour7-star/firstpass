@@ -6,7 +6,7 @@ import { requireTeam, requireUser } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
 import { ATTRIBUTES } from '@/lib/progress/levels';
 import { getProgressStore } from '@/lib/progress/store';
-import { validRatings } from '@/lib/progress/ratings';
+import { allRated, validRatings } from '@/lib/progress/ratings';
 
 // Progress scoring (decision 0030). The database checks the round is open, the coach scores, and the
 // counts fit the team; this only shapes the input.
@@ -49,7 +49,7 @@ const ratingsInput = z.object({ roundId: z.string().min(1), ratings: z.record(z.
 export async function saveRatings(raw: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
   const { coach, team } = await requireTeam('/progress');
   const parsed = ratingsInput.safeParse(raw);
-  if (!parsed.success || !validRatings(parsed.data.ratings)) return { ok: false, error: MESSAGES['bad-ratings'] };
+  if (!parsed.success || !validRatings(parsed.data.ratings) || (parsed.data.finish && !allRated(parsed.data.ratings))) return { ok: false, error: MESSAGES['bad-ratings'] };
   try {
     await (await getProgressStore()).saveRatings(team.id, coach.id, parsed.data);
   } catch (e) {

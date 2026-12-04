@@ -47,6 +47,12 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
       </Shell>
     );
   const report = teamReport(seen, state.scores);
+  if (report.attributes.some((a) => a.method === 'ratings'))
+    return (
+      <Shell back={back} title="Season goals">
+        <p className="text-sm text-ink-200">Season goals are paused while progress is scored by skill group ratings. They come back once goals are set for each skill. Your earlier goals are kept.</p>
+      </Shell>
+    );
   const now = Object.fromEntries(ATTRIBUTES.map((a) => [a, report.attributes.find((x) => x.attribute === a)!.spread])) as Record<Attribute, Counts>;
   const goals = await (await getProgressStore()).goals(team.id);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });

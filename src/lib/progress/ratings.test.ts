@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GROUP_IDS, allRated, areaAverages, ratingContext, validRatings } from './ratings';
 import { groupLevelsFor } from './group-levels';
-import type { CoachScore, Round } from './report';
+import { teamReport, type CoachScore, type Round } from './report';
 
 const round = (id: string, month: string): Round => ({
   id,
@@ -57,5 +57,28 @@ describe('ratings', () => {
       mine: {},
       avg: {},
     });
+  });
+
+  it('builds a ratings report: coach area averages, group averages, no change across methods', () => {
+    const r1 = round('r1', '2026-11-01');
+    const r2 = round('r2', '2026-12-01');
+    const mixed = { ...score('r1', 'me', {}), answers: { Skating: [0, 2, 3, 0, 0] as [number, number, number, number, number] } };
+    const oldReport = teamReport(r1, [mixed]);
+    const a = all(2);
+    const b = all(4);
+    const rep = teamReport(r2, [score('r2', 'me', a), score('r2', 'kara', b), score('r2', 'pat', all(1), false)], oldReport);
+    const skating = rep.attributes.find((x) => x.attribute === 'Skating')!;
+    expect(skating.method).toBe('ratings');
+    expect(skating.score).toBe(3);
+    expect(skating.change).toBeNull(); // last round was scored with counts
+    expect(skating.gap).toBe(2);
+    expect(skating.coaches.map((c) => c.average)).toEqual([2, 4]);
+    expect(skating.groups).toHaveLength(7);
+    expect(skating.groups![0].score).toBe(3);
+    const later = teamReport(round('r3', '2027-01-01'), [score('r3', 'me', all(5))], rep);
+    expect(later.attributes.find((x) => x.attribute === 'Skating')!.change).toBe(2);
+  });
+  it('finishes only with all 15 rated', () => {
+    expect(allRated({ ...all(3), [GROUP_IDS[3]]: 0 })).toBe(false);
   });
 });

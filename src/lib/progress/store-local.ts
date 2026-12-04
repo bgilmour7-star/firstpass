@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import type { Practice, Team } from '../plans/schema';
 import { practiceOver } from '../plans/checkin';
 import { groupLevelsFor } from './group-levels';
-import { validRatings } from './ratings';
+import { allRated, validRatings } from './ratings';
 import { canSeeReport, monthOf, teamReport, total, validCounts, type CoachScore, type Counts, type Round } from './report';
 import type { Goal } from './pace';
 import type { Attribute } from './levels';
@@ -60,7 +60,7 @@ export class LocalProgressStore implements ProgressStore {
     if (!round) throw new Error('no-round');
     if (round.closedAt) throw new Error('round-closed');
     if (s.off.some((o) => o.teamId === teamId && o.userId === userId)) throw new Error('not-scoring');
-    if (!validRatings(x.ratings)) throw new Error('bad-ratings');
+    if (!validRatings(x.ratings) || (x.finish && !allRated(x.ratings))) throw new Error('bad-ratings');
     const now = new Date().toISOString();
     const prev = s.scores.find((r) => r.roundId === x.roundId && r.userId === userId);
     const row: Row = { roundId: x.roundId, teamId, userId, answers: prev?.answers ?? {}, ratings: x.ratings, done: Object.keys(x.ratings) as never, noChange: [], seconds: x.seconds, startedAt: prev?.startedAt ?? now, finishedAt: prev?.finishedAt ?? (x.finish ? now : null) };

@@ -23,7 +23,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   if (state.kind === 'none')
     return <Empty title="Progress isn’t ready for your age group yet" body={`Team progress has level descriptions for U7 so far. ${team.ageGroup} is coming.`} />;
   if (state.kind === 'missing') return <Empty title="Progress needs its database update" body="Ask Brett to run the team progress migration." />;
-  if (!state.current) return <Empty title="Your first progress scoring opens after this month’s first practice" body="Once a month every coach places the team’s skaters on five levels for each skill. About two minutes. The report shows where the team is and how it’s moving." />;
+  if (!state.current) return <Empty title="Your first progress scoring opens after this month’s first practice" body="Once a month every coach rates each of the 15 skill groups from 1 to 5. About two minutes. The report shows where the team is and how it’s moving." />;
 
   const round = state.rounds.find((r) => r.month === month) ?? state.current;
   const isCurrent = round.id === state.current.id;
@@ -40,7 +40,9 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
   const gv = goals.length ? goalsView(goals, state.rounds, state.scores, coach.id, practices, new Map(drills.map((d) => [d.id, d])), today) : null;
   const nextPlan = [...practices].filter((p) => p.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
-  const showGoals = canSee && isCurrent && (gv || state.isHead);
+  const byRatings = report?.attributes.some((a) => a.method === 'ratings') ?? false;
+  // Season goals are paused on ratings rounds until goals are set at area level (decision 0063).
+  const showGoals = canSee && isCurrent && !byRatings && (gv || state.isHead);
   const statusDone = isCurrent ? state.status.filter((s) => s.finished).length : 0;
   const scorers = Math.max(state.coaches.length, statusDone);
   const mineStarted = isCurrent && state.mine && !state.mine.finishedAt;
@@ -77,7 +79,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
           <h2 className="font-display text-lg font-bold">{isCurrent && state.open ? 'Score the team to see this report' : `You didn’t score ${monthName(round.month)}`}</h2>
           <p className="text-sm text-ink-200">
             {isCurrent && state.open
-              ? 'Each coach scores on their own first, so your answers are yours. About two minutes: for each skill, move skaters up a level if they’ve moved.'
+              ? 'Each coach scores on their own first, so your answers are yours. About two minutes: rate each skill group from 1 to 5.'
               : 'Reports show to the coaches who scored that month.'}
           </p>
           {isCurrent && <p className="font-mono text-xs text-ink-200">{statusDone} of {scorers} {scorers === 1 ? 'coach' : 'coaches'} done</p>}
@@ -95,7 +97,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
             <p className="text-sm text-ink-200">
               {report.coaches.length === 1 ? `Scored by ${report.coaches[0].userId === coach.id ? 'you' : report.coaches[0].name}` : `Scored by ${report.coaches.map((c) => (c.userId === coach.id ? 'you' : c.name)).join(', ')}`}
               {isCurrent && scorers > report.coaches.length && ` · ${scorers - report.coaches.length} still to score`}
-              {` · ${round.skaters} skaters · levels 1 to 5 for U7`}
+              {byRatings ? ` · ${report.attributes.reduce((n, a) => n + (a.groups?.length ?? 0), 0)} skill groups rated 1 to 5` : ` · ${round.skaters} skaters · levels 1 to 5 for U7`}
             </p>
             {remind}
             {showGoals && (
@@ -125,7 +127,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
                 <Row key={a.attribute} a={a} youId={coach.id} />
               ))}
             </ul>
-            <p className="text-xs text-ink-200">Score is the team’s average level. Bars show how many skaters are at each level, averaged across coaches.</p>
+            <p className="text-xs text-ink-200">{byRatings ? 'A skill’s score is the team’s average rating, 1 to 5. A skill is the average of its skill groups.' : 'Score is the team’s average level. Bars show how many skaters are at each level, averaged across coaches.'}</p>
           </>
         )
       )}
@@ -135,11 +137,29 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
 
 function Row({ a, youId }: { a: AttributeReport; youId: string }) {
   const n = total(a.spread);
+  const rated = a.method === 'ratings';
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-t border-border-100 py-4 sm:grid-cols-[160px_minmax(0,1fr)_auto] sm:items-center">
       <span className="font-display text-base font-bold">{a.attribute}</span>
       <span className="order-3 col-span-2 sm:order-none sm:col-span-1">
-        {n > 0 ? (
+        {rated ? (
+          a.score != null ? (
+            <>
+              <span className="block h-2 overflow-hidden rounded-full bg-surface-300" role="img" aria-label={`Average rating ${a.score.toFixed(1)} out of 5`}>
+                <span className="block h-full rounded-full bg-rink-100" style={{ width: `${(a.score / 5) * 100}%` }} />
+              </span>
+              <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-200">
+                {a.groups?.map((g) => (
+                  <span key={g.id}>
+                    {g.name} <b className="font-mono font-medium text-ink-100">{g.score?.toFixed(1) ?? '–'}</b>
+                  </span>
+                ))}
+              </span>
+            </>
+          ) : (
+            <span className="text-sm text-ink-200">Not scored</span>
+          )
+        ) : n > 0 ? (
           <span className="flex h-6 overflow-hidden rounded-md" role="img" aria-label={`Skaters at levels 1 to 5: ${a.spread.join(', ')}`}>
             {a.spread.map((k, i) =>
               k > 0 ? (
