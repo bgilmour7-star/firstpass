@@ -80,27 +80,29 @@ Design: canvas "Key screens" and "Plan next practice".
 - [x] **5.5 Analytics: In the app and Speed (decision 0029, 2026-10-22):** Admin → Analytics gains how coaches use Firstpass (active teams and coaches, plans made, practices checked in, teams coming back, installed-app coaches, coaches per day, drills on the ice with Big hits and Flops, shares, kept suggestions, stars, drill requests) and page speed from real visits (LCP, INP, CLS by page and device). **Brett: run `supabase/migrations/20261101000000_app_usage_and_speed.sql`.**
 - [ ] Only then: AI suggestions through one module (Vercel AI SDK, default Claude Haiku, model in config), validated against the live library, with a 20-case eval set and a per-team monthly cap. (#128)
 
-## Milestone 2 — Onboarding (when a second team is ready) · reconcile with what is built: #124
+## Milestone 2 — Onboarding (reconciled with the code 2026-12-04, #124)
+Most of this was built under Milestones 3, 9, 11 and 13. What is left is below; items marked *confirm* need Brett's yes before they are ticked.
 Design: canvas "Onboarding & home" page.
 
 ### 2.1 Teams, coaches and tenancy
 Goal: a coach signs up, creates a team, and invites co-coaches.
 Context: Technical Design → Data model (team, coach, season_profile). Every team-owned table carries `team_id`; RLS by membership.
 Acceptance:
-- [ ] Tables `teams`, `team_members(role)`, with RLS. **Test: coach A cannot read or write team B** (SQL test or integration test against a local Supabase).
-- [ ] Sign-up → create team (name, age group) → invite by email.
-- [ ] Admins stay separate from team roles.
+- [x] Tables `teams`, `team_members(role)`, with RLS (`20261014000000_teams_and_practices.sql`).
+- [ ] **Test: coach A cannot read or write team B** (SQL test or integration test against a local Supabase). Not built: no test touches the policies today (#139).
+- [x] Sign-up → create team (name, age group) → invite by email (`/signup`, `/team/new`, `sendInvite`, and the join link).
+- [x] Admins stay separate from team roles (`is_admin()` / `requireAdmin()`, not a team role).
 Out of scope: billing (stub `plan`, `price_cents`, `currency='CAD'` only).
 
 ### 2.2 Season and practice slots
-- [ ] Season dates (date picker with presets), practice slots (day, time, length, ice: half / full / it changes).
+- [ ] Season dates (date picker with presets), practice slots (day, time, length, ice: half / full / it changes). *Confirm:* looks replaced by the calendar link (decision 0005), which brings in ice times, plus Team settings for ice and practice length; there is no season-dates picker.
 - [x] Calendar import from an iCal link (decision 0005, 2026-10-14): Team page link; Plans shows ice times with Plan it / Not ours; games left out unless planned anyway; the other team read from the event name; moved ice times move their plans. **Brett: run `supabase/migrations/20261016000000_calendar.sql`.**
 - [ ] Re-check the link daily (Vercel cron). For now it's re-read when a coach opens Plans, at most hourly. (#129)
 
 ### 2.3 Groups, gear and focus
-- [ ] Skater count and group counts (Eagles, Bears, Sharks) — counts only, never names.
-- [ ] Coaches on the ice (sets how many stations), gear checklist, starting focus by month.
-- [ ] Ends on "First practice ready" (needs Milestone 3).
+- [x] Skater count and group counts (Eagles, Bears, Sharks) — counts only, never names (Team settings → Squads).
+- [x] Coaches on the ice (sets how many stations), gear checklist, starting focus by month (Team settings: Coaches on the ice, Gear, Focus this month).
+- [ ] Ends on "First practice ready" (needs Milestone 3). *Confirm:* first plans are now generated for the team (decisions 0039, 0040); check what the new-team wizard ends on.
 
 ## Milestone 6 — Pilot hardening
 - [ ] Error tracking with phone alerts, uptime check on sign-in and Today. (#125)
@@ -242,17 +244,17 @@ Acceptance: TTFB p50 under 1 s on Home and the planner in web_vitals over the fo
 - [x] Landing page, waitlist emails and the survey thank-you no longer talk about the waitlist (PRs #42, #46, decision 0034).
 - [x] Sign-up email journey: welcome + survey on sign-up, day-3 nudge; first-practice email waits for it (decision 0034).
 - [x] Admin: Waitlist tab is now Leads; Analytics counts new accounts and adds "Created an account" to the funnel.
-- [ ] Brett: run `supabase/migrations/20261121000000_signup_journey.sql`. (#120)
+- [x] Brett: run `supabase/migrations/20261121000000_signup_journey.sql`. (applied, checked in the database 2026-12-04, #120)
 Acceptance: a new coach taps Continue with Google on a join link and lands on "You're on <team>", and the head coach gets the email; an existing email account signs in with Google to the same account.
 
 ## Milestone 12 — Emails to coaches (decision 0035, 2026-11-18)
 - [x] Admin → Send: blocks editor (text, heading, image, button) in the Firstpass template, live preview, test send.
 - [x] Segments: all coaches, head coaches, by age group, signed up but stalled; count confirmed before sending.
 - [x] Batch sending through Resend with carry-on; its own opt-out for update emails; image uploads to Supabase Storage.
-- [ ] Brett: run `supabase/migrations/20261123000000_broadcasts.sql`. (#120)
+- [x] Brett: run `supabase/migrations/20261123000000_broadcasts.sql`. (applied, checked in the database 2026-12-04, #120)
 - [x] Link attribution: tagged firstpass.coach links, clicks recorded for signed-in coaches, "After this email" per link and 7-day activity (decision 0036).
 - [x] Brett: run `supabase/migrations/20261124000000_email_attribution.sql`.
-- [ ] Brett: run `supabase/migrations/20261125000000_email_attribution_fixes.sql`. (#120)
+- [x] Brett: run `supabase/migrations/20261125000000_email_attribution_fixes.sql`. (applied, checked in the database 2026-12-04, #120)
 
 ## Milestone 13 — Every practice planned, stations for the coaches you have (decision 0046, 2026-11-20)
 Spec `docs/specs/every-practice-planned.md`. Before association views.
