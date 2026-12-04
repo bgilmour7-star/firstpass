@@ -542,5 +542,19 @@
   "ageGroups": [
     "U9"
   ],
-  "lessons": []
+  "lessons": [],
+  "topics": [
+    {
+      "topic": "tp_snavtk",
+      "level": 2
+    },
+    {
+      "topic": "tp_k3886z",
+      "level": 1
+    },
+    {
+      "topic": "tp_h479ec",
+      "level": 1
+    }
+  ]
 }

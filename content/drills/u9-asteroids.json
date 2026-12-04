@@ -384,5 +384,15 @@
   "status": "live",
   "ageGroups": [
     "U9"
+  ],
+  "topics": [
+    {
+      "topic": "tp_snavtk",
+      "level": 1
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 2
+    }
   ]
 }

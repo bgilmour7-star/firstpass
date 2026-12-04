@@ -424,5 +424,15 @@
   "status": "in_review",
   "ageGroups": [
     "U9"
+  ],
+  "topics": [
+    {
+      "topic": "tp_snavtk",
+      "level": 2
+    },
+    {
+      "topic": "tp_k3886z",
+      "level": 2
+    }
   ]
 }

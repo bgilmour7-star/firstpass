@@ -213,5 +213,15 @@
       ]
     }
   },
-  "status": "live"
+  "status": "live",
+  "topics": [
+    {
+      "topic": "tp_3nz9kv",
+      "level": 2
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 1
+    }
+  ]
 }

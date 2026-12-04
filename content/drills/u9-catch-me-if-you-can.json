@@ -43,33 +43,169 @@
   "diagram": {
     "scope": "full",
     "players": [
-      { "x": 93, "y": 22, "role": "O" },
-      { "x": 93, "y": 63, "role": "X" },
-      { "x": 107, "y": 63, "role": "O" },
-      { "x": 107, "y": 22, "role": "X" },
-      { "x": 100, "y": 8, "role": "C" }
+      {
+        "x": 93,
+        "y": 22,
+        "role": "O"
+      },
+      {
+        "x": 93,
+        "y": 63,
+        "role": "X"
+      },
+      {
+        "x": 107,
+        "y": 63,
+        "role": "O"
+      },
+      {
+        "x": 107,
+        "y": 22,
+        "role": "X"
+      },
+      {
+        "x": 100,
+        "y": 8,
+        "role": "C"
+      }
     ],
     "paths": [
       {
         "type": "puck",
-        "points": [[90, 23], [60, 28], [34, 36], [24, 41]],
+        "points": [
+          [
+            90,
+            23
+          ],
+          [
+            60,
+            28
+          ],
+          [
+            34,
+            36
+          ],
+          [
+            24,
+            41
+          ]
+        ],
         "step": 1,
         "caption": "On the signal, the puck carrier attacks the net and shoots."
       },
-      { "type": "shot", "points": [[22, 42], [13, 42.5]], "stepWith": 1, "fromPlayer": false },
-      { "type": "puck", "points": [[110, 62], [140, 57], [166, 49], [176, 44]], "stepWith": 1 },
-      { "type": "shot", "points": [[178, 43], [187, 42.5]], "stepWith": 1, "fromPlayer": false },
+      {
+        "type": "shot",
+        "points": [
+          [
+            22,
+            42
+          ],
+          [
+            13,
+            42.5
+          ]
+        ],
+        "stepWith": 1,
+        "fromPlayer": false
+      },
+      {
+        "type": "puck",
+        "points": [
+          [
+            110,
+            62
+          ],
+          [
+            140,
+            57
+          ],
+          [
+            166,
+            49
+          ],
+          [
+            176,
+            44
+          ]
+        ],
+        "stepWith": 1
+      },
+      {
+        "type": "shot",
+        "points": [
+          [
+            178,
+            43
+          ],
+          [
+            187,
+            42.5
+          ]
+        ],
+        "stepWith": 1,
+        "fromPlayer": false
+      },
       {
         "type": "skate",
-        "points": [[90, 62], [64, 58], [40, 52], [30, 47]],
+        "points": [
+          [
+            90,
+            62
+          ],
+          [
+            64,
+            58
+          ],
+          [
+            40,
+            52
+          ],
+          [
+            30,
+            47
+          ]
+        ],
         "step": 2,
         "caption": "The kneeling skater jumps up and chases to stop the shot."
       },
-      { "type": "skate", "points": [[110, 23], [136, 27], [160, 33], [170, 38]], "stepWith": 2 }
+      {
+        "type": "skate",
+        "points": [
+          [
+            110,
+            23
+          ],
+          [
+            136,
+            27
+          ],
+          [
+            160,
+            33
+          ],
+          [
+            170,
+            38
+          ]
+        ],
+        "stepWith": 2
+      }
     ],
     "cones": [],
     "nets": []
   },
   "status": "live",
-  "ageGroups": ["U9"]
+  "ageGroups": [
+    "U9"
+  ],
+  "topics": [
+    {
+      "topic": "tp_emyp3p",
+      "level": 2
+    },
+    {
+      "topic": "tp_x48m29",
+      "level": 1
+    }
+  ]
 }

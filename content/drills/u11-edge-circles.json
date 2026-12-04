@@ -283,5 +283,19 @@
   "ageGroups": [
     "U11",
     "U13"
+  ],
+  "topics": [
+    {
+      "topic": "tp_zt8yhy",
+      "level": 2
+    },
+    {
+      "topic": "tp_snavtk",
+      "level": 1
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 1
+    }
   ]
 }

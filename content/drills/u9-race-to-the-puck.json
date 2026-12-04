@@ -29,7 +29,7 @@
   "source": {
     "url": "https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Coaching/u9-program/downloads/2020/u9-practice-plan-15-e.pdf",
     "note": "The plan doesn't place the pylons; we use three in a zig-zag along each side boards. No goalie is shown; add one if you have one.",
-    "label": "Hockey Canada U9 Plan 15 \u00b7 fun game"
+    "label": "Hockey Canada U9 Plan 15 · fun game"
   },
   "funName": "Race to the Puck",
   "lessons": [],
@@ -275,5 +275,15 @@
         ]
       }
     ]
-  }
+  },
+  "topics": [
+    {
+      "topic": "tp_emyp3p",
+      "level": 1
+    },
+    {
+      "topic": "tp_rfrccj",
+      "level": 2
+    }
+  ]
 }

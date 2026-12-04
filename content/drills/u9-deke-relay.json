@@ -282,5 +282,15 @@
   "status": "live",
   "ageGroups": [
     "U9"
+  ],
+  "topics": [
+    {
+      "topic": "tp_h479ec",
+      "level": 2
+    },
+    {
+      "topic": "tp_x48m29",
+      "level": 1
+    }
   ]
 }
