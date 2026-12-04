@@ -61,5 +61,12 @@ describe('progress usage', () => {
     expect(u.byTeam[0]).toMatchObject({ name: 'U7 Blue', scored: { n: 2, of: 3 }, again: { n: 2, of: 3 }, goals: 1, behind: 1, taken: { n: 1, of: 2 } });
     expect(JSON.stringify(u.byTeam)).not.toMatch(/"(b|k|s|r)"/);
   });
+  it('counts ratings left the same as the coach\u2019s own rating last month', () => {
+    const rated = (id: string, user: string, ratings: Record<string, number>) => ({ roundId: id, teamId: 'blue', userId: user, finished: true, seconds: 90, done: 15, noChange: 0, answers: null, ratings });
+    const r: ProgressUsageRows = { ...rows, scores: [rated('bo', 'b', { tp_a: 3, tp_b: 2, tp_c: 4, tp_d: 1 }), rated('bn', 'b', { tp_a: 3, tp_b: 3, tp_c: 4, tp_d: 2 })] };
+    expect(summarizeProgress(r, '2026-11-01', new Date('2026-11-16T12:00:00Z')).noChange).toBeCloseTo(2 / 4);
+    // No rating last month to compare with: nothing to show.
+    expect(summarizeProgress({ ...r, scores: [r.scores[1]] }, '2026-11-01', new Date('2026-11-16T12:00:00Z')).noChange).toBeNull();
+  });
   it('formats time to score', () => expect(minSec(130)).toBe('2:10'));
 });

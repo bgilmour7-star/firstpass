@@ -6,7 +6,7 @@ import { GAP_FLAG, monthName, teamReport, type Answers, type CoachScore, type Ro
 
 export type Due = { kind: 'scoring' | 'reminder' | 'report'; round_id: string; team_id: string; month: string; user_id: string; email: string; first_name: string; team_name: string; skaters: number };
 /** progress_email_scores: every coach on the team for this round and the one before. */
-export type ScoreRow = { round_id: string; month: string; skaters: number; user_id: string; first_name: string; scores: boolean; emails: boolean; finished: boolean; answers: Answers | null };
+export type ScoreRow = { round_id: string; month: string; skaters: number; user_id: string; first_name: string; scores: boolean; emails: boolean; finished: boolean; answers: Answers | null; /** Skill group ratings (decision 0063), by topic id. Absent on rows from before the migration. */ ratings?: Record<string, number> | null };
 
 export type Links = { site: string };
 
@@ -15,14 +15,15 @@ function rounds(rows: ScoreRow[]) {
   for (const r of rows) if (!byId.has(r.round_id)) byId.set(r.round_id, { id: r.round_id, teamId: '', month: r.month, openedAt: '', closedAt: null, levelsVersion: '', skaters: r.skaters });
   return [...byId.values()].sort((a, b) => b.month.localeCompare(a.month));
 }
+const hasKeys = (o: object | null | undefined) => !!o && Object.keys(o).length > 0;
 const asScores = (rows: ScoreRow[]): CoachScore[] =>
-  rows.filter((r) => r.finished && r.answers).map((r) => ({ roundId: r.round_id, userId: r.user_id, name: r.first_name, answers: r.answers!, done: [], noChange: [], startedAt: '', finishedAt: 'done', seconds: null }));
+  rows.filter((r) => r.finished && (hasKeys(r.answers) || hasKeys(r.ratings))).map((r) => ({ roundId: r.round_id, userId: r.user_id, name: r.first_name, answers: r.answers ?? {}, ratings: r.ratings ?? undefined, done: [], noChange: [], startedAt: '', finishedAt: 'done', seconds: null }));
 
 const common = (d: Due, l: Links) => ({ teamName: d.team_name, month: monthName(d.month), firstName: d.first_name, settingsUrl: `${l.site}/account#emails` });
 
 export function scoringInput(d: Due, rows: ScoreRow[], l: Links): ProgressScoringInput {
   const prev = rounds(rows).find((r) => r.id !== d.round_id);
-  const scoredLast = prev ? rows.some((r) => r.round_id === prev.id && r.user_id === d.user_id && r.finished) : false;
+  const scoredLast = prev ? rows.some((r) => r.round_id === prev.id && r.user_id === d.user_id && r.finished && hasKeys(r.ratings)) : false; // the rating screen shows last month only from a ratings round
   // Only coaches who get this email too: they score, haven't finished, and have progress emails on.
   const others = rows.filter((r) => r.round_id === d.round_id && r.scores && r.emails && !r.finished && r.user_id !== d.user_id).map((r) => r.first_name);
   return { ...common(d, l), url: `${l.site}/progress/score`, skaters: d.skaters, previousMonth: prev && scoredLast ? monthName(prev.month) : null, others };

@@ -57,10 +57,10 @@ export function progressScoringEmail(i: ProgressScoringInput): Email {
   const subject = `Time for ${i.month}’s progress scoring`;
   const heading = `Time for ${i.month}’s progress scoring, ${i.firstName}.`;
   const lead = i.previousMonth
-    ? `For each skill, say how many of your ${i.skaters} skaters are at each level. It starts from your ${i.previousMonth} answers, so change only what moved. About two minutes.`
-    : `For each skill, say how many of your ${i.skaters} skaters are at each level. About two minutes, once a month.`;
+    ? `Rate each of the 15 skill groups from 1 to 5: the level most of your skaters are at. You’ll see your ${i.previousMonth} rating next to each one. About two minutes.`
+    : `Rate each of the 15 skill groups from 1 to 5: the level most of your skaters are at. About two minutes, once a month.`;
   const others = i.others.length
-    ? `${listNames(i.others)} ${i.others.length === 1 ? 'gets' : 'get'} this too. You each score on your own, and see the others’ answers once you’ve finished yours.`
+    ? `${listNames(i.others)} ${i.others.length === 1 ? 'gets' : 'get'} this too. You each score on your own, and see the others’ ratings once you’ve finished yours.`
     : '';
   const ready = 'Your report is ready as soon as you finish.';
   const why = 'Once a month, plus one reminder if it’s not done.';
@@ -82,12 +82,12 @@ export function progressReminderEmail(i: ProgressReminderInput): Email {
   const heading = someone ? `${listNames(i.done)} ${i.done.length === 1 ? 'has' : 'have'} scored, ${i.firstName}. Add yours to see the report.` : `${i.month}’s progress scoring is still open, ${i.firstName}.`;
   const lead = someone
     ? `The report is already out with their scores. Yours are added as soon as you finish, and then you see it. More coaches make the scores steadier, and show where you see the kids differently.`
-    : 'About two minutes: for each skill, move skaters up a level if they’ve moved. Your report is ready as soon as you finish.';
+    : 'About two minutes: rate each of the 15 skill groups from 1 to 5. Your report is ready as soon as you finish.';
   const status = [...i.done.map((n) => [n, 'Done', GOOD] as const), ['You', 'About 2 minutes', INK2] as const];
   const table = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${GROUND};border-radius:10px;">${status
     .map(([n, s, c]) => `<tr><td style="padding:8px 18px;font:14px/20px ${BODY};color:${INK};">${esc(n)}</td><td align="right" style="padding:8px 18px;font:500 14px/20px ${BODY};color:${c};">${esc(s)}</td></tr>`)
     .join('')}</table>`;
-  const note = someone ? 'You score on your own: their answers show once you’ve finished yours. Not sure about a skater? Leave them where they were.' : '';
+  const note = someone ? 'You score on your own: their ratings show once you’ve finished yours. Not sure about a skill group? Pick the level most of your skaters are at.' : '';
   const why = 'One reminder a month, at most.';
   const text = [heading, '', lead, '', ...(someone ? [...i.done.map((n) => `${n}: done`), 'You: about 2 minutes', ''] : []), `Start scoring: ${i.url}`, ...(note ? ['', note] : []), '', '—', `You’re getting this because you coach ${i.teamName} on Firstpass. ${why}`, `Turn progress emails off in your Account: ${i.settingsUrl}`].join('\n');
   const html = shell({
@@ -116,7 +116,7 @@ export function progressReportEmail(i: ProgressReportInput): Email {
     : top
       ? `Up ${top.change!.toFixed(1)} on last month, from ${i.coaches.length === 1 ? 'your scores' : 'your coaches’ scores'}.`
       : 'About the same as last month. Some months are like that at U7.';
-  const by = `${i.teamName} · ${i.skaters} skaters · ${i.coaches.length === 1 ? `scored by ${i.coaches[0]}` : `scored by ${listNames(i.coaches)}`}`;
+  const by = `${i.teamName} · ${i.skaters > 0 ? `${i.skaters} skaters · ` : ''}${i.coaches.length === 1 ? `scored by ${i.coaches[0]}` : `scored by ${listNames(i.coaches)}`}`;
   const gap = i.gap
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${GROUND};border-radius:10px;"><tr><td style="padding:16px 18px;">
 <p style="margin:0 0 6px;font:600 15px/20px ${BODY};color:${INK};">You saw ${esc(lower(i.gap.attribute))} differently</p>
@@ -132,7 +132,7 @@ export function progressReportEmail(i: ProgressReportInput): Email {
       return `<tr><td style="padding:8px 0;${b}font:14px/20px ${BODY};color:${INK};">${esc(r.attribute)}</td><td align="right" style="padding:8px 0;${b}font:14px/20px ${MONO};color:${INK};">${r.score == null ? '–' : r.score.toFixed(1)}</td><td align="right" width="64" style="padding:8px 0;${b}font:12px/20px ${MONO};color:${color};">${esc(c)}</td></tr>`;
     })
     .join('');
-  const all = `<p style="margin:0 0 4px;padding-bottom:8px;border-bottom:1px solid ${LINE};font:600 15px/20px ${BODY};color:${INK};">All seven</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table><p style="margin:8px 0 0;font:12px/18px ${BODY};color:${INK2};">Progress score is the average level across your ${i.skaters} skaters${i.coaches.length > 1 ? ', from every coach who scored' : ''}. U7 levels.</p>`;
+  const all = `<p style="margin:0 0 4px;padding-bottom:8px;border-bottom:1px solid ${LINE};font:600 15px/20px ${BODY};color:${INK};">All seven</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table><p style="margin:8px 0 0;font:12px/18px ${BODY};color:${INK2};">Progress score is the average of your skill group ratings, 1 to 5${i.coaches.length > 1 ? ', from every coach who scored' : ''}.${i.skaters > 0 ? ` Scored across your ${i.skaters} skaters, U7 levels.` : ''}</p>`;
   const why = 'Once a month, after your team’s progress scoring. Only coaches who scored get it.';
   const text = [
     heading,

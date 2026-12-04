@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GROUP_IDS } from '../progress/ratings';
 import { progressReminderEmail, progressReportEmail, progressScoringEmail } from './progress-emails';
 import { reminderInput, reportInput, scoringInput, type Due, type ScoreRow } from '../progress/emails';
 
@@ -21,8 +22,9 @@ describe('progress scoring email', () => {
     expect(sam.text).not.toContain('October answers');
     // Brett and Kara have finished, so they won't get it: nobody else is named.
     expect(sam.text).not.toContain('get this too');
-    const brett = progressScoringEmail(scoringInput(due('scoring', 'b'), rows, l));
-    expect(brett.text).toContain('starts from your October answers');
+    const lastRated = rows.map((r) => (r.round_id === 'oct' && r.finished ? { ...r, ratings: { g: 3 } } : r));
+    const brett = progressScoringEmail(scoringInput(due('scoring', 'b'), lastRated, l));
+    expect(brett.text).toContain('see your October rating');
     expect(brett.html).toContain('https://firstpass.coach/progress/score');
     // Before anyone finishes: names only coaches who'll get it (emails on).
     const open = rows.map((r) => ({ ...r, finished: false, emails: r.user_id !== 'k' }));
@@ -61,6 +63,29 @@ describe('progress report email', () => {
     const first = reportInput(due('report', 'b'), rows.filter((r) => r.round_id === 'nov'), l)!;
     expect(first.first).toBe(true);
     expect(progressReportEmail(first).subject).toBe('Your first progress report: November');
+  });
+});
+
+describe('progress report email from skill group ratings', () => {
+  const ids = GROUP_IDS;
+  const rated = (round: string, user: string, name: string, level: number): ScoreRow => ({ ...row(round, user, name, true), skaters: 0, answers: null, ratings: Object.fromEntries(ids.map((id) => [id, level])) });
+  const rrows = [rated('nov', 'b', 'Brett', 4), rated('nov', 'k', 'Kara', 2), rated('oct', 'b', 'Brett', 3), rated('oct', 'k', 'Kara', 2)];
+  const input = reportInput(due('report', 'b'), rrows, l)!;
+  const e = progressReportEmail(input);
+  it('counts coaches who only have ratings, and says nothing about skater counts', () => {
+    expect(input.coaches).toEqual(['Brett', 'Kara']);
+    expect(e.text).not.toContain('0 skaters');
+    expect(e.html).not.toContain('0 skaters');
+    expect(e.text).toContain('3.0');
+  });
+});
+
+describe('first ratings round after counts rounds', () => {
+  it('does not promise last month\u2019s rating, and ignores a coach with neither answers nor ratings', () => {
+    const e = progressScoringEmail(scoringInput(due('scoring', 'b'), rows, l));
+    expect(e.text).not.toContain('rating next to');
+    const empty = rows.map((r) => (r.round_id === 'nov' && r.finished ? { ...r, answers: {} as ScoreRow['answers'], ratings: null } : r));
+    expect(reportInput(due('report', 'b'), empty, l)).toBeNull();
   });
 });
 
