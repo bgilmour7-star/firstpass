@@ -11,7 +11,10 @@ import type { Attribute } from './levels';
 export type Goal = {
   id: string;
   attribute: Attribute;
-  target: Counts;
+  /** The old target spread (decision 0030). Null on goals set as a score (decision 0065). */
+  target: Counts | null;
+  /** The target score, 1.0 to 5.0 in 0.5 steps (decision 0065). Null on goals set as a spread. */
+  targetScore?: number | null;
   /** YYYY-MM-DD */
   byDate: string;
   /** The round whose report it was set from, and the team's score for the skill in it. */
@@ -35,6 +38,9 @@ export const STATUS_WORDS: Record<Status, string> = {
 
 /** The goal's score: the average level of its target spread. */
 export const goalScore = (target: Counts) => round1(average(target) ?? 0);
+
+/** A goal's target score: the score it was set as, else the average of its old spread. */
+export const goalTarget = (g: Pick<Goal, 'target' | 'targetScore'>) => (g.targetScore != null ? Number(g.targetScore) : g.target ? goalScore(g.target) : 0);
 
 const day = (iso: string) => Date.parse(`${iso.slice(0, 10)}T12:00:00Z`);
 
@@ -65,6 +71,7 @@ export function nextMonth(month: string): string {
 
 /** "About N more kids up a level" by next month's scoring: the line's gain, in kids. Never below 0. */
 export function kidsUp(current: number, nextExpected: number, skaters: number): number {
+  // Rounds scored by ratings keep no count of skaters, so there are no kids to name (decision 0063).
   return Math.max(0, Math.round((nextExpected - current) * skaters));
 }
 
@@ -76,8 +83,10 @@ export type GoalPace = {
   target: number;
   expected: number | null;
   status: Status | null;
-  /** Kids up a level the line asks for by next month. */
+  /** Kids up a level the line asks for by next month. Null on rounds scored by ratings, which keep no counts. */
   next: number | null;
+  /** The score the line asks for next month; null once the goal is reached or past its date. */
+  nextExpected?: number | null;
 };
 
 /**
@@ -85,7 +94,7 @@ export type GoalPace = {
  * attribute; `latest` is the newest report this coach can see. Rounds are by month (YYYY-MM-01).
  */
 export function pace(goal: Goal, baseline: { month: string; score: number }, latest: { month: string; score: number | null } | null, skaters: number): GoalPace {
-  const target = goalScore(goal.target);
+  const target = goalTarget(goal);
   const from = { score: baseline.score, date: baseline.month };
   const to = { score: target, date: goal.byDate };
   if (!latest || latest.score == null) return { goal, from: baseline, now: null, target, expected: null, status: null, next: null };
@@ -93,7 +102,7 @@ export function pace(goal: Goal, baseline: { month: string; score: number }, lat
   const st = status(latest.score, expected, to, latest.month);
   const done = st === 'reached' || st === 'short';
   const nextExpected = expectedAt(from, to, nextMonth(latest.month));
-  return { goal, from: baseline, now: latest.score, target, expected, status: st, next: done ? null : kidsUp(latest.score, nextExpected, skaters) };
+  return { goal, from: baseline, now: latest.score, target, expected, status: st, next: done || skaters <= 0 ? null : kidsUp(latest.score, nextExpected, skaters), nextExpected: done ? null : nextExpected };
 }
 
 /** The goal in words: "nobody below level 3, and 6 of 12 at level 4 or better". */

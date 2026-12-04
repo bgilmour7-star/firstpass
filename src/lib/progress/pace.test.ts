@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expectedAt, goalScore, goalWords, kidsUp, nextMonth, pace, status, type Goal } from './pace';
+import { expectedAt, goalScore, goalTarget, goalWords, kidsUp, nextMonth, pace, status, type Goal } from './pace';
 import { targetShares, timeShares, TARGET } from './ice-time';
 import { ATTRIBUTES } from './levels';
 import type { Block } from '../plans/schema';
@@ -107,5 +107,24 @@ describe('goals view', () => {
     const v = goalsView([goal({ baselineRoundId: 'nov', baselineScore: 2.4 })], rounds, scores, 'u', [], new Map(), '2026-11-20');
     expect(v.goals[0].status).toBeNull();
     expect(v.goals[0].now).toBeNull();
+  });
+});
+
+describe('goals set as a target score (decision 0065)', () => {
+  const g = goal({ target: null, targetScore: 3.5, baselineScore: 2.5, byDate: '2027-03-01' });
+  it('reads the target from the score, falling back to the old spread', () => {
+    expect(goalTarget(g)).toBe(3.5);
+    expect(goalTarget(goal())).toBe(3.2);
+  });
+  it('paces on scores and names no kids when the round keeps no counts', () => {
+    const p = pace(g, { month: '2026-12-01', score: 2.5 }, { month: '2027-01-01', score: 2.6 }, 0);
+    expect(p.target).toBe(3.5);
+    expect(p.next).toBeNull();
+    expect(p.nextExpected).not.toBeNull();
+    expect(p.status).toBe('behind');
+  });
+  it('still counts kids on an older round that has them', () => {
+    const p = pace(goal(), { month: '2026-10-01', score: 2 }, { month: '2026-11-01', score: 2 }, 12);
+    expect(p.next).toBeGreaterThan(0);
   });
 });

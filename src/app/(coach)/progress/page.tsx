@@ -41,8 +41,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   const gv = goals.length ? goalsView(goals, state.rounds, state.scores, coach.id, practices, new Map(drills.map((d) => [d.id, d])), today) : null;
   const nextPlan = [...practices].filter((p) => p.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
   const byRatings = report?.attributes.some((a) => a.method === 'ratings') ?? false;
-  // Season goals are paused on ratings rounds until goals are set at area level (decision 0063).
-  const showGoals = canSee && isCurrent && !byRatings && (gv || state.isHead);
+  const showGoals = canSee && isCurrent && (gv || state.isHead);
   const statusDone = isCurrent ? state.status.filter((s) => s.finished).length : 0;
   const scorers = Math.max(state.coaches.length, statusDone);
   const mineStarted = isCurrent && state.mine && !state.mine.finishedAt;
@@ -215,6 +214,11 @@ function GoalCard({ g, nextPlan }: { g: GoalView; nextPlan: { id: string; day: s
       {g.next != null && g.next > 0 && g.latestMonth && (
         <span className="text-[13px] text-ink-200">
           {monthName(nextMonth(g.latestMonth))}: about {g.next} more {g.next === 1 ? 'kid' : 'kids'} up a level.
+        </span>
+      )}
+      {g.next == null && g.nextExpected != null && g.latestMonth && (
+        <span className="text-[13px] text-ink-200">
+          {monthName(nextMonth(g.latestMonth))}: aim for <span className="font-mono">{g.nextExpected.toFixed(1)}</span>.
         </span>
       )}
       {g.share != null && (

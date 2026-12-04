@@ -34,10 +34,16 @@ export interface ProgressStore {
   setEmails(teamId: string, userId: string, on: boolean): Promise<void>;
   /** Head coach: send the reminder now to coaches who haven't finished. Throws 'not-head-coach'. */
   remind(roundId: string): Promise<void>;
-  /** Active season goals (decision 0030, part C). Empty before the goals migration has run. */
+  /** Active season goals set as a score (decision 0065); older spread goals stay stored and hidden. Empty before the goals migration has run. */
   goals(teamId: string): Promise<Goal[]>;
   /** Head coach: set or change the goal for one skill. Throws not-head-coach, no-report, too-many-goals, bad-target, bad-date. */
   setGoal(teamId: string, userId: string, g: { attribute: Attribute; target: Counts; byDate: string }): Promise<void>;
+  /**
+   * Head coach: set or change the goal for one area as a target score, 1.0 to 5.0 in 0.5 steps (decision 0065).
+   * `baseline` is the area's team score in `baselineRoundId`, a round this coach finished. Throws not-head-coach,
+   * no-report, bad-target, bad-date.
+   */
+  setGoalScore(teamId: string, userId: string, g: { attribute: Attribute; targetScore: number; byDate: string; baselineRoundId: string; baseline: number }): Promise<void>;
   endGoal(teamId: string, goalId: string): Promise<void>;
   /** The first time this coach opens a round's report (analytics, part E). Never throws. */
   recordView(roundId: string): Promise<void>;
