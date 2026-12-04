@@ -19,6 +19,7 @@ OWNER = os.environ.get("PROJECT_OWNER", "bgilmour7-star")
 NUMBER = int(os.environ.get("PROJECT_NUMBER", "1"))
 REPO = os.environ.get("GITHUB_REPOSITORY", "bgilmour7-star/firstpass")
 WIP_LIMIT = 2
+DEFAULT_STATUSES = {"Todo", "No Status"}
 STATUSES = ["Later", "Discovery", "Design", "Ready to build", "Building", "Review", "Deployed", "Parked"]
 
 
@@ -105,7 +106,8 @@ def set_status(node_id, number, status, only_if_empty=False):
         fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}}""",
         {"p": p["id"], "c": node_id})["addProjectV2ItemById"]["item"]
     current = (item.get("fieldValueByName") or {}).get("name")
-    if only_if_empty and current:
+    # "Todo" / "No Status" are the board's own defaults for a new item, not a choice anyone made.
+    if only_if_empty and current and current not in DEFAULT_STATUSES:
         print(f"#{number}: keeps {current}"); return
     if current == status:
         print(f"#{number}: already {status}"); return
