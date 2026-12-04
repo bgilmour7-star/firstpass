@@ -9,7 +9,7 @@ export type ProgressUsageRows = {
   teams: { id: string; name: string; lastPlanAt: string | null }[];
   members: { teamId: string; userId: string; role: 'head_coach' | 'coach'; scores: boolean }[];
   rounds: { id: string; teamId: string; month: string; skaters: number }[];
-  scores: { roundId: string; teamId: string; userId: string; finished: boolean; seconds: number | null; done: number; noChange: number; answers: Answers | null }[];
+  scores: { roundId: string; teamId: string; userId: string; finished: boolean; seconds: number | null; done: number; noChange: number; answers: Answers | null; ratings?: Record<string, number> | null }[];
   goals: { teamId: string; attribute: Attribute; target: number[]; byDate: string; baselineRoundId: string; baselineScore: number | string; setAt: string }[];
   emailed: { roundId: string; userId: string }[];
   views: { roundId: string; userId: string }[];
@@ -81,6 +81,15 @@ export function summarizeProgress(r: ProgressUsageRows, month: string, now = new
   const finished = r.scores.filter((s) => curIds.has(s.roundId) && s.finished);
   const allDone = finished.reduce((a, s) => a + s.done, 0);
   const allNoChange = finished.reduce((a, s) => a + s.noChange, 0);
+  // Ratings rounds (decision 0063): how many of a coach's ratings match their own rating last month.
+  const prevIds = new Set(before.map((x) => x.id));
+  const same = { n: 0, of: 0 };
+  for (const s of finished) {
+    if (!s.ratings) continue;
+    const p = r.scores.find((x) => prevIds.has(x.roundId) && x.userId === s.userId && x.teamId === s.teamId && x.finished && x.ratings);
+    if (!p) continue;
+    for (const [k, v] of Object.entries(s.ratings)) if (p.ratings![k] != null) { same.of++; if (p.ratings![k] === v) same.n++; }
+  }
 
   // Goals: active ones on this month's teams, and how many are behind on this month's report.
   const reports = new Map(cur.map((round) => [round.teamId, teamReport({ id: round.id, teamId: round.teamId, month: round.month, openedAt: '', closedAt: null, levelsVersion: '', skaters: round.skaters }, finished.filter((s) => s.roundId === round.id).map((s) => asScore(s)))]));
@@ -125,7 +134,7 @@ export function summarizeProgress(r: ProgressUsageRows, month: string, now = new
     stillPlanning: { scoring: { n: r.teams.filter((t) => scoringTeams.has(t.id) && planning(t)).length, of: scoringTeams.size }, others: { n: others.filter(planning).length, of: others.length } },
     scored: { ...of(scorers, doneNow), head: of(heads, doneNow), assistants: of(assistants, doneNow) },
     medianSeconds: median(finished.flatMap((s) => (s.seconds != null ? [s.seconds] : []))),
-    noChange: allDone ? allNoChange / allDone : null,
+    noChange: same.of ? same.n / same.of : allNoChange > 0 && allDone ? allNoChange / allDone : null,
     withGoal: { n: new Set(goals.map((g) => g.teamId)).size, of: teams.length, goals: goals.length, behind: [...behindBy.values()].reduce((a, b) => a + b, 0) },
     medianGap: median(gaps),
     funnel: {
@@ -140,7 +149,7 @@ export function summarizeProgress(r: ProgressUsageRows, month: string, now = new
 }
 
 function asScore(s: ProgressUsageRows['scores'][number]): CoachScore {
-  return { roundId: s.roundId, userId: s.userId, name: '', answers: s.answers ?? {}, done: [], noChange: [], startedAt: '', finishedAt: s.finished ? 'x' : null, seconds: s.seconds };
+  return { roundId: s.roundId, userId: s.userId, name: '', answers: s.answers ?? {}, ratings: s.ratings ?? undefined, done: [], noChange: [], startedAt: '', finishedAt: s.finished ? 'x' : null, seconds: s.seconds };
 }
 function asGoal(g: ProgressUsageRows['goals'][number]): Goal {
   return { id: '', attribute: g.attribute, target: g.target as Goal['target'], byDate: g.byDate, baselineRoundId: g.baselineRoundId, baselineScore: Number(g.baselineScore), setAt: g.setAt };
