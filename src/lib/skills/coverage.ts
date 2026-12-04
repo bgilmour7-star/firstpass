@@ -11,7 +11,7 @@ import { library } from './library';
  */
 export const CODE_TOPIC: Record<string, string> = {
   '1.1': 'tp_smb857', // Balance and stance
-  '1.2': 'tp_zt8yhy', // Edges
+  '1.2': 'tp_zt8yhy', // Edge control
   '1.3': 'tp_3nz9kv', // Striding
   '2.2': 'tp_h479ec', // Moving puck control
   '2.4': 'tp_d3tzfp', // Passing and receiving
