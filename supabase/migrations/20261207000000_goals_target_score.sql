@@ -25,7 +25,7 @@ begin
   if not public.is_head_coach(team) then raise exception 'not-head-coach'; end if;
   if attr not in ('Skating', 'Puck control', 'Passing', 'Shooting', 'Checking', 'Game sense', 'Effort & fun') then raise exception 'bad-attribute'; end if;
   if target_score is null or target_score < 1 or target_score > 5 or (target_score * 2) <> round(target_score * 2) then raise exception 'bad-target'; end if;
-  if baseline is null or baseline < 1 or baseline > 5 or target_score <= baseline then raise exception 'bad-target'; end if;
+  if baseline is null or baseline < 1 or baseline > 5 or target_score <= round(baseline, 1) then raise exception 'bad-target'; end if;
   if by_date is null or by_date <= (now() at time zone 'America/Vancouver')::date then raise exception 'bad-date'; end if;
   if not exists (
     select 1 from public.progress_rounds r join public.progress_scores s on s.round_id = r.id

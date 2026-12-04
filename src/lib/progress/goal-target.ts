@@ -4,7 +4,9 @@ export const STEP = 0.5;
 export const MAX = 5;
 
 /** The smallest target above `now`, in 0.5 steps. Null when the team is already at the top or has no score. */
-function above(now: number | null): number | null {
+function above(raw: number | null): number | null {
+  // The screen and the stored baseline show the score to one decimal, so a goal must clear that, not the raw average.
+  const now = raw == null ? null : Math.round(raw * 10) / 10;
   if (now == null || now >= MAX) return null;
   return Math.min(MAX, Math.floor(now / STEP + 1e-9) * STEP + STEP);
 }
@@ -13,7 +15,7 @@ function above(now: number | null): number | null {
 export function firstTarget(now: number | null): number | null {
   const min = above(now);
   if (min == null || now == null) return null;
-  const want = Math.ceil((now + 1) / STEP - 1e-9) * STEP;
+  const want = Math.ceil((Math.round(now * 10) / 10 + 1) / STEP - 1e-9) * STEP;
   return Math.min(MAX, Math.max(min, want));
 }
 

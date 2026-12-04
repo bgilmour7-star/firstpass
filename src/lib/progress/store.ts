@@ -36,7 +36,7 @@ export interface ProgressStore {
   remind(roundId: string): Promise<void>;
   /** Active season goals set as a score (decision 0065); older spread goals stay stored and hidden. Empty before the goals migration has run. */
   goals(teamId: string): Promise<Goal[]>;
-  /** Head coach: set or change the goal for one skill. Throws not-head-coach, no-report, too-many-goals, bad-target, bad-date. */
+  /** Head coach: set or change the goal for one skill. Throws not-head-coach, no-report, bad-target, bad-date. */
   setGoal(teamId: string, userId: string, g: { attribute: Attribute; target: Counts; byDate: string }): Promise<void>;
   /**
    * Head coach: set or change the goal for one area as a target score, 1.0 to 5.0 in 0.5 steps (decision 0065).

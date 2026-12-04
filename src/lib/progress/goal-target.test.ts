@@ -9,6 +9,11 @@ describe('goal targets', () => {
     expect(firstTarget(4.2)).toBe(5);
     expect(firstTarget(4.8)).toBe(5);
   });
+  it('clears the score as shown, to one decimal', () => {
+    expect(nextTarget(2.96, null, 1)).toBe(3.5);
+    expect(firstTarget(2.96)).toBe(4);
+    expect(nextTarget(4.97, null, 1)).toBeNull();
+  });
   it('has no goal for a team at the top or without a score', () => {
     expect(firstTarget(5)).toBeNull();
     expect(firstTarget(null)).toBeNull();
