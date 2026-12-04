@@ -4,19 +4,16 @@ import { requireTeam } from '@/lib/auth';
 import { ATTRIBUTES, type Attribute } from '@/lib/progress/levels';
 import { progressState } from '@/lib/progress/load';
 import { getProgressStore } from '@/lib/progress/store';
-import { canSeeReport, monthName, teamReport, type Counts } from '@/lib/progress/report';
+import { canSeeReport, monthName, teamReport } from '@/lib/progress/report';
+import { getAppStore } from '@/lib/app/store';
+import { goalTarget } from '@/lib/progress/pace';
+import { seasonEndFromCalendar } from '@/lib/progress/goal-target';
 import { GoalEditor } from './editor';
 
 export const dynamic = 'force-dynamic';
 
-/** The end of the season by default: March 15 of the season this falls in. */
-function seasonEnd(today: string): string {
-  const [y, m] = today.split('-').map(Number);
-  return `${m >= 4 ? y + 1 : y}-03-15`;
-}
-
-// Season goals (decisions 0030, 0031): the head coach sets one per skill, any or all seven, after the team's
-// first finished report.
+// Season goals (decisions 0030, 0031, 0065): the head coach sets a target score for each area, any or all seven,
+// after the team's first finished report.
 export default async function GoalsPage({ searchParams }: { searchParams: Promise<{ skill?: string }> }) {
   const { coach, team } = await requireTeam('/progress/goals');
   const { skill } = await searchParams;
@@ -47,26 +44,24 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
       </Shell>
     );
   const report = teamReport(seen, state.scores);
-  if (report.attributes.some((a) => a.method === 'ratings'))
-    return (
-      <Shell back={back} title="Season goals">
-        <p className="text-sm text-ink-200">Season goals are paused while progress is scored by skill group ratings. They come back once goals are set for each skill. Your earlier goals are kept.</p>
-      </Shell>
-    );
-  const now = Object.fromEntries(ATTRIBUTES.map((a) => [a, report.attributes.find((x) => x.attribute === a)!.spread])) as Record<Attribute, Counts>;
+  const now = Object.fromEntries(ATTRIBUTES.map((a) => [a, report.attributes.find((x) => x.attribute === a)?.score ?? null])) as Record<Attribute, number | null>;
+  const groups = Object.fromEntries(ATTRIBUTES.map((a) => [a, (report.attributes.find((x) => x.attribute === a)?.groups ?? []).map((g) => ({ name: g.name, score: g.score }))])) as Record<Attribute, { name: string; score: number | null }[]>;
   const goals = await (await getProgressStore()).goals(team.id);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
+  // The default end date is the team's last practice in its calendar feed. With no feed there is no default.
+  const ice = await (await getAppStore()).iceTimes(team.id);
   return (
     <Shell back={back} title="Season goals">
       <p className="text-sm text-ink-200">
-        Set a goal for each skill you want to grow: one, a few or all seven. For each, move kids up a level in the Goal column to where you’d like the team by the end of the season. It starts from your {monthName(seen.month)} report. Plans lean toward goals that fall behind.
+        Set a goal for each skill you want to grow: one, a few or all seven. Pick the score you’d like the team to reach by the end of the season. It starts from your {monthName(seen.month)} report. Plans lean toward goals that fall behind.
       </p>
       <GoalEditor
         attributes={ATTRIBUTES}
         levels={state.levels.levels}
         now={now}
-        existing={goals.map((g) => ({ id: g.id, attribute: g.attribute, target: g.target, byDate: g.byDate }))}
-        defaultDate={seasonEnd(today)}
+        groups={groups}
+        existing={goals.map((g) => ({ id: g.id, attribute: g.attribute, targetScore: goalTarget(g), byDate: g.byDate }))}
+        defaultDate={seasonEndFromCalendar(ice, today)}
         start={(ATTRIBUTES as readonly string[]).includes(skill ?? '') ? (skill as Attribute) : null}
       />
     </Shell>

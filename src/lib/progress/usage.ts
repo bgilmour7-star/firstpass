@@ -10,7 +10,7 @@ export type ProgressUsageRows = {
   members: { teamId: string; userId: string; role: 'head_coach' | 'coach'; scores: boolean }[];
   rounds: { id: string; teamId: string; month: string; skaters: number }[];
   scores: { roundId: string; teamId: string; userId: string; finished: boolean; seconds: number | null; done: number; noChange: number; answers: Answers | null; ratings?: Record<string, number> | null }[];
-  goals: { teamId: string; attribute: Attribute; target: number[]; byDate: string; baselineRoundId: string; baselineScore: number | string; setAt: string }[];
+  goals: { teamId: string; attribute: Attribute; target: number[] | null; targetScore?: number | string | null; byDate: string; baselineRoundId: string; baselineScore: number | string; setAt: string }[];
   emailed: { roundId: string; userId: string }[];
   views: { roundId: string; userId: string }[];
   taken: { teamId: string; key: string }[];
@@ -152,7 +152,7 @@ function asScore(s: ProgressUsageRows['scores'][number]): CoachScore {
   return { roundId: s.roundId, userId: s.userId, name: '', answers: s.answers ?? {}, ratings: s.ratings ?? undefined, done: [], noChange: [], startedAt: '', finishedAt: s.finished ? 'x' : null, seconds: s.seconds };
 }
 function asGoal(g: ProgressUsageRows['goals'][number]): Goal {
-  return { id: '', attribute: g.attribute, target: g.target as Goal['target'], byDate: g.byDate, baselineRoundId: g.baselineRoundId, baselineScore: Number(g.baselineScore), setAt: g.setAt };
+  return { id: '', attribute: g.attribute, target: g.target as Goal['target'], targetScore: g.targetScore != null ? Number(g.targetScore) : null, byDate: g.byDate, baselineRoundId: g.baselineRoundId, baselineScore: Number(g.baselineScore), setAt: g.setAt };
 }
 
 /** "2:10" */

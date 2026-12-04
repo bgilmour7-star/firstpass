@@ -6,6 +6,8 @@ import { requireTeam, requireUser } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
 import { ATTRIBUTES } from '@/lib/progress/levels';
 import { getProgressStore } from '@/lib/progress/store';
+import { progressState } from '@/lib/progress/load';
+import { canSeeReport, teamReport } from '@/lib/progress/report';
 import { allRated, validRatings } from '@/lib/progress/ratings';
 
 // Progress scoring (decision 0030). The database checks the round is open, the coach scores, and the
@@ -104,25 +106,30 @@ export async function sendProgressReminder(roundId: string): Promise<{ ok: true 
 
 const goalInput = z.object({
   attribute: z.enum(ATTRIBUTES),
-  target: counts,
+  targetScore: z.number().min(1).max(5).refine((n) => n * 2 === Math.round(n * 2)),
   byDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 const GOAL_MESSAGES: Record<string, string> = {
   'not-head-coach': 'Only the head coach sets season goals.',
   'no-report': 'Goals start from a finished progress report. Score this month first.',
-  'too-many-goals': 'More than three goals isn’t switched on yet. Try again in a few minutes.',
-  'bad-target': 'That goal doesn’t fit the team. Check the kids add up to your skaters.',
+  'bad-target': 'Pick a goal above where the team is now, up to 5.0.',
   'bad-date': 'Pick a date after today.',
   'goals-migration-missing': 'Season goals need their database update first.',
 };
 
-/** Head coach: set or change the season goal for one skill (decision 0030). */
+/** Head coach: set or change the season goal for one area, as a target score (decision 0065). */
 export async function saveGoal(raw: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
   const { coach, team } = await requireTeam('/progress/goals');
   const parsed = goalInput.safeParse(raw);
   if (!parsed.success) return { ok: false, error: 'Something didn’t add up. Try again.' };
   try {
-    await (await getProgressStore()).setGoal(team.id, coach.id, parsed.data);
+    // The baseline is the area's score in the newest report this coach has finished, worked out here from the ratings.
+    const state = await progressState(team, coach.id);
+    if (state.kind !== 'ready') throw new Error('no-report');
+    const seen = state.rounds.find((r) => canSeeReport(state.scores, r.id, coach.id));
+    const baseline = seen ? teamReport(seen, state.scores).attributes.find((a) => a.attribute === parsed.data.attribute)?.score : null;
+    if (!seen || baseline == null) throw new Error('no-report');
+    await (await getProgressStore()).setGoalScore(team.id, coach.id, { ...parsed.data, baselineRoundId: seen.id, baseline });
   } catch (e) {
     const key = e instanceof Error ? e.message : '';
     return { ok: false, error: GOAL_MESSAGES[key] ?? 'Couldn’t save the goal.' };
