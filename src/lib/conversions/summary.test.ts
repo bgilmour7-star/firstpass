@@ -84,3 +84,42 @@ describe('funnelOf', () => {
     expect(funnelOf(['a', 'b'], [4, 1]).overall).toBe(25);
   });
 });
+
+import { accountsCsv, teamsCsv } from './csv';
+import { cleanParams, hrefFor, periodOf, stuckOf } from './params';
+
+describe('csv', () => {
+  it('guards formula cells and quotes commas', () => {
+    const out = accountsCsv([acct({ code: '=HYPERLINK("x")', landing: '/a,b' })], () => 'Direct');
+    expect(out).toContain(`"'=HYPERLINK(""x"")"`);
+    expect(out).toContain('"/a,b"');
+  });
+});
+
+describe('teamsCsv', () => {
+  it('writes a header and guards tab and minus cells', () => {
+    const out = teamsCsv([{ createdOn: '2026-11-20', ageGroup: '-U7', ice: 'half', headCode: '\tc-1', internal: false, coaches: 2, planned: true, ranPractice: false, firstPracticeOn: null, practicesRun: 0 }]);
+    expect(out.split('\r\n')[0]).toBe('made,age_group,ice,head_coach,internal,coaches,planned,ran_practice,first_practice_run,practices_run');
+    expect(out).toContain("'-U7");
+    expect(out).toContain("'\tc-1");
+  });
+});
+
+describe('params', () => {
+  it('takes the first of a repeated value and caps search length', () => {
+    const p = cleanParams({ q: ['a'.repeat(50), 'b'], range: ['7', '30'] });
+    expect(p.q).toHaveLength(20);
+    expect(p.range).toBe('7');
+  });
+  it('never starts before open sign-up', () => {
+    expect(periodOf({ range: '90' }, new Date('2026-12-05T20:00:00Z')).from).toBe('2026-11-16');
+    expect(periodOf({ range: '7' }, new Date('2026-12-05T20:00:00Z')).from).toBe('2026-11-29');
+  });
+  it('allows stuck only before the last step', () => {
+    expect(stuckOf({ stuck: '2' }, 4)).toBe(2);
+    expect(stuckOf({ stuck: '3' }, 4)).toBeUndefined();
+  });
+  it('builds addresses without empty values', () => {
+    expect(hrefFor('/x', { range: '7' }, { channel: 'Search', range: undefined })).toBe('/x?channel=Search');
+  });
+});

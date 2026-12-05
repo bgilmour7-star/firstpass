@@ -281,7 +281,7 @@ Replaces Admin → Coaches with Conversions (accounts and teams, funnel with fal
 - [x] PR 1 (#149): migration `20261209000000_conversions.sql` (`research_people.internal`, `practice_ended_at`, `conversion_accounts`, `conversion_teams`), conversions store and maths with tests, internal switch on the coach page, decision 0066.
 - [ ] Run `supabase/migrations/20261209000000_conversions.sql` after merge (Claude, with the connector; SQL in the PR), then mark Brett's account internal.
 - [x] PR 2 (#151): `/admin/conversions` Accounts view (header, funnel with fall-off and total, stuck filter, filters, table, phone cards, nav).
-- [ ] PR 3: Teams view, light Associations view, CSV export.
+- [x] PR 3 (#153): Teams view, light Associations view, CSV export.
 - [ ] PR 4: remove the old waitlist UI and Analytics growth block, rename Survey to Research, redirects, nav and tabs.
 - [ ] PR 5: Research themes and notes expansion (needs a mock board first).
 
