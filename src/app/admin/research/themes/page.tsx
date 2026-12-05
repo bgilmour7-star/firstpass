@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireAnalytics } from '@/lib/auth';
 import { rankThemes } from '@/lib/discovery/research';
+import { ResearchTabs } from '../tabs';
 import { MigrationMissing, loadDiscovery } from '../load';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,8 @@ const BASE = '/admin/research/themes';
 
 export default async function ThemesPage({ searchParams }: { searchParams: Promise<{ t?: string | string[] }> }) {
   await requireAnalytics(BASE);
-  const { people, responses, notes, missing } = await loadDiscovery();
+  const d = await loadDiscovery();
+  const { people, responses, notes, missing } = d;
   const themes = rankThemes(responses, notes, new Map(people.map((p) => [p.id, p])), new Date());
   const raw = (await searchParams).t;
   const pick = Array.isArray(raw) ? raw[0] : raw;
@@ -24,6 +26,7 @@ export default async function ThemesPage({ searchParams }: { searchParams: Promi
         <h1 className="text-[30px] font-bold leading-[1.1]">Research</h1>
         <p className="text-sm text-ink-200">Visible to Brett only · {themes.length} theme{themes.length === 1 ? '' : 's'}, most common first</p>
       </div>
+      <ResearchTabs active="themes" d={d} themes={themes.length} />
       {missing && <MigrationMissing />}
       {themes.length === 0 ? (
         <p className="text-sm text-ink-200">No themes yet. Tag an answer or a note on the Answers tab and it shows up here.</p>

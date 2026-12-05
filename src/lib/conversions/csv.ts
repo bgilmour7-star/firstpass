@@ -11,9 +11,9 @@ const toCsv = (rows: unknown[][]) => rows.map((r) => r.map(cell).join(',')).join
 const yn = (b: boolean) => (b ? 'yes' : 'no');
 
 export function accountsCsv(rows: AccountRow[], channelOf: (r: AccountRow) => string): string {
-  return toCsv([['code', 'made', 'internal', 'came_from', 'landing', 'first_team', 'planned', 'first_practice_run'], ...rows.map((r) => [r.code, r.createdOn, yn(r.internal), channelOf(r), r.landing, r.firstTeamOn, yn(r.planned), r.firstPracticeOn])]);
+  return toCsv([['code', 'made', 'internal', 'came_from', 'landing', 'first_team', 'planned', 'first_practice_run', 'practices_run', 'last_active'], ...rows.map((r) => [r.code, r.createdOn, yn(r.internal), channelOf(r), r.landing, r.firstTeamOn, yn(r.planned), r.firstPracticeOn, r.practicesRun, r.lastActiveOn])]);
 }
 
 export function teamsCsv(rows: TeamRow[]): string {
-  return toCsv([['made', 'age_group', 'ice', 'head_coach', 'internal', 'coaches', 'planned', 'ran_practice', 'first_practice_run', 'practices_run'], ...rows.map((r) => [r.createdOn, r.ageGroup, r.ice, r.headCode, yn(r.internal), r.coaches, yn(r.planned), yn(r.ranPractice), r.firstPracticeOn, r.practicesRun])]);
+  return toCsv([['made', 'age_group', 'ice', 'head_coach', 'internal', 'coaches', 'planned', 'ran_practice', 'first_practice_run', 'practices_run', 'last_practice'], ...rows.map((r) => [r.createdOn, r.ageGroup, r.ice, r.headCode, yn(r.internal), r.coaches, yn(r.planned), yn(r.ranPractice), r.firstPracticeOn, r.practicesRun, r.lastPracticeOn])]);
 }

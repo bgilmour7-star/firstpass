@@ -3,7 +3,8 @@ import { getSiteStore } from '@/lib/site/store';
 import type { WaitlistEntry } from '@/lib/site/schema';
 import { vanDay } from '@/lib/site/summary';
 import { StatusSelect } from './status-select';
-import { shortDay, td, th } from '../parts';
+import { tabCounts } from '../counts';
+import { Heading, ViewTabs, shortDay, td, th } from '../parts';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,10 +26,8 @@ export default async function AssociationsPage() {
   const words = { new: 'new', emailed: 'emailed', call_booked: 'call booked', onboarded: 'onboarded', not_a_fit: 'not a fit' };
   return (
     <div className="flex flex-col gap-6 pb-16">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[30px] font-bold leading-[1.1]">Conversions</h1>
-        <p className="text-sm text-ink-200">Visible to Brett only · {list.length} {list.length === 1 ? 'association' : 'associations'}{counts.filter(([, n]) => n > 0).length ? ` · ${counts.filter(([, n]) => n > 0).map(([k, n]) => `${n} ${words[k]}`).join(' · ')}` : ''}</p>
-      </div>
+      <Heading title="Conversions" sub={`Visible to Brett only · ${list.length} ${list.length === 1 ? 'association' : 'associations'}${counts.filter(([, n]) => n > 0).length ? ` · ${counts.filter(([, n]) => n > 0).map(([k, n]) => `${n} ${words[k]}`).join(' · ')}` : ''}`} />
+      <ViewTabs active="associations" counts={await tabCounts()} />
       {missing && (
         <p role="status" className="rounded-xl border border-border-100 bg-surface-200 p-4 text-sm">
           The landing page tables aren’t set up yet. Run <code className="font-mono">supabase/migrations/20261026000000_waitlist_and_analytics.sql</code>, then reload.
