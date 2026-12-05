@@ -85,7 +85,7 @@ describe('funnelOf', () => {
   });
 });
 
-import { accountsCsv } from './csv';
+import { accountsCsv, teamsCsv } from './csv';
 import { cleanParams, hrefFor, periodOf, stuckOf } from './params';
 
 describe('csv', () => {
@@ -93,6 +93,15 @@ describe('csv', () => {
     const out = accountsCsv([acct({ code: '=HYPERLINK("x")', landing: '/a,b' })], () => 'Direct');
     expect(out).toContain(`"'=HYPERLINK(""x"")"`);
     expect(out).toContain('"/a,b"');
+  });
+});
+
+describe('teamsCsv', () => {
+  it('writes a header and guards tab and minus cells', () => {
+    const out = teamsCsv([{ createdOn: '2026-11-20', ageGroup: '-U7', ice: 'half', headCode: '\tc-1', internal: false, coaches: 2, planned: true, ranPractice: false, firstPracticeOn: null, practicesRun: 0 }]);
+    expect(out.split('\r\n')[0]).toBe('made,age_group,ice,head_coach,internal,coaches,planned,ran_practice,first_practice_run,practices_run');
+    expect(out).toContain("'-U7");
+    expect(out).toContain("'\tc-1");
   });
 });
 

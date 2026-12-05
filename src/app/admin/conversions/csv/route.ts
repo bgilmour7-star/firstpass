@@ -11,11 +11,11 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   await requireAnalytics('/admin/conversions');
   const url = new URL(req.url);
-  const raw: Raw = Object.fromEntries(url.searchParams.entries());
+  const raw: Raw = Object.fromEntries([...new Set(url.searchParams.keys())].map((k) => [k, url.searchParams.getAll(k)]));
   const p = cleanParams(raw);
   const { from, to } = periodOf(p);
   const internal = p.internal === '1';
-  const teams = url.searchParams.get('view') === 'teams';
+  const teams = p.view === 'teams';
   const store = await getConversionsStore();
   let body: string;
   try {
@@ -31,6 +31,7 @@ export async function GET(req: Request) {
       'content-type': 'text/csv; charset=utf-8',
       'content-disposition': `attachment; filename="firstpass-${teams ? 'teams' : 'accounts'}-${to}.csv"`,
       'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
     },
   });
 }

@@ -50,8 +50,8 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
           <Period base={BASE} p={p} range={range} internal={includeInternal} />
           <Summary funnel={funnel} noun="teams ran a practice" made="Teams made" delta={change(inRange.length, prev)} days={days} from={from} to={to} />
           <FunnelList funnel={funnel} base={BASE} p={p} stuck={stuck} noun="teams" />
-          {ages.length > 1 && (
-            <section aria-label="Filters" className="flex flex-col gap-3">
+          <section aria-label="Filters" className="flex flex-col gap-3">
+            {ages.length > 1 && (
               <div className="flex flex-wrap items-center gap-2">
                 {ages.map(({ a, n }) => (
                   <Link key={a} href={hrefFor(BASE, p, { age: p.age === a ? undefined : a })} aria-current={p.age === a ? 'true' : undefined} className={chip(p.age === a)}>
@@ -59,9 +59,9 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
                   </Link>
                 ))}
               </div>
-              <Applied items={applied} />
-            </section>
-          )}
+            )}
+            <Applied items={applied} />
+          </section>
           <section aria-labelledby="teams-title" className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="teams-title" className="text-lg font-semibold">

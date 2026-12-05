@@ -77,7 +77,7 @@ export default async function ConversionsPage({ searchParams }: { searchParams: 
               <h2 id="accounts-title" className="text-lg font-semibold">
                 Accounts <span className="font-mono text-sm font-normal text-ink-200">{rows.length}</span>
               </h2>
-              <Download href={hrefFor(`${BASE}/csv`, p, {})} />
+              <Download href={hrefFor(`${BASE}/csv`, p, { view: undefined })} />
             </div>
             {rows.length === 0 ? (
               <p className="text-sm text-ink-200">No accounts match. {applied.length ? 'Remove a filter above.' : 'New accounts appear here.'}</p>
