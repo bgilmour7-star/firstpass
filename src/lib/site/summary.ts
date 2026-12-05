@@ -50,7 +50,7 @@ export type Channel = (typeof CHANNELS)[number];
 const AI = /(^|\.)(edgeservices\.bing\.com|chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|you\.com|phind\.com|meta\.ai)$/;
 const SEARCH = /(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|search\.yahoo\.com|yahoo\.com|ecosia\.org|search\.brave\.com|startpage\.com)$/;
 const SOCIAL = /(^|\.)(facebook\.com|instagram\.com|reddit\.com|x\.com|t\.co|twitter\.com|linkedin\.com|lnkd\.in|threads\.net|tiktok\.com|youtube\.com)$/;
-const TAGS = new Set(['share', 'shared-ice', 'invite']);
+const TAGS = new Set(['share', 'shared-ice', 'invite', 'plan-link']);
 const WEBMAIL = /(^|\.)(mail\.google\.com|mail\.yahoo\.com|outlook\.live\.com|outlook\.office\.com|outlook\.office365\.com|mail\.proton\.me)$/;
 
 /** The kind of place a visit came from, from its cleaned source (a ?from= tag or a referring site). */
@@ -330,4 +330,31 @@ export function summarizeAccountSources(rows: AccountSource[], opts: { days: num
     // Channels by accounts, then Not traced, then invited coaches.
     .sort((a, b) => rank(a.label) - rank(b.label) || b.accounts - a.accounts);
   return { rows: out, total: inWin.length };
+}
+
+export type PlanLinkSummary = { viewers: { now: number; before: number }; tapped: { now: number; before: number }; accounts: { now: number; before: number } };
+
+/**
+ * Shared plan links (a coach sends the plan to the team chat): people who opened one, who tapped "Plan your
+ * first practice" on it, and who made an account the same day. Signed-in coaches opening their own link don't
+ * count. The visitor id changes daily, so "made an account" means the same day as the visit.
+ */
+export function summarizePlanLinks(events: PageEvent[], opts: { days: number; now?: Date }): PlanLinkSummary {
+  const end = (opts.now ?? new Date()).getTime();
+  const start = end - opts.days * DAY;
+  const prevStart = start - opts.days * DAY;
+  const within = (e: PageEvent, from: number, to: number) => {
+    const ms = new Date(e.occurredAt).getTime();
+    return ms > from && ms <= to;
+  };
+  const count = (from: number, to: number) => {
+    const win = events.filter((e) => within(e, from, to));
+    const viewers = new Set(win.filter((e) => e.name === 'plan_view' && !e.signedIn).map((e) => e.visitor));
+    const tapped = new Set(win.filter((e) => e.name === 'plan_start' && !e.signedIn).map((e) => e.visitor));
+    const accounts = new Set(win.filter((e) => e.name === 'account_created' && viewers.has(e.visitor)).map((e) => e.visitor));
+    return { viewers: viewers.size, tapped: tapped.size, accounts: accounts.size };
+  };
+  const a = count(start, end);
+  const b = count(prevStart, start);
+  return { viewers: { now: a.viewers, before: b.viewers }, tapped: { now: a.tapped, before: b.tapped }, accounts: { now: a.accounts, before: b.accounts } };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { change, channelOf, funnelSteps, returningVisitors, summarize, summarizeAccountSources, summarizeGrowth } from './summary';
+import { change, channelOf, funnelSteps, returningVisitors, summarize, summarizeAccountSources, summarizeGrowth, summarizePlanLinks } from './summary';
 import type { PageEvent, WaitlistEntry } from './schema';
 
 const NOW = new Date('2026-10-20T19:00:00Z'); // noon in Vancouver
@@ -211,5 +211,26 @@ describe('summarizeAccountSources (decision 0052)', () => {
       ['Invited to a team', 1, 0, 0],
     ]);
     expect(rows[0].pages).toEqual(['How do I run my first U7 hockey practice?']);
+  });
+});
+
+describe('summarizePlanLinks', () => {
+  const now = new Date('2026-12-05T20:00:00Z');
+  const ev = (name: PageEvent['name'], visitor: string, daysAgo: number, signedIn = false): PageEvent => ({ occurredAt: new Date(now.getTime() - daysAgo * 86_400_000).toISOString(), name, visitor, source: 'plan-link', device: 'phone', region: null, path: '/p', signedIn });
+
+  it('counts people, not opens, and ties an account to a viewer the same day', () => {
+    const s = summarizePlanLinks([ev('plan_view', 'a', 1), ev('plan_view', 'a', 1), ev('plan_view', 'b', 2), ev('plan_start', 'a', 1), ev('account_created', 'a', 1), ev('account_created', 'z', 1)], { days: 7, now });
+    expect(s.viewers.now).toBe(2);
+    expect(s.tapped.now).toBe(1);
+    expect(s.accounts.now).toBe(1);
+  });
+
+  it('leaves out signed-in coaches and compares with the period before', () => {
+    const s = summarizePlanLinks([ev('plan_view', 'c', 1, true), ev('plan_view', 'd', 9)], { days: 7, now });
+    expect(s.viewers).toEqual({ now: 0, before: 1 });
+  });
+
+  it('does not count landing page views', () => {
+    expect(summarizePlanLinks([ev('view', 'a', 1)], { days: 7, now }).viewers.now).toBe(0);
   });
 });

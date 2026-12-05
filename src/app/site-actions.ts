@@ -39,7 +39,7 @@ export async function joinWaitlist(raw: { kind: string; email: string; ageGroup?
   return { ok: true };
 }
 
-const CLIENT_EVENTS: EventName[] = ['view', 'reached_form', 'form_start'];
+const CLIENT_EVENTS: EventName[] = ['view', 'reached_form', 'form_start', 'plan_view', 'plan_start'];
 
 /** Counted without cookies: see record_page_event in the migration. Never throws. */
 export async function track(name: EventName, path: string, source: string | null): Promise<void> {

@@ -5,9 +5,15 @@ import { levelCount, levelOf } from '@/lib/drills/schema';
 import { blockLevels, blockMinutes, clock, levelMinutes, rotationToday, startTimes, unusedZones, zoneFor, ZONES, type Block, type Unit } from '@/lib/plans/schema';
 import type { RinkDiagramProps } from '../../design-system/index';
 
-// Read-only plan in time order, for the printout and the parent link, adapted to today's groups.
+// Read-only plan in time order, adapted to today's groups. 'print' is the rink printout (coach notes and
+// station coaches included). 'link' is the shared plan: the same detail for co-coaches and parents, stacked
+// on a phone, and without the free-text notes and coach names a coach typed. 'parent' is the short summary.
 
-type Mode = 'print' | 'parent';
+type Mode = 'print' | 'link' | 'parent';
+
+/** Print and link show the drill detail; only print shows what a coach typed. */
+const detailed = (mode: Mode) => mode !== 'parent';
+const cols = (mode: Mode) => (mode === 'link' ? 'grid grid-cols-1 items-start gap-3 sm:grid-cols-[minmax(0,1fr)_220px]' : 'grid grid-cols-[minmax(0,1fr)_220px] items-start gap-3');
 
 export function PlanView({ blocks, startTime, units, drills, mode }: { blocks: Block[]; startTime: string; units: Unit[]; drills: Map<string, Drill>; mode: Mode }) {
   const gc = units.length;
@@ -38,12 +44,12 @@ export function PlanView({ blocks, startTime, units, drills, mode }: { blocks: B
                       {lv.map((n, i) => {
                         const l = levelOf(d, n);
                         return (
-                          <li key={n} className={mode === 'print' && i > 0 ? 'grid grid-cols-[minmax(0,1fr)_220px] items-start gap-3' : ''}>
+                          <li key={n} className={detailed(mode) && i > 0 ? cols(mode) : ''}>
                             <p>
                               <span className="font-mono">{mins[i]} min</span> · <b>Level {l.n}: {l.name}</b>
-                              {l.adds && mode === 'print' ? <span className="text-ink-200"> ({l.adds})</span> : null}
+                              {l.adds && detailed(mode) ? <span className="text-ink-200"> ({l.adds})</span> : null}
                             </p>
-                            {mode === 'print' && i > 0 ? <Rink spec={l.diagram} title={`${d.funName} level ${l.n}`} detail="print" /> : null}
+                            {detailed(mode) && i > 0 ? <Rink spec={l.diagram} title={`${d.funName} level ${l.n}`} detail="print" /> : null}
                           </li>
                         );
                       })}
@@ -73,7 +79,7 @@ function StationsView({ block, drill, units, mode }: { block: Extract<Block, { k
     );
   const spec = { ...drill.diagram, ...(drill.diagram.stations?.layout === 'halfice' ? { unused, stations: { ...drill.diagram.stations, groups: ZONES.map((z) => who(z) || '—') } } : {}) } as RinkDiagramProps;
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_220px] items-start gap-3">
+    <div className={cols(mode)}>
       <div className="min-w-0">
         <h4 className="font-display text-lg font-bold">{drill.funName}</h4>
         <ul className="flex flex-col text-[15px]">
@@ -107,14 +113,14 @@ function RotationView({ block, drills, gc, mode }: { block: Extract<Block, { kin
       <div className="flex flex-col gap-2">
         <h3 className="font-display text-lg font-bold">{rot.funName}</h3>
         <p className="text-[15px] text-ink-200">{intro}</p>
-        <div className={mode === 'print' ? 'grid grid-cols-[minmax(0,1fr)_220px] items-start gap-3' : ''}>
+        <div className={detailed(mode) ? cols(mode) : ''}>
           <ul className="flex flex-col">
             {used.map((z) => (
               <li key={z.station} className="grid grid-cols-[26px_minmax(0,1fr)] gap-2 border-t border-border-100 py-2 break-inside-avoid">
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-ink-100 font-mono text-xs text-surface-100">{z.station}</span>
                 <div className="text-[15px]">
                   <b>{z.name}</b>
-                  {mode === 'print' && (
+                  {detailed(mode) && (
                     <>
                       <p>{z.how}</p>
                       <p className="font-semibold">“{z.cue}”</p>
@@ -124,7 +130,7 @@ function RotationView({ block, drills, gc, mode }: { block: Extract<Block, { kin
               </li>
             ))}
           </ul>
-          {mode === 'print' && <Rink spec={{ ...rot.diagram, unused: ZONES.filter((z) => !used.some((u) => u.station === z)) } as RinkDiagramProps} title={rot.funName} detail="print" />}
+          {detailed(mode) && <Rink spec={{ ...rot.diagram, unused: ZONES.filter((z) => !used.some((u) => u.station === z)) } as RinkDiagramProps} title={rot.funName} detail="print" />}
         </div>
       </div>
     );
@@ -158,7 +164,7 @@ function DrillBlock({ drill, level = 1, mode, small }: { drill?: Drill; level?: 
       </div>
     );
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_220px] items-start gap-3">
+    <div className={cols(mode)}>
       <div className="min-w-0">
         <h4 className={`font-display font-bold ${small ? 'text-base' : 'text-lg'}`}>{drill.funName}</h4>
         <p className="text-[15px]">{drill.steps.join(' ')}</p>
