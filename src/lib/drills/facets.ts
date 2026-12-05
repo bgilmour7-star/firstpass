@@ -1,6 +1,6 @@
-import type { Drill } from './schema';
+import { AGE_GROUPS, type Drill } from './schema';
 import { tagProblems } from '@/lib/skills/tags';
-import { areaOf, skillById, topicById } from '@/lib/skills/library';
+import { areaOf, library, skillById, topicById } from '@/lib/skills/library';
 
 /**
  * What drill review can filter a drill by, worked out once per drill so the list can filter
@@ -60,4 +60,14 @@ export function facetsOf(d: Drill): DrillFacets {
 /** A drill with open diagram change requests also needs work. */
 export function withOpenRequests(f: DrillFacets, open: number): DrillFacets {
   return open > 0 && !f.needs.includes("diagram") ? { ...f, needs: [...f.needs, "diagram"] } : f;
+}
+
+/** What a review card shows: the ages, then the skill groups and picked skills, Main first and otherwise in library order. */
+export function cardTags(f: DrillFacets): { ages: string[]; groups: { name: string; level: 1 | 2 }[]; skills: { name: string; level: 1 | 2 }[] } {
+  const pick = <T extends { id: string; name: string }>(all: T[], have: Record<string, 1 | 2>) =>
+    all
+      .filter((x) => have[x.id])
+      .map((x) => ({ name: x.name, level: have[x.id] }))
+      .sort((a, b) => b.level - a.level);
+  return { ages: AGE_GROUPS.filter((a) => f.ages.includes(a)), groups: pick(library.topics, f.topic), skills: pick(library.skills, f.skill) };
 }

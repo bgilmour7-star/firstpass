@@ -7,7 +7,7 @@ import { getRequestStore } from '@/lib/requests/store';
 import { isOpen } from '@/lib/requests/schema';
 import { ReviewSearch } from './search';
 import { parseFilters } from '@/lib/drills/review-filters';
-import { withOpenRequests } from '@/lib/drills/facets';
+import { cardTags, withOpenRequests } from '@/lib/drills/facets';
 
 export const dynamic = 'force-dynamic';
 
@@ -91,7 +91,9 @@ export default async function DrillQueue({ searchParams }: { searchParams: Promi
             No drills here. {filter ? 'Try another status.' : 'Add drill files to content/drills and run the seed script.'}
           </p>
         }
-        items={shown.map((d) => ({
+        items={shown.map((d) => {
+          const tags = cardTags(d.facets);
+          return {
           id: d.id,
           funName: d.funName,
           plainName: d.plainName,
@@ -111,7 +113,32 @@ export default async function DrillQueue({ searchParams }: { searchParams: Promi
                   <StatusPill status={d.status} />
                   <DiagramFlag count={d.openRequests} />
                 </span>
-                <span className="text-xs text-ink-200">{d.groupModel === 'basic' && d.levelCount > 1 ? `Together · ${d.levelCount} levels` : GROUP_MODEL_LABEL[d.groupModel]}</span>
+                <span className="text-xs text-ink-200">
+                  {d.groupModel === 'basic' && d.levelCount > 1 ? `Together · ${d.levelCount} levels` : GROUP_MODEL_LABEL[d.groupModel]}{tags.ages.length > 0 && ` · Ages ${tags.ages.join(', ')}`}
+                </span>
+                {tags.groups.length > 0 ? (
+                  <span className="flex flex-wrap gap-1 pt-0.5">
+                    {tags.groups.map((g) => (
+                      <span key={g.name} className={`rounded-full border border-rink-100 px-2 py-0.5 text-xs leading-4 ${g.level === 2 ? 'bg-rink-100 font-semibold text-surface-100' : 'bg-rink-100/10 text-rink-200'}`}>
+                        {g.name}
+                        <span className="sr-only">, {g.level === 2 ? 'Main' : 'Some'}</span>
+                      </span>
+                    ))}
+                  </span>
+                ) : (
+                  <span className="text-xs text-ink-200">No skill groups tagged</span>
+                )}
+                {tags.skills.length > 0 && (
+                  <span className="line-clamp-2 text-xs text-ink-200">
+                    Skills:{' '}
+                    {tags.skills.map((k, i) => (
+                      <span key={k.name} className={k.level === 2 ? 'font-semibold text-ink-100' : undefined}>
+                        {i > 0 && ', '}
+                        {k.name}
+                      </span>
+                    ))}
+                  </span>
+                )}
               </div>
               <div className="hidden flex-col items-end gap-1.5 sm:flex">
                 <StatusPill status={d.status} />
@@ -119,7 +146,8 @@ export default async function DrillQueue({ searchParams }: { searchParams: Promi
               </div>
             </Link>
           ),
-        }))}
+          };
+        })}
       />
     </div>
   );
