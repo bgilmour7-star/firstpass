@@ -283,7 +283,7 @@ Replaces Admin → Coaches with Conversions (accounts and teams, funnel with fal
 - [x] PR 2 (#151): `/admin/conversions` Accounts view (header, funnel with fall-off and total, stuck filter, filters, table, phone cards, nav).
 - [x] PR 3 (#153): Teams view, light Associations view, CSV export.
 - [x] PR 4 (#155): Leads and old waitlist UI removed, Survey renamed Research, redirects, nav and tabs updated. Analytics keeps its growth block for now.
-- [ ] PR 5: Research themes and notes expansion (needs a mock board first).
+- [x] PR 5: Research expansion: Answers (funnel, trend), Themes (ranked, evidence), Calls and gift cards (#157).
 
 ## Later
 Stripe billing (second team) #130, parent feedback #131, association admin #132, progression chains across weeks #133, TeamSnap/SportNinja APIs #134.
