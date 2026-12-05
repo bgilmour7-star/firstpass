@@ -7,7 +7,7 @@ import { MigrationMissing, loadDiscovery, shortDay } from './load';
 
 export const dynamic = 'force-dynamic';
 
-// Admin → Survey (decision 0027; canvas A1). Brett only: the answers carry emails and phone numbers.
+// Admin → Research (decision 0027; canvas A1). Brett only: the answers carry emails and phone numbers.
 
 export default async function SurveyPage({ searchParams }: { searchParams: Promise<{ f?: string; theme?: string }> }) {
   await requireAnalytics('/admin/research');

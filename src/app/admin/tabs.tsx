@@ -13,10 +13,6 @@ const GROUPS = [
     { href: '/admin/conversions/associations', label: 'Associations' },
   ],
   [
-    { href: '/admin/leads', label: 'Leads' },
-    { href: '/admin/research', label: 'Survey' },
-  ],
-  [
     { href: '/admin/emails', label: 'All emails' },
     { href: '/admin/send', label: 'Send' },
   ],

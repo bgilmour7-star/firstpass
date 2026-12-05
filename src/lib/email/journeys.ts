@@ -29,7 +29,7 @@ export const SECTIONS: { id: Section; title: string; note?: string }[] = [
   { id: 'progress', title: 'Every month: team progress', note: 'Starts after the first practice of the month. The report only goes to coaches who have scored.' },
   { id: 'requests', title: 'Drill requests' },
   { id: 'updates', title: 'Updates you send', note: 'Written and sent from Admin → Send, to all coaches or a segment. Their own opt-out: coaches can stop updates and keep practice emails.' },
-  { id: 'leads', title: 'Association leads', note: 'From “Run an association?” on firstpass.coach. You reply yourself, and track them on the Leads tab.' },
+  { id: 'leads', title: 'Association leads', note: 'From “Run an association?” on firstpass.coach. You reply yourself, and track them on Conversions → Associations.' },
   { id: 'sign-in', title: 'Signing in', note: 'Not a journey: each one is sent on its own when someone asks.' },
 ];
 
