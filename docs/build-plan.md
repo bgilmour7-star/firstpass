@@ -279,7 +279,7 @@ Replaces counts of skaters with one 1–5 rating per skill group (15). Canvas "F
 ## Milestone 15 — Conversions and Research (decision 0066, 2026-12-05)
 Replaces Admin → Coaches with Conversions (accounts and teams, funnel with fall-off, trend, filters) and folds Leads and Survey into Research. Canvas "Admin: Conversions".
 - [x] PR 1 (#149): migration `20261209000000_conversions.sql` (`research_people.internal`, `practice_ended_at`, `conversion_accounts`, `conversion_teams`), conversions store and maths with tests, internal switch on the coach page, decision 0066.
-- [ ] Run `supabase/migrations/20261209000000_conversions.sql` after merge (Claude, with the connector; SQL in the PR), then mark Brett's account internal.
+- [x] Run `supabase/migrations/20261209000000_conversions.sql` after merge (Claude, with the connector; SQL in the PR), then mark Brett's account internal.
 - [x] PR 2 (#151): `/admin/conversions` Accounts view (header, funnel with fall-off and total, stuck filter, filters, table, phone cards, nav).
 - [x] PR 3 (#153): Teams view, light Associations view, CSV export.
 - [x] PR 4 (#155): Leads and old waitlist UI removed, Survey renamed Research, redirects, nav and tabs updated. Analytics keeps its growth block for now.
