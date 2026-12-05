@@ -67,18 +67,18 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
     const needsMine = over && (Date.parse(today) - Date.parse(p.date)) / 864e5 <= 14 && !mineDone && !skipped;
     return (
       <li key={p.id}>
-        <Link href={needsMine ? `/plans/${p.id}/check-in` : `/plans/${p.id}`} className="grid grid-cols-[112px_92px_minmax(0,1fr)_auto] items-center gap-3 border-t border-border-100 px-1 py-4 hover:bg-surface-200">
+        <Link href={needsMine ? `/plans/${p.id}/check-in` : `/plans/${p.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-border-100 px-1 py-4 sm:grid-cols-[112px_92px_minmax(0,1fr)_auto] hover:bg-surface-200">
           <span className="flex flex-col">
             <b className="font-display text-[17px] font-bold">{day(p.date)}</b>
             <span className="whitespace-nowrap font-mono text-xs text-ink-200">{clock(p.startTime)} · {p.minutes} min</span>
           </span>
-          <span className="inline-flex h-6 items-center justify-self-start whitespace-nowrap rounded-full border border-border-100 bg-surface-200 px-2.5 text-xs font-semibold">{PRACTICE_TYPE_LABEL[p.type]}</span>
-          <span className="min-w-0 truncate text-sm text-ink-200">
+          <span className="inline-flex h-6 items-center justify-self-end whitespace-nowrap sm:justify-self-start rounded-full border border-border-100 bg-surface-200 px-2.5 text-xs font-semibold">{PRACTICE_TYPE_LABEL[p.type]}</span>
+          <span className="col-span-2 min-w-0 truncate text-sm text-ink-200 sm:col-span-1">
             {ids.length ? ids.map((i) => names.get(i) ?? 'Drill not live').join(' · ') : 'No drills yet'}
             {empty > 0 && <b className="font-semibold text-ink-100"> · {empty} empty block{empty === 1 ? '' : 's'}</b>}
           </span>
-          <span className="flex flex-col items-end gap-1.5">
-          <span className="flex items-center gap-2">
+          <span className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-1 sm:items-end">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:justify-end">
             {fresh.size > 0 && <span className="rounded-full border border-whistle-100 px-2 py-0.5 text-xs font-semibold text-whistle-100">{fresh.size} new</span>}
             {it?.cancelled && p.date >= today && <span className="text-xs font-semibold text-flag-100">Cancelled in the calendar</span>}
             {it?.movedFrom && !it.cancelled && <span className="text-xs font-semibold text-whistle-100">Moved from {it.movedFrom}</span>}
@@ -94,9 +94,9 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
             {p.status === 'done' && <span className="rounded-full border border-border-100 px-2 py-0.5 text-xs font-semibold text-ink-200">Done</span>}
           </span>
           {act && (
-            <span className="flex items-center gap-2 text-xs text-ink-200">
+            <span className="flex min-w-0 items-center gap-2 text-xs text-ink-200">
               {act.unseen && <span className="h-2 w-2 flex-none rounded-full bg-whistle-100" title="Changed since you last looked" />}
-              <span className={`text-right ${act.unseen ? 'text-ink-100' : ''}`}>
+              <span className={`min-w-0 sm:text-right ${act.unseen ? 'text-ink-100' : ''}`}>
                 {act.unseen && <span className="sr-only">Changed since you last looked: </span>}
                 {act.text}
               </span>
@@ -181,15 +181,15 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
 function IceRow({ x }: { x: IceTime }) {
   const game = x.kind === 'game';
   return (
-    <li className={`grid grid-cols-[112px_92px_minmax(0,1fr)_auto] items-center gap-3 border-t border-border-100 px-1 py-4 ${game ? 'text-ink-200' : ''}`}>
+    <li className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-border-100 px-1 py-4 sm:grid-cols-[112px_92px_minmax(0,1fr)_auto] ${game ? 'text-ink-200' : ''}`}>
       <span className="flex flex-col">
         <b className="font-display text-[17px] font-bold">{day(x.date)}</b>
         <span className="whitespace-nowrap font-mono text-xs text-ink-200">
           {clock(x.startTime)} · {x.minutes} min
         </span>
       </span>
-      <span aria-hidden="true" />
-      <span className="flex min-w-0 flex-col text-sm">
+      <span aria-hidden="true" className="hidden sm:block" />
+      <span className="col-span-2 flex min-w-0 flex-col text-sm sm:col-span-1">
         <span className="truncate">
           {game ? <b>Game</b> : x.title}
           {x.sharedWith && <span className="text-ink-200"> · {game ? x.sharedWith : `shared with ${x.sharedWith}`}</span>}
@@ -199,14 +199,14 @@ function IceRow({ x }: { x: IceTime }) {
           {x.movedFrom && <span className="font-semibold text-whistle-100"> · Moved from {x.movedFrom}</span>}
         </span>
       </span>
-      <span className="flex items-center gap-1">
+      <span className="col-span-2 flex items-center gap-2 sm:col-span-1 sm:gap-1">
         <form action={ignoreIceTime.bind(null, x.id, !x.ignored)}>
-          <button type="submit" className="min-h-9 rounded-full px-3 text-sm text-ink-200 hover:bg-surface-200">
+          <button type="submit" className="min-h-11 whitespace-nowrap rounded-full px-3 text-sm text-ink-200 hover:bg-surface-200 sm:min-h-9">
             {x.ignored ? 'Show again' : 'Not ours'}
           </button>
         </form>
         <form action={planIceTime.bind(null, x.id)}>
-          <button type="submit" className={`min-h-9 rounded-full px-4 text-sm font-medium ${game ? 'border border-border-100 hover:bg-surface-200' : 'bg-rink-100 text-surface-100 hover:bg-rink-200'}`}>
+          <button type="submit" className={`min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-medium sm:min-h-9 ${game ? 'border border-border-100 hover:bg-surface-200' : 'bg-rink-100 text-surface-100 hover:bg-rink-200'}`}>
             {game ? 'Plan anyway' : 'Plan it'}
           </button>
         </form>
