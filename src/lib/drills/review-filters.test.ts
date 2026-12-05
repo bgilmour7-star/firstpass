@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { activeKeys, countWith, filtersToQuery, matchesFilters, mostHidden, parseFilters, withFilter } from './review-filters';
-import { facetsOf, sourceGroup, withOpenRequests } from './facets';
+import { cardTags, facetsOf, sourceGroup, withOpenRequests } from './facets';
 import { drillSchema, type Drill } from './schema';
 import { library } from '@/lib/skills/library';
 
@@ -87,5 +87,15 @@ describe('filters', () => {
     expect(filtersToQuery(f).toString()).toBe('area=Skating&part=game&main=1');
     expect(activeKeys(f)).toEqual(['area', 'part']);
     expect(parseFilters((k) => (k === 'main' ? '1' : null))).toEqual({});
+  });
+});
+
+describe('cardTags', () => {
+  it('lists ages in order, and skill groups and skills Main first', () => {
+    const t = cardTags(facetsOf({ ...skater, ageGroups: ['U9', 'U7'], topics: [{ topic: skating[1].id, level: 1 }, { topic: edge.id, level: 2 }], skills: [{ skill: skillOf(edge.id).id, level: 2 }] }));
+    expect(t.ages).toEqual(['U7', 'U9']);
+    expect(t.groups).toEqual([{ name: edge.name, level: 2 }, { name: skating[1].name, level: 1 }]);
+    expect(t.skills).toEqual([{ name: skillOf(edge.id).name, level: 2 }]);
+    expect(cardTags(facetsOf({ ...skater, topics: [], skills: [] })).groups).toEqual([]);
   });
 });

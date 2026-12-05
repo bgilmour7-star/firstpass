@@ -273,6 +273,7 @@ Replaces counts of skaters with one 1–5 rating per skill group (15). Canvas "F
 - [ ] PR D (in review, migration 20261207000000): goals at area level (decision 0065: a target score per area in 0.5 steps; end date from the calendar feed, else the coach's own, never assumed). Goals and pace stay hidden until it ships. (#116, PR #115)
 - [x] Drill review tagging table (#141): "What it works on" is full width. Areas, skill groups and skills in one table with None / Some / Main radios, and a click-to-cycle chip for each skill.
 - [x] Drill review filters (#143): one row of selects for skill area, group, skill (with Main only), needs work, age, part, set-up, effort, group format and source. Options show how many drills they leave and grey out at none; kept in the address.
+- [x] Drill review cards show ages and picked skill groups and skills (#147).
 - [x] U7 level lines read and fine (Brett, 2026-12-03). The group is named "Edge control". The team's groups are now "squads" (decision 0064); public pages still say "skill groups" and need a wording pass. Public wording pass: #123.
 
 ## Later
