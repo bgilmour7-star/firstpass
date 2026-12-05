@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { requireAnalytics } from '@/lib/auth';
 import { CALL_TIMES, labelOf } from '@/lib/discovery/schema';
-import { callBoard } from '@/lib/discovery/research';
+import { callBoard, rankThemes } from '@/lib/discovery/research';
 import { ResponseActions } from '../controls';
+import { ResearchTabs } from '../tabs';
 import { MigrationMissing, loadDiscovery, shortDay } from '../load';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +11,8 @@ export const dynamic = 'force-dynamic';
 // Admin → Research → Calls and gift cards (mock “Research, calls”). Brett only: the cards carry emails and phone numbers.
 export default async function CallsPage() {
   await requireAnalytics('/admin/research/calls');
-  const { people, responses, missing } = await loadDiscovery();
+  const d = await loadDiscovery();
+  const { people, responses, missing } = d;
   const byId = new Map(people.map((p) => [p.id, p]));
   const board = callBoard(responses);
 
@@ -20,6 +22,7 @@ export default async function CallsPage() {
         <h1 className="text-[30px] font-bold leading-[1.1]">Research</h1>
         <p className="text-sm text-ink-200">Visible to Brett only · calls people asked for, and the gift cards that go with them</p>
       </div>
+      <ResearchTabs active="calls" d={d} themes={rankThemes(responses, d.notes, new Map(), new Date()).length} />
       {missing && <MigrationMissing />}
       <ul aria-label="Gift cards" className="grid grid-cols-2 gap-6 border-y border-border-100 py-[18px] sm:max-w-md">
         <li className="flex flex-col gap-0.5">

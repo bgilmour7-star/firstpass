@@ -4,19 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 // Admin pages each have their own item in the left nav, under the Admin heading (decision 0050).
-// Three of them pair with sibling pages, shown as tabs at the top: Conversions (Accounts, Teams, Associations), Research (Answers, Themes, Calls and gift cards) and Emails with Send.
+// Emails pairs with Send, shown as tabs at the top. Conversions and Research draw their own tabs (with counts) on each of their pages.
 // The other pages have no tabs.
 const GROUPS = [
-  [
-    { href: '/admin/conversions', label: 'Accounts', exact: true },
-    { href: '/admin/conversions/teams', label: 'Teams' },
-    { href: '/admin/conversions/associations', label: 'Associations' },
-  ],
-  [
-    { href: '/admin/research', label: 'Answers', exact: true },
-    { href: '/admin/research/themes', label: 'Themes' },
-    { href: '/admin/research/calls', label: 'Calls and gift cards' },
-  ],
   [
     { href: '/admin/emails', label: 'All emails' },
     { href: '/admin/send', label: 'Send' },
