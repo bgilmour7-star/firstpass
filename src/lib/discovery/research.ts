@@ -38,7 +38,7 @@ export type ThemeRow = { label: string; n: number; isNew: boolean; evidence: { i
 
 /** Themes most-used first. “New” = first used in the last 7 days. Evidence = up to 3 answers or notes. */
 export function rankThemes(responses: SurveyResponse[], notes: Note[], byId: Map<string, Person>, now: Date): ThemeRow[] {
-  const cutoff = now.getTime() - 7 * 86_400_000;
+  const cutoff = vanDay(new Date(now.getTime() - 6 * 86_400_000)); // Vancouver days, like the rest of the page
   type Item = { id: string; text: string; personId: string; at: string; themes: string[] };
   const items: Item[] = [
     ...responses.map((r) => ({ id: r.id, text: r.hardestPart ?? r.wantsHelp ?? r.extra.missing ?? '', personId: r.personId, at: r.createdAt, themes: r.themes })),
@@ -49,7 +49,7 @@ export function rankThemes(responses: SurveyResponse[], notes: Note[], byId: Map
   return [...m.entries()]
     .map(([label, list]) => {
       const newest = [...list].sort((a, b) => b.at.localeCompare(a.at));
-      const first = Math.min(...list.map((i) => Date.parse(i.at)));
+      const first = vanDay(newest[newest.length - 1].at);
       return {
         label,
         n: list.length,
@@ -64,7 +64,8 @@ export type CallColumn = { status: Exclude<CallStatus, 'none'>; label: string; r
 
 /** People who asked for a call, in To book / Booked / Done, oldest ask first. Plus gift cards. */
 export function callBoard(responses: SurveyResponse[]) {
-  const wants = responses.filter((r) => r.wantsCall && r.callStatus !== 'none').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  // Read-only rows (the U11+ screen) can't be marked here, so they stay off the board.
+  const wants = responses.filter((r) => r.wantsCall && !r.readOnly && r.callStatus !== 'none').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const col = (status: CallColumn['status'], label: string): CallColumn => ({ status, label, rows: wants.filter((r) => r.callStatus === status) });
   return {
     columns: [col('to_book', 'To book'), col('booked', 'Booked'), col('done', 'Done')],

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sampleData } from './sample';
+import type { SurveyResponse } from './schema';
 import { answerDays, answersFunnel, callBoard, rankThemes } from './research';
 
 const now = new Date('2026-11-05T12:00:00Z');
@@ -52,4 +53,33 @@ describe('callBoard', () => {
     expect(b.columns.map((c) => c.label)).toEqual(['To book', 'Booked', 'Done']);
   });
   it('counts gift cards', () => expect(b.cards.owed).toBe(d.responses.filter((r) => r.giftCard === 'owed').length));
+});
+
+const base = d.responses[0];
+const at = (id: string, createdAt: string, extra: Partial<SurveyResponse> = {}): SurveyResponse => ({ ...base, id, createdAt, ...extra });
+
+describe('dates and edges', () => {
+  it('buckets by Vancouver day, with empty days as 0', () => {
+    // B.C. is UTC-7 year-round since 2026-11-01, so 06:30Z is still the night before.
+    const days = answerDays([at('a', '2026-11-05T06:30:00Z'), at('b', '2026-11-05T09:00:00Z')], '2026-11-03', '2026-11-05');
+    expect(days).toEqual([
+      { day: '2026-11-03', count: 0 },
+      { day: '2026-11-04', count: 1 },
+      { day: '2026-11-05', count: 1 },
+    ]);
+  });
+  it('"new" is first used in the last 7 Vancouver days, not before', () => {
+    const t = (iso: string) => rankThemes([at('x', iso, { themes: ['Z'] })], [], new Map(), new Date('2026-11-12T20:00:00Z'))[0].isNew;
+    expect(t('2026-11-06T20:00:00Z')).toBe(true); // 6 days ago
+    expect(t('2026-11-05T20:00:00Z')).toBe(false); // 7 days ago
+  });
+  it('keeps U11+ read-only answers off the calls board', () => {
+    const b = callBoard([at('ro', '2026-11-01T00:00:00Z', { wantsCall: true, callStatus: 'to_book', readOnly: true })]);
+    expect(b.columns.every((c) => c.rows.length === 0)).toBe(true);
+  });
+  it('handles no data', () => {
+    expect(answersFunnel([], []).totalFallOff).toBe(0);
+    expect(rankThemes([], [], new Map(), now)).toEqual([]);
+    expect(callBoard([]).columns.map((c) => c.rows.length)).toEqual([0, 0, 0]);
+  });
 });

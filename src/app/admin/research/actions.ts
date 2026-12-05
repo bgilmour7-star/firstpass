@@ -14,6 +14,7 @@ const ID = /^[0-9a-z-]{3,64}$/i;
 const SAVE_FAILED = 'Couldn’t save. Try again.';
 
 function done(paths: string[]): ActionResult {
+  if (paths.includes('/admin/research')) paths = [...paths, '/admin/research/calls', '/admin/research/themes'];
   paths.forEach((p) => revalidatePath(p));
   return { ok: true };
 }

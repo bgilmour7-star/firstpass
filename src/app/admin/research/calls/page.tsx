@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { requireAnalytics } from '@/lib/auth';
 import { CALL_TIMES, labelOf } from '@/lib/discovery/schema';
 import { callBoard } from '@/lib/discovery/research';
-import { displayName } from '@/lib/discovery/summary';
 import { ResponseActions } from '../controls';
 import { MigrationMissing, loadDiscovery, shortDay } from '../load';
 
@@ -48,7 +47,7 @@ export default async function CallsPage() {
                     <li key={r.id} className="flex flex-col gap-2 rounded-xl border border-border-100 p-4">
                       <span className="text-[13px] text-ink-200">
                         <span className="font-mono">{shortDay(r.createdAt)}</span> ·{' '}
-                        {p ? <Link href={`/admin/coaches/${p.code}`} className="text-rink-100 hover:underline">{displayName(p)}</Link> : 'Unknown'}
+                        {p ? <Link href={`/admin/coaches/${p.code}`} className="font-mono text-rink-100 hover:underline">{p.code}</Link> : 'Unknown'}
                       </span>
                       <span className="text-[13px] text-ink-200">{[r.callTimes.map((t) => labelOf(CALL_TIMES, t)).filter(Boolean).join(', ') || 'Any time', r.phone ?? 'email'].join(' · ')}</span>
                       {!r.readOnly && <ResponseActions id={r.id} wantsCall={r.wantsCall} callStatus={r.callStatus} giftCard={r.giftCard} />}
