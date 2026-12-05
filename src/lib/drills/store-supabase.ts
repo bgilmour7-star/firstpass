@@ -2,6 +2,7 @@ import 'server-only';
 import { supabaseServer } from '../supabase/server';
 import { drillSchema, levelCount, type DiagramRequest, type Drill, type ReviewNote, type Status } from './schema';
 import type { DrillDetail, DrillStore, DrillSummary } from './store';
+import { facetsOf } from './facets';
 
 // Supabase store. Queries run as the signed-in user, so RLS (admins only) applies to each one.
 // `actor` is the user id; the database records it as updated_by / created_by.
@@ -33,6 +34,7 @@ export class SupabaseDrillStore implements DrillStore {
       levelCount: levelCount(d),
         minutes: d.minutes,
         diagram: d.diagram,
+        facets: facetsOf(d),
         openRequests: (open ?? []).filter((o) => o.drill_id === d.id).length,
         updatedAt: r.updated_at,
       };
