@@ -26,9 +26,3 @@ export function nextTarget(now: number | null, target: number | null, dir: 1 | -
   if (target == null) return min;
   return Math.min(MAX, Math.max(min, Math.round((target + dir * STEP) / STEP) * STEP));
 }
-
-/** The team's last practice still ahead in its calendar feed (YYYY-MM-DD), or '' when there is none. Never a guessed date. */
-export function seasonEndFromCalendar(ice: { date: string; kind: string; cancelled: boolean; ignored: boolean }[], today: string): string {
-  const dates = ice.filter((e) => e.kind === 'practice' && !e.cancelled && !e.ignored && e.date > today).map((e) => e.date);
-  return dates.sort().at(-1) ?? '';
-}

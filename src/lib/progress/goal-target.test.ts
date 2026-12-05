@@ -27,15 +27,3 @@ describe('goal targets', () => {
     expect(nextTarget(3, null, 1)).toBe(3.5);
   });
 });
-
-import { seasonEndFromCalendar } from './goal-target';
-describe('season end from the calendar', () => {
-  const e = (date: string, kind = 'practice', cancelled = false, ignored = false) => ({ date, kind, cancelled, ignored });
-  it('is the last practice ahead, skipping games, cancelled and ignored ones', () => {
-    expect(seasonEndFromCalendar([e('2026-12-10'), e('2027-03-12'), e('2027-03-20', 'game'), e('2027-03-25', 'practice', true), e('2027-04-01', 'practice', false, true)], '2026-12-04')).toBe('2027-03-12');
-  });
-  it('is empty with no calendar or nothing ahead, never a guess', () => {
-    expect(seasonEndFromCalendar([], '2026-12-04')).toBe('');
-    expect(seasonEndFromCalendar([e('2026-11-01')], '2026-12-04')).toBe('');
-  });
-});

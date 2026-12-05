@@ -95,7 +95,7 @@ Acceptance:
 Out of scope: billing (stub `plan`, `price_cents`, `currency='CAD'` only).
 
 ### 2.2 Season and practice slots
-- [ ] Season dates (date picker with presets), practice slots (day, time, length, ice: half / full / it changes). *Confirm:* looks replaced by the calendar link (decision 0005), which brings in ice times, plus Team settings for ice and practice length; there is no season-dates picker.
+- [x] Season dates (#145): Team settings → Season. Start and end follow the first and last practice in the calendar feed; the head coach can type either date (`teams.season_start`, `season_end`, migration `20261208000000_season_dates.sql`). New goals start with the season's end date. Practice slots (day, time, length, ice) come from the calendar link and Team settings → Practices and ice.
 - [x] Calendar import from an iCal link (decision 0005, 2026-10-14): Team page link; Plans shows ice times with Plan it / Not ours; games left out unless planned anyway; the other team read from the event name; moved ice times move their plans. **Brett: run `supabase/migrations/20261016000000_calendar.sql`.**
 - [ ] Re-check the link daily (Vercel cron). For now it's re-read when a coach opens Plans, at most hourly. (#129)
 

@@ -3,6 +3,7 @@ import { requireTeam } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
 import { weeklySlots } from '@/lib/plans/team-summary';
 import { todayLocal } from '@/lib/calendar/sync';
+import { seasonDates } from '@/lib/plans/season-dates';
 import { levelSetFor } from '@/lib/progress/levels';
 import { getProgressStore } from '@/lib/progress/store';
 import { TeamSettings } from '../settings';
@@ -34,6 +35,8 @@ export default async function TeamSettingsPage({ searchParams }: { searchParams:
       origin={origin}
       calendar={cal ? { url: cal.url, syncedAt: cal.syncedAt } : null}
       slots={weeklySlots(ice, today)}
+      season={seasonDates(team, ice)}
+      today={today}
       icePractices={ice.filter((x) => x.kind === 'practice' && !x.cancelled && x.date >= today).length}
       initialEdit={edit ?? null}
     />
