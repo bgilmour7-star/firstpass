@@ -32,7 +32,7 @@ export function StatusSelect({ id, email, status }: { id: string; email: string;
             }
           });
         }}
-        className="min-h-9 rounded-lg border border-border-200 bg-surface-100 px-2 text-sm text-ink-100"
+        className="min-h-11 rounded-lg border border-border-200 bg-surface-100 px-2 text-sm text-ink-100"
       >
         {WAITLIST_STATUSES.map((s) => (
           <option key={s} value={s}>

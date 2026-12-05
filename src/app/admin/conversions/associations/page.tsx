@@ -2,7 +2,7 @@ import { requireAnalytics } from '@/lib/auth';
 import { getSiteStore } from '@/lib/site/store';
 import type { WaitlistEntry } from '@/lib/site/schema';
 import { vanDay } from '@/lib/site/summary';
-import { StatusSelect } from '../../leads/status-select';
+import { StatusSelect } from './status-select';
 import { shortDay, td, th } from '../parts';
 
 export const dynamic = 'force-dynamic';

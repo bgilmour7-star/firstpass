@@ -252,7 +252,7 @@ function Nav({
   const row = 'relative grid h-11 grid-cols-[24px_minmax(0,1fr)] items-center gap-3 whitespace-nowrap rounded-[10px] px-[10px] text-[15px]';
   const link = (href: string, label: string, icon: React.ReactNode, sub?: string, badge = 0, also: string[] = []) => {
     // /team/new is Create a team and /team/settings has its own item, not Home.
-    // also: sibling pages that live under this item (Survey under Leads, Send under Emails).
+    // also: sibling pages that live under this item (Send under Emails).
     const on = [href, ...also].some((h) => path === h || path.startsWith(h + '/')) && !(href === '/team' && (path === '/team/new' || path.startsWith('/team/settings')));
     return (
       <Link key={href} href={href} onClick={onNavigate} aria-current={on ? 'page' : undefined} aria-label={expanded ? (badge ? `${label}, ${badge} waiting` : undefined) : sub ? `${label}, ${sub}` : badge ? `${label}, ${badge} waiting` : label} className={`${row} isolate ${sub ? 'h-[52px]' : ''} ${on ? 'bg-ink-100 text-surface-100' : 'text-ink-100 hover:bg-surface-300'}`}>
@@ -332,9 +332,8 @@ function Nav({
             {analytics && (
               <>
                 {link('/admin/analytics', 'Analytics', <Icon d="M4 20h16M6 16l4-5 3 3 5-7" />)}
-                {link('/admin/leads', 'Leads', <Icon d="M4 5h16l-6 7.5V19l-4 1.5v-8L4 5Z" />, undefined, 0, ['/admin/survey'])}
                 {link('/admin/conversions', 'Conversions', <Icon d="M5 20V11M12 20V4M19 20v-6" />)}
-                {link('/admin/coaches', 'Coaches', <Icon d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.6 3 5.2" />)}
+                {link('/admin/research', 'Research', <Icon d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20" />)}
                 {link('/admin/emails', 'Emails', <Icon d="M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7" />, undefined, 0, ['/admin/send'])}
               </>
             )}

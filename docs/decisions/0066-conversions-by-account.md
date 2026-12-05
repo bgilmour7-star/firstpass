@@ -14,3 +14,9 @@ Admin → Conversions follows each account through make an account → make or j
 ## Limits
 - Same limits as 0052: same day, same browser; older accounts show as Not traced.
 - Numbers are tiny. Always read the counts beside the percentages.
+
+## Admin pages
+- Admin → Conversions (Accounts, Teams, Associations tabs) replaces Coaches and Leads. `/admin/coaches` redirects to it; a person's own page, `/admin/coaches/<code>`, stays.
+- Survey is renamed Research (`/admin/research`). `/admin/survey`, `/admin/leads` and `/admin/waitlist` redirect.
+- The old coach waitlist is no longer shown (its rows stay in the database and in Research as people). Association asks stay email-only, with the status control now under Associations.
+- Admin → Analytics keeps its "Teams and coaches" block for now; Conversions covers the same ground and the block can go once Brett is happy with it.

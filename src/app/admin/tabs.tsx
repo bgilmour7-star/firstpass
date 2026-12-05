@@ -4,17 +4,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 // Admin pages each have their own item in the left nav, under the Admin heading (decision 0050).
-// Conversions has Accounts, Teams and Associations. Two others pair with a sibling page, shown as tabs at the top: Leads with Survey (the waitlist
-// survey's answers), and Emails with Send. The other pages have no tabs.
+// Two of them pair with sibling pages, shown as tabs at the top: Conversions (Accounts, Teams, Associations) and Emails with Send.
+// The other pages have no tabs.
 const GROUPS = [
   [
     { href: '/admin/conversions', label: 'Accounts', exact: true },
     { href: '/admin/conversions/teams', label: 'Teams' },
     { href: '/admin/conversions/associations', label: 'Associations' },
-  ],
-  [
-    { href: '/admin/leads', label: 'Leads' },
-    { href: '/admin/survey', label: 'Survey' },
   ],
   [
     { href: '/admin/emails', label: 'All emails' },

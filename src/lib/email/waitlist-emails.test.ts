@@ -9,6 +9,8 @@ describe('waitlist emails', () => {
     expect(e.html).not.toContain('<b>&</b>');
     expect(e.text).toContain('U5–U9 teams: 14');
     expect(e.text).toContain('Came from: invite');
+    expect(e.text).toContain('/admin/conversions/associations');
+    expect(e.html).toContain('/admin/conversions/associations');
     expect(waitlistAlertEmail({ kind: 'coach', email: 'k@x.ca', ageGroup: 'U7', orgName: null, teamCount: null, source: null }, false).subject).toBe('Asked again: coach');
   });
 });

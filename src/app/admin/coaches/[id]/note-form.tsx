@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { NOTE_KINDS, NOTE_KIND_LABEL, NO_KIDS, type NoteKind } from '@/lib/discovery/schema';
-import { addNote } from '../../survey/actions';
+import { addNote } from '../../research/actions';
 
 // Add a note (canvas A2): where it came from, then their words. Themes are tagged by the daily task.
 export function NoteForm({ personId }: { personId: string }) {
