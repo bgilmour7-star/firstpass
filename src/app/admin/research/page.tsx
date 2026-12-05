@@ -2,6 +2,10 @@ import Link from 'next/link';
 import { requireAnalytics } from '@/lib/auth';
 import { CALL_TIMES, labelOf } from '@/lib/discovery/schema';
 import { FILTERS, describe, displayName, matches, surveySummary, type Count, type FilterId } from '@/lib/discovery/summary';
+import { vanDay } from '@/lib/site/summary';
+import { answerDays, answersFunnel } from '@/lib/discovery/research';
+import { Summary } from '../conversions/parts';
+import { ResearchFunnel } from './funnel';
 import { ResponseActions, Themes } from './controls';
 import { MigrationMissing, loadDiscovery, shortDay } from './load';
 
@@ -18,6 +22,11 @@ export default async function SurveyPage({ searchParams }: { searchParams: Promi
   const byId = new Map(people.map((p) => [p.id, p]));
   // Hardest part first: answers with one come before those without, newest first within each.
   const shown = responses.filter((r) => matches(r, filter, theme)).sort((a, b) => Number(Boolean(b.hardestPart)) - Number(Boolean(a.hardestPart)) || b.createdAt.localeCompare(a.createdAt));
+  const funnel = answersFunnel(people, responses);
+  const to = vanDay(new Date());
+  const from = vanDay(new Date(Date.now() - 29 * 86_400_000));
+  const days = answerDays(responses, from, to);
+  const lastPeriod = days.reduce((n, d) => n + d.count, 0);
   const since = responses.length ? shortDay(responses[responses.length - 1].createdAt) : null;
   const href = (f: FilterId, t?: string | null) => {
     const q = new URLSearchParams();
@@ -46,6 +55,10 @@ export default async function SurveyPage({ searchParams }: { searchParams: Promi
           </p>
         </div>
         {missing && <MigrationMissing />}
+
+        <Summary funnel={funnel} noun="people asked" made="Answers" delta={null} days={days} from={from} to={to} />
+        <ResearchFunnel funnel={funnel} />
+        <p className="-mt-3 text-[13px] text-ink-200">{lastPeriod} answer{lastPeriod === 1 ? '' : 's'} in the last 30 days.</p>
 
         <ul aria-label="Headline numbers" className="grid grid-cols-2 gap-6 border-y border-border-100 py-[18px] sm:grid-cols-4">
           <Stat n={s.answers} label={`answers, from ${s.signups} sign-up${s.signups === 1 ? '' : 's'}`} />
