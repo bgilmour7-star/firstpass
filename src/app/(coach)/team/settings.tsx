@@ -267,7 +267,7 @@ function SeasonEditor({ team, season, today, onChange }: { team: Team; season: S
         <label htmlFor={id} className="text-sm font-semibold">
           {label}
         </label>
-        <input id={id} type="date" className={field} value={typed ?? ''} min={key === 'seasonEnd' ? (team.seasonStart ?? undefined) : undefined} max={key === 'seasonStart' ? (team.seasonEnd ?? undefined) : undefined} onChange={(e) => onChange({ ...team, [key]: e.target.value || null })} />
+        <input id={id} type="date" className={field} value={typed ?? ''} min={key === 'seasonEnd' ? (team.seasonStart ?? season.calendarStart ?? undefined) : undefined} max={key === 'seasonStart' ? (team.seasonEnd ?? season.calendarEnd ?? undefined) : undefined} onChange={(e) => onChange({ ...team, [key]: e.target.value || null })} />
         <span className="flex flex-wrap items-center gap-x-3 text-[13px] text-ink-200">
           {typed ? (
             <>

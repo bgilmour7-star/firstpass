@@ -46,6 +46,17 @@ export function checkSeason(start: string | null, end: string | null): string | 
   return null;
 }
 
+/** The same check on the dates that will actually apply: a typed end can't land before the calendar's start, nor a typed start after the calendar's end. */
+export function checkEffectiveSeason(start: string | null, end: string | null, ice: Ice[]): string | null {
+  const bad = checkSeason(start, end);
+  if (bad) return bad;
+  const s = seasonDates({ seasonStart: start, seasonEnd: end }, ice);
+  if (s.start && s.end && s.end.date < s.start.date) {
+    return `The season can’t end before it starts. ${start && !end ? `Your calendar ends ${s.end.date}.` : end && !start ? `Your calendar starts ${s.start.date}.` : ''}`.trim();
+  }
+  return null;
+}
+
 /** "Oct 8" in the team's own calendar, with the year when it isn't this one. */
 export function dayLabel(date: string, today: string): string {
   const d = new Date(date + 'T12:00:00Z');

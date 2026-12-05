@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calendarSeason, checkSeason, dayLabel, goalDefaultDate, seasonDates } from './season-dates';
+import { calendarSeason, checkEffectiveSeason, checkSeason, dayLabel, goalDefaultDate, seasonDates } from './season-dates';
 
 const ice = (date: string, kind = 'practice', extra: Partial<{ cancelled: boolean; ignored: boolean }> = {}) => ({ date, kind, cancelled: false, ignored: false, ...extra });
 const none = { seasonStart: null, seasonEnd: null };
@@ -70,6 +70,23 @@ describe('checkSeason', () => {
     expect(checkSeason('2027-03-31', '2026-10-01')).toMatch(/before it starts/);
     expect(checkSeason('2026-13-40', null)).toMatch(/start/);
     expect(checkSeason(null, 'soon')).toMatch(/end/);
+  });
+});
+
+describe('checkEffectiveSeason', () => {
+  const feed = [ice('2026-10-08'), ice('2027-03-25')];
+  it('accepts dates that sit inside or around the calendar', () => {
+    expect(checkEffectiveSeason(null, null, feed)).toBeNull();
+    expect(checkEffectiveSeason(null, '2027-04-10', feed)).toBeNull();
+    expect(checkEffectiveSeason('2026-09-15', null, feed)).toBeNull();
+  });
+  it('refuses a typed end before the calendar start, and a typed start after the calendar end', () => {
+    expect(checkEffectiveSeason(null, '2026-09-01', feed)).toMatch(/before it starts.*starts 2026-10-08/);
+    expect(checkEffectiveSeason('2027-05-01', null, feed)).toMatch(/before it starts.*ends 2027-03-25/);
+  });
+  it('still catches two typed dates in the wrong order, and needs no feed', () => {
+    expect(checkEffectiveSeason('2027-03-31', '2026-10-01', [])).toMatch(/before it starts/);
+    expect(checkEffectiveSeason(null, '2026-09-01', [])).toBeNull();
   });
 });
 
