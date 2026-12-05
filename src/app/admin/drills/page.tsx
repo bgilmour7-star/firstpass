@@ -6,12 +6,18 @@ import { Rink } from '@/components/ds';
 import { getRequestStore } from '@/lib/requests/store';
 import { isOpen } from '@/lib/requests/schema';
 import { ReviewSearch } from './search';
+import { parseFilters } from '@/lib/drills/review-filters';
+import { withOpenRequests } from '@/lib/drills/facets';
 
 export const dynamic = 'force-dynamic';
 
 // The review queue: drills that need a person first, then the rest by status.
-export default async function DrillQueue({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
-  const { status, q } = await searchParams;
+export default async function DrillQueue({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const one = (k: string) => (typeof params[k] === 'string' ? (params[k] as string) : null);
+  const status = one('status');
+  const q = one('q');
+  const initialFilters = parseFilters(one);
   const filter = STATUSES.includes(status as Status) ? (status as Status) : null;
   const [all, requests] = await Promise.all([(await getDrillStore()).list(), getRequestStore().then((r) => r.all()).catch(() => [])]);
   const names = new Map(all.map((d) => [d.id, d.funName]));
@@ -74,14 +80,12 @@ export default async function DrillQueue({ searchParams }: { searchParams: Promi
       <ReviewSearch
         initialQ={q ?? ''}
         tab={filter ? STATUS_LABEL[filter] : null}
-        tabs={
-          <nav aria-label="Filter by status" className="-mx-1 flex gap-1 overflow-x-auto px-1">
-            <FilterTab href="/admin/drills" on={!filter} label="All" count={all.length - counts.archived} />
-            {STATUSES.filter((s) => s !== 'archived' || counts.archived > 0).map((s) => (
-              <FilterTab key={s} href={`/admin/drills?status=${s}`} on={filter === s} label={STATUS_LABEL[s]} count={counts[s]} />
-            ))}
-          </nav>
-        }
+        initialFilters={initialFilters}
+        status={filter}
+        tabs={[
+          { label: 'All', status: null, count: all.length - counts.archived, on: !filter },
+          ...STATUSES.filter((s) => s !== 'archived' || counts.archived > 0).map((s) => ({ label: STATUS_LABEL[s], status: s, count: counts[s], on: filter === s })),
+        ]}
         empty={
           <p className="rounded-md border border-dashed border-border-100 p-8 text-center text-sm text-ink-200">
             No drills here. {filter ? 'Try another status.' : 'Add drill files to content/drills and run the seed script.'}
@@ -91,6 +95,7 @@ export default async function DrillQueue({ searchParams }: { searchParams: Promi
           id: d.id,
           funName: d.funName,
           plainName: d.plainName,
+          facets: withOpenRequests(d.facets, d.openRequests),
           card: (
             <Link
               href={`/admin/drills/${d.id}`}
@@ -117,18 +122,5 @@ export default async function DrillQueue({ searchParams }: { searchParams: Promi
         }))}
       />
     </div>
-  );
-}
-
-function FilterTab({ href, on, label, count }: { href: string; on: boolean; label: string; count: number }) {
-  return (
-    <Link
-      href={href}
-      aria-current={on ? 'page' : undefined}
-      className={`inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-sm ${on ? 'bg-ink-100 text-surface-100' : 'text-ink-100 hover:bg-surface-200'}`}
-    >
-      {label}
-      <span className="font-mono text-xs opacity-75">{count}</span>
-    </Link>
   );
 }

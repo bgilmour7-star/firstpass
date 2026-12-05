@@ -1,5 +1,6 @@
 import 'server-only';
 import type { DiagramRequest, Drill, ReviewNote, Status } from './schema';
+import type { DrillFacets } from './facets';
 
 // The one seam between the review screens and where drills are stored.
 // Production uses Supabase (Postgres + RLS). Local development without Supabase
@@ -16,6 +17,8 @@ export type DrillSummary = {
   minutes: number;
   diagram: Drill['diagram'];
   openRequests: number;
+  /** What the review list filters on, worked out once per drill. */
+  facets: DrillFacets;
   updatedAt: string | null;
 };
 

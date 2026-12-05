@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { drillSchema, levelCount, type DiagramRequest, type Drill, type ReviewNote, type Status } from './schema';
 import type { DrillDetail, DrillStore, DrillSummary } from './store';
+import { facetsOf } from './facets';
 
 // Local development store: drills live in content/drills/*.json (the same files the
 // Supabase seed uses), review activity in .local/review.json (git-ignored).
@@ -52,6 +53,7 @@ export class LocalDrillStore implements DrillStore {
       levelCount: levelCount(d),
       minutes: d.minutes,
       diagram: d.diagram,
+      facets: facetsOf(d),
       openRequests: state.requests.filter((r) => r.drillId === d.id && !r.resolvedAt).length,
       updatedAt: state.meta[d.id]?.updatedAt ?? null,
     }));
