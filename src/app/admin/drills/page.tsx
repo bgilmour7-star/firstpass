@@ -114,8 +114,7 @@ export default async function DrillQueue({ searchParams }: { searchParams: Promi
                   <DiagramFlag count={d.openRequests} />
                 </span>
                 <span className="text-xs text-ink-200">
-                  {d.groupModel === 'basic' && d.levelCount > 1 ? `Together · ${d.levelCount} levels` : GROUP_MODEL_LABEL[d.groupModel]} · Ages 
-                  {tags.ages.join(', ')}
+                  {d.groupModel === 'basic' && d.levelCount > 1 ? `Together · ${d.levelCount} levels` : GROUP_MODEL_LABEL[d.groupModel]}{tags.ages.length > 0 && ` · Ages ${tags.ages.join(', ')}`}
                 </span>
                 {tags.groups.length > 0 ? (
                   <span className="flex flex-wrap gap-1 pt-0.5">
