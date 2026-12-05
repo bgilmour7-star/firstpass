@@ -14,7 +14,7 @@ export const WAITLIST_STATUS_LABEL: Record<WaitlistStatus, string> = {
 };
 // sign_in and account_created come from the server when someone signs in (decision 0051): they mark the day's
 // visitor as a returning coach, or as a lead who just made an account.
-export const EVENTS = ['view', 'reached_form', 'form_start', 'signup', 'sign_in', 'account_created'] as const;
+export const EVENTS = ['view', 'reached_form', 'form_start', 'signup', 'sign_in', 'account_created', 'plan_view', 'plan_start'] as const;
 export const DEVICES = ['phone', 'tablet', 'desktop'] as const;
 
 export type WaitlistKind = (typeof WAITLIST_KINDS)[number];

@@ -69,7 +69,7 @@ export function InTheApp({ u, days, names, missing }: { u: Usage; days: number; 
           </h3>
           <dl className="flex flex-col text-sm">
             {[
-              ['Plans shared with parents', u.actions.share],
+              ['Plans shared', u.actions.share],
               ['Suggestions kept', u.actions.kept],
               ['Drills starred for the team', u.actions.favorite],
               ['Drills asked for', u.actions.request],

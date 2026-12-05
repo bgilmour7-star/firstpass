@@ -29,7 +29,7 @@ export function visitSource(): string | null {
  *  real browser (often a phone and a desktop size a few seconds apart) and never touch it. Input
  *  events only: a script can scroll the page (and some robots do), but it can't make a trusted tap,
  *  key or wheel. People who scroll get here through touchstart or wheel. */
-const HUMAN = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel'] as const;
+export const HUMAN = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel'] as const;
 
 export function VisitTracker() {
   useEffect(() => {

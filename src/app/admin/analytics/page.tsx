@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { requireAnalytics } from '@/lib/auth';
 import { getSiteStore, type AccountSource, type AppError, type TeamWeeks } from '@/lib/site/store';
-import { change, summarize, summarizeAccountSources, summarizeGrowth, type FunnelStep, type SourceRow, type GrowthSummary, type Summary } from '@/lib/site/summary';
+import { change, summarize, summarizeAccountSources, summarizeGrowth, summarizePlanLinks, type PlanLinkSummary, type FunnelStep, type SourceRow, type GrowthSummary, type Summary } from '@/lib/site/summary';
 import type { PageEvent, WaitlistEntry } from '@/lib/site/schema';
 import { ActivationSection, ErrorsSection, InTheApp, SectionTitle, Speed } from './app-sections';
 import { summarizeActivation } from '@/lib/site/activation';
@@ -82,6 +82,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const usage = summarizeUsage(rows, { days });
   const s = summarize(events, waitlist, { days, app: { teams: rows.teams, practices: rows.practices, accounts: growth.accounts } });
   const speed = summarizeSpeed(vitals, { days });
+  const planLinks = summarizePlanLinks(events, { days });
   const progressRows = progressRead.v;
   const progressMissing = progressRead.missing;
   const shownMonth = wanted ?? (progressRows.rounds.some((r) => r.month === monthOf(new Date())) ? monthOf(new Date()) : progressRows.months[0]);
@@ -140,6 +141,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       <Funnel s={s} />
       <AccountSources rows={acctSources.rows} total={acctSources.total} missing={sourcesMissing} />
       <Pages s={s} />
+      <PlanLinks p={planLinks} days={days} />
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-x-14 gap-y-10">
         <Channels s={s} />
@@ -687,6 +689,35 @@ function TeamsAndCoaches({ g, days, missing }: { g: GrowthSummary; days: number;
             </table>
           </details>
         </>
+      )}
+    </section>
+  );
+}
+
+// Shared plan links (the Share button): a head coach sends a plan into the team chat, so this is how many people
+// outside the app saw one and how many went on. Counted apart from the landing page's visits.
+function PlanLinks({ p, days }: { p: PlanLinkSummary; days: number }) {
+  const prev = `vs previous ${days} days`;
+  const tiles = [
+    { label: 'Opened a plan link', value: p.viewers.now, delta: change(p.viewers.now, p.viewers.before, 'count') },
+    { label: 'Tapped “Plan your first practice”', value: p.tapped.now, delta: change(p.tapped.now, p.tapped.before, 'count') },
+    { label: 'Made an account the same day', value: p.accounts.now, delta: change(p.accounts.now, p.accounts.before, 'count') },
+  ];
+  return (
+    <section aria-labelledby="plan-links" className="flex flex-col gap-4">
+      <SectionTitle id="plan-links" title="Shared plan links" sub="People who opened a plan a coach shared, who aren’t signed in. Counted without cookies, never with the link itself." />
+      {p.viewers.now + p.viewers.before + p.tapped.now + p.accounts.now === 0 ? (
+        <p className="text-sm text-ink-200">No opens yet. Counting starts once 20261209020000_plan_link_events.sql has run.</p>
+      ) : (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-6">
+          {tiles.map((t) => (
+            <div key={t.label} className="flex flex-col gap-1.5">
+              <span className="text-sm text-ink-200">{t.label}</span>
+              <span className="font-mono text-[32px] font-medium leading-none">{t.value}</span>
+              <span className="text-[13px] text-ink-200">{t.delta ? `${t.delta} ` : ''}{prev}</span>
+            </div>
+          ))}
+        </div>
       )}
     </section>
   );

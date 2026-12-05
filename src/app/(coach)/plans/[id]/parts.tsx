@@ -10,7 +10,7 @@ import { EMPTY, blockMinutes, countWith, filterDrills, widenOptions, type Drawer
 import type { Favorite } from '@/lib/app/store';
 import { StarIcon, starredBy } from '@/components/favorite-button';
 import type { DrillFeedback } from '@/lib/plans/feedback';
-import { shareWithParents, stopSharing } from '../actions';
+import { sharePlan, stopSharing } from '../actions';
 
 // Small pieces of the plan builder: icons, menus, steppers, the drill drawer, sharing and
 // the "Who's here today" dialog.
@@ -478,7 +478,7 @@ export function ShareControl({ practiceId, initial, compact, labelled }: { pract
     setOpen((o) => !o);
     if (!share)
       start(async () => {
-        const r = await shareWithParents(practiceId);
+        const r = await sharePlan(practiceId);
         if (r.ok) setShare({ token: r.token, expiresAt: r.expiresAt });
       });
   };
@@ -490,19 +490,19 @@ export function ShareControl({ practiceId, initial, compact, labelled }: { pract
           Share
         </button>
       ) : (
-        <button type="button" aria-expanded={open} aria-label="Share" title="Share with parents" onClick={toggle} className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border-100 px-3.5 text-sm font-medium hover:bg-surface-200">
+        <button type="button" aria-expanded={open} aria-label="Share" title="Share this plan" onClick={toggle} className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border-100 px-3.5 text-sm font-medium hover:bg-surface-200">
           {Icon.share(16)} <span className={labelled ? '' : 'hidden lg:inline'}>Share</span>
         </button>
       )}
       {open && (
         <div className={`absolute z-40 flex w-[min(92vw,380px)] flex-col gap-2 rounded-md border border-border-100 bg-surface-100 p-3 text-left shadow-lg ${compact ? 'bottom-full right-[-60px] mb-3' : labelled ? 'max-lg:fixed max-lg:inset-x-4 max-lg:top-20 max-lg:w-auto lg:right-0 lg:mt-2' : 'right-0 mt-2'}`}>
-          <b className="text-sm">Share with parents</b>
+          <b className="text-sm">Share this plan</b>
           {pending || !share ? (
             <p className="text-sm text-ink-200">Making a link…</p>
           ) : (
             <>
-              <p className="text-sm">Anyone with this link sees the plan: no sign-in, no names. It stops working on {new Date(share.expiresAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}.</p>
-              <input readOnly aria-label="Parent link" value={url} onFocus={(e) => e.currentTarget.select()} className={`${input} w-full font-mono text-xs`} />
+              <p className="text-sm">For parents and co-coaches. Anyone with this link sees the full plan: no sign-in, no names. It stops working on {new Date(share.expiresAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}.</p>
+              <input readOnly aria-label="Plan link" value={url} onFocus={(e) => e.currentTarget.select()} className={`${input} w-full font-mono text-xs`} />
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -515,10 +515,22 @@ export function ShareControl({ practiceId, initial, compact, labelled }: { pract
                       setCopied(false);
                     }
                   }}
-                  className="min-h-9 rounded-full bg-rink-100 px-3 text-sm font-medium text-surface-100"
+                  className="min-h-11 rounded-full bg-rink-100 px-3 text-sm font-medium text-surface-100"
                 >
                   {copied ? 'Copied' : 'Copy link'}
                 </button>
+                {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      // The phone's own share sheet: straight into the team chat. Cancelling it is fine.
+                      navigator.share({ title: 'Practice plan', text: 'Practice plan:', url }).catch(() => undefined);
+                    }}
+                    className="min-h-11 rounded-full border border-border-200 bg-surface-100 px-3 text-sm font-medium hover:bg-surface-300"
+                  >
+                    Send to chat
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() =>
