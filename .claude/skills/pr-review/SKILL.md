@@ -1,13 +1,14 @@
 ---
 name: pr-review
-description: Review a Firstpass pull request before Brett merges it. Checks it against the repo's rules (RLS and auth, no child data, migrations safe to run twice with the SQL in the PR, secrets, email registry, UX patterns), runs the checks, looks at the screens, and posts a verdict on the PR. Use for "review PR #n", before asking Brett to merge, and for any PR that touches the database, sign-in or emails.
+description: Review a Firstpass pull request before it merges. Checks it against the repo's rules (RLS and auth, no child data, migrations safe to run twice with the SQL in the PR, secrets, email registry, UX patterns), runs the checks, looks at the screens, and posts a verdict on the PR. Use for "review PR #n", before asking Brett to merge, and for any PR that touches the database, sign-in or emails.
 ---
 
 # Reviewing a Firstpass pull request
 
-Brett merges. Your job is to tell him, on the PR, whether it is safe to merge and what he should look
-at. You never merge, approve on his behalf, or push fixes to the branch during a review: you report.
-If the author asks you afterwards to fix what you found, that is a separate task.
+The author Claude merges once this review says **Ready to merge** (CLAUDE.md, Shared conventions). Your job is to
+tell the author and Brett, on the PR, whether it is safe to merge and what to look at. The reviewer never merges,
+approves, or pushes fixes to the branch during a review: you report, the author fixes and merges. Anything only
+Brett can do (a `needs-brett` step) is still his; say so in the review.
 
 ## Who reviews
 
@@ -188,7 +189,8 @@ The verdict:
 - **Don't merge**: any blocker. Blockers are things that would break production, leak data, lose
   data, or leave the database out of step with the code, plus any failing check.
 
-Leave a section out when it's empty. Keep it short; Brett reads it on his phone.
+Leave a section out when it's empty. Keep it short; Brett may read it on his phone.
 
-Then tell Brett in the conversation: the verdict line, the blockers if any, and that the review is on
-the PR. If it's Ready to merge, he can merge on GitHub or say "merge it".
+Then report in the conversation: the verdict line, the blockers if any, and that the review is on the PR.
+If it's Ready to merge, the author merges it and tells Brett what merged; Brett only needs to step in for a
+`needs-brett` item or a Don't merge.
