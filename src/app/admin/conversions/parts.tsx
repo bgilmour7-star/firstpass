@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { PRESETS, hrefFor, type Params } from '@/lib/conversions/params';
 import type { Funnel } from '@/lib/conversions/summary';
-import { shortDay as shortTime } from '../survey/load';
+import { shortDay as shortTime } from '../research/load';
 
 /** A YYYY-MM-DD day as “Nov 16”. Noon UTC, so the Vancouver zone can't push it back a day. */
 export const shortDay = (d: string) => shortTime(`${d}T12:00:00Z`);

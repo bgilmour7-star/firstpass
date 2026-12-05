@@ -19,7 +19,7 @@ function done(paths: string[]): ActionResult {
 }
 
 export async function setCallStatus(responseId: string, status: string): Promise<ActionResult> {
-  await requireAnalytics('/admin/survey');
+  await requireAnalytics('/admin/research');
   if (!ID.test(responseId) || !CALL_STATUSES.includes(status as CallStatus)) return { ok: false, error: SAVE_FAILED };
   try {
     await (await getDiscoveryStore()).setCallStatus(responseId, status as CallStatus);
@@ -27,11 +27,11 @@ export async function setCallStatus(responseId: string, status: string): Promise
     logError('[survey] call status failed:', e instanceof Error ? e.message : e);
     return { ok: false, error: SAVE_FAILED };
   }
-  return done(['/admin/survey', '/admin/coaches']);
+  return done(['/admin/research', '/admin/coaches']);
 }
 
 export async function setGiftCard(responseId: string, card: string): Promise<ActionResult> {
-  await requireAnalytics('/admin/survey');
+  await requireAnalytics('/admin/research');
   if (!ID.test(responseId) || !GIFT_CARDS.includes(card as GiftCard)) return { ok: false, error: SAVE_FAILED };
   try {
     await (await getDiscoveryStore()).setGiftCard(responseId, card as GiftCard);
@@ -39,12 +39,12 @@ export async function setGiftCard(responseId: string, card: string): Promise<Act
     logError('[survey] gift card failed:', e instanceof Error ? e.message : e);
     return { ok: false, error: SAVE_FAILED };
   }
-  return done(['/admin/survey', '/admin/coaches']);
+  return done(['/admin/research', '/admin/coaches']);
 }
 
 /** Themes typed by Brett, comma separated. Trimmed, deduplicated, at most 8. */
 export async function setThemes(kind: 'response' | 'note', id: string, raw: string): Promise<ActionResult> {
-  await requireAnalytics('/admin/survey');
+  await requireAnalytics('/admin/research');
   if ((kind !== 'response' && kind !== 'note') || !ID.test(id)) return { ok: false, error: SAVE_FAILED };
   const themes = [...new Set(raw.split(',').map((t) => t.trim().replace(/\s+/g, ' ').slice(0, 80)).filter(Boolean))].slice(0, 8);
   try {
@@ -53,7 +53,7 @@ export async function setThemes(kind: 'response' | 'note', id: string, raw: stri
     logError('[survey] themes failed:', e instanceof Error ? e.message : e);
     return { ok: false, error: SAVE_FAILED };
   }
-  return done(['/admin/survey', '/admin/coaches']);
+  return done(['/admin/research', '/admin/coaches']);
 }
 
 export async function addNote(personId: string, kind: string, body: string): Promise<ActionResult> {
@@ -70,5 +70,5 @@ export async function addNote(personId: string, kind: string, body: string): Pro
   }
   // Coach pages are addressed by code (c-0101), so refresh them all rather than one id.
   revalidatePath('/admin/coaches/[id]', 'page');
-  return done(['/admin/coaches', '/admin/survey']);
+  return done(['/admin/coaches', '/admin/research']);
 }

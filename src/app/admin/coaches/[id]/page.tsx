@@ -5,8 +5,8 @@ import { SITE } from '@/lib/email/layout';
 import { getDiscoveryStore } from '@/lib/discovery/store';
 import { NOTE_KIND_LABEL, PLANNED_HOW, PLANNED_WHEN, labelOf, type SurveyResponse } from '@/lib/discovery/schema';
 import { describe, displayName, repoPath } from '@/lib/discovery/summary';
-import { MigrationMissing, loadDiscovery, shortDay } from '../../survey/load';
-import { Themes } from '../../survey/controls';
+import { MigrationMissing, loadDiscovery, shortDay } from '../../research/load';
+import { Themes } from '../../research/controls';
 import { NoteForm } from './note-form';
 import { InternalSwitch } from './internal-switch';
 import { getConversionsStore } from '@/lib/conversions/store';
@@ -74,8 +74,8 @@ export default async function CoachPage({ params }: { params: Promise<{ id: stri
     <div className="grid gap-x-10 gap-y-8 pb-16 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="flex min-w-0 flex-col gap-6">
         <div className="flex flex-col gap-1.5">
-          <Link href="/admin/coaches" className="inline-flex min-h-8 items-center text-[13px] text-rink-100 hover:underline">
-            ← All coaches
+          <Link href="/admin/conversions" className="inline-flex min-h-11 items-center text-[13px] text-rink-100 hover:underline">
+            ← Conversions
           </Link>
           <h1 className="break-words text-[32px] font-extrabold leading-9 tracking-[-0.02em]">
             {name} <span className="font-mono text-base font-medium tracking-normal text-ink-200">{p.code}</span>

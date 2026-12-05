@@ -63,7 +63,7 @@ async function fromSupabase(url: string, key: string): Promise<Data> {
 
 function fromLocal(): Data {
   const file = join(ROOT, '.local', 'discovery.json');
-  if (!existsSync(file)) throw new Error('No Supabase variables and no .local/discovery.json. Open /admin/survey in local mode once, or set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
+  if (!existsSync(file)) throw new Error('No Supabase variables and no .local/discovery.json. Open /admin/research in local mode once, or set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
   const d = JSON.parse(readFileSync(file, 'utf8')) as Data;
   return { people: d.people, responses: d.responses, notes: d.notes, usage: d.usage, themes: d.themes };
 }

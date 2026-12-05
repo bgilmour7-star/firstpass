@@ -27,9 +27,9 @@ export function waitlistAlertEmail(i: WaitlistInput, isNew: boolean): Email {
     preheader: `${i.email} asked about Firstpass.`,
     heading: isNew ? (i.kind === 'association' ? 'New association lead' : 'New on the waitlist') : 'Asked again',
     paragraphs: [table, esc(next)],
-    button: { label: 'Open Leads', url: `${SITE}/admin/leads` },
+    button: { label: 'Open associations', url: `${SITE}/admin/conversions/associations` },
     footer: ['Sent to the Firstpass inbox for every association that asks.'],
   });
-  const text = [subject, '', ...rows.map(([k, v]) => `${k}: ${v}`), '', next, '', `Open Leads: ${SITE}/admin/leads`].join('\n');
+  const text = [subject, '', ...rows.map(([k, v]) => `${k}: ${v}`), '', next, '', `Open associations: ${SITE}/admin/conversions/associations`].join('\n');
   return { subject, html, text };
 }

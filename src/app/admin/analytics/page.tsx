@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 
 // Admin → Analytics (decision 0019; canvas "Admin · Analytics"). The landing page's visits,
 // counted without cookies, new accounts, and teams and coaches. Brett only. Association leads, with a
-// status per person, has its own tab (Leads, /admin/leads).
+// status per person, is in Admin → Conversions → Associations.
 
 const PERIODS = [7, 30] as const;
 const DAY = 86_400_000;

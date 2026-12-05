@@ -1,5 +1,5 @@
 # Decision: Admin pages get their own section in the left nav
-Status: Accepted · 2026-11-22 (Brett)
+Status: Accepted · 2026-11-22 (Brett). Amended by 0066: Conversions (with tabs) and Research replace Leads, Survey and Coaches.
 
 ## Context
 Analytics, leads, coaches and emails all sat behind one Analytics item, as a row of six tabs at the top of each page (decision 0027). Analytics is something Brett reads; leads, coaches and emails are things he works through. Mixing them hid the work pages and made Analytics look like the place for everything.
