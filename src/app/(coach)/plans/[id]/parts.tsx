@@ -515,7 +515,7 @@ export function ShareControl({ practiceId, initial, compact, labelled }: { pract
                       setCopied(false);
                     }
                   }}
-                  className="min-h-9 rounded-full bg-rink-100 px-3 text-sm font-medium text-surface-100"
+                  className="min-h-11 rounded-full bg-rink-100 px-3 text-sm font-medium text-surface-100"
                 >
                   {copied ? 'Copied' : 'Copy link'}
                 </button>
@@ -526,7 +526,7 @@ export function ShareControl({ practiceId, initial, compact, labelled }: { pract
                       // The phone's own share sheet: straight into the team chat. Cancelling it is fine.
                       navigator.share({ title: 'Practice plan', text: 'Practice plan:', url }).catch(() => undefined);
                     }}
-                    className="min-h-9 rounded-full border border-border-200 bg-surface-100 px-3 text-sm font-medium hover:bg-surface-300"
+                    className="min-h-11 rounded-full border border-border-200 bg-surface-100 px-3 text-sm font-medium hover:bg-surface-300"
                   >
                     Send to chat
                   </button>

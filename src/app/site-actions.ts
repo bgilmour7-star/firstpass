@@ -49,7 +49,8 @@ export async function track(name: EventName, path: string, source: string | null
     if (v.bot) return;
     // A signed-in coach on the site is returning, not a lead (decision 0051). Only whether, never who.
     const signedIn = await hasSession().catch(() => false);
-    await (await getSiteStore()).record({ name, path: path.slice(0, 200), ip: v.ip, agent: v.agent, source: cleanSource(source), device: v.device, region: v.region, signedIn });
+    // A plan link's path is its secret token: whatever the client sends, only "/p" is kept.
+    await (await getSiteStore()).record({ name, path: name === 'plan_view' || name === 'plan_start' ? '/p' : path.slice(0, 200), ip: v.ip, agent: v.agent, source: cleanSource(source), device: v.device, region: v.region, signedIn });
   } catch (e) {
     logError('[site] track failed:', e instanceof Error ? e.message : e);
   }
