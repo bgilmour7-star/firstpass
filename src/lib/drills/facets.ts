@@ -56,3 +56,8 @@ export function facetsOf(d: Drill): DrillFacets {
   if (!d.effort || !d.format) needs.push('no-effort-format');
   return { area, topic, skill, ages: d.ageGroups, part: d.part, groupModel: d.groupModel, effort: d.effort ?? null, format: d.format ?? null, source: sourceGroup(d.source.label), needs };
 }
+
+/** A drill with open diagram change requests also needs work. */
+export function withOpenRequests(f: DrillFacets, open: number): DrillFacets {
+  return open > 0 && !f.needs.includes("diagram") ? { ...f, needs: [...f.needs, "diagram"] } : f;
+}

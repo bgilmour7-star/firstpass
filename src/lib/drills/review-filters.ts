@@ -81,10 +81,30 @@ export function matchesFilters(d: DrillFacets, f: Filters, skip?: FilterKey): bo
   return true;
 }
 
-/** How many drills the filters leave if `key` were set to `value` (or cleared, when value is ''). */
+/** How many drills the filters leave if `key` were set to `value` (or cleared, when value is ''), as withFilter would apply it. */
 export function countWith(items: DrillFacets[], f: Filters, key: FilterKey, value: string): number {
+  const next = withFilter(f, key, value);
+  return items.filter((d) => matchesFilters(d, next)).length;
+}
+
+/** Set or clear one filter. Picking an area or group drops a group or skill that no longer sits under it; "Main only" goes when no skill filter is left. */
+export function withFilter(f: Filters, key: FilterKey, value: string): Filters {
   const next: Filters = { ...f };
   if (value) next[key] = value;
   else delete next[key];
-  return items.filter((d) => matchesFilters(d, next)).length;
+  const topicOf = (g: string) => library.topics.find((t) => t.id === g);
+  const skillTopic = (s: string) => library.skills.find((k) => k.id === s)?.topic;
+  if (next.group && next.area && topicOf(next.group)?.area !== next.area) delete next.group;
+  if (next.skill && next.group && skillTopic(next.skill) !== next.group) delete next.skill;
+  if (next.skill && next.area && !next.group && topicOf(skillTopic(next.skill) ?? "")?.area !== next.area) delete next.skill;
+  if (!next.area && !next.group && !next.skill) delete next.main;
+  return next;
+}
+
+/** When few drills match: the one active filter that would give the most drills back if it were off. */
+export function mostHidden(items: DrillFacets[], f: Filters): { key: FilterKey; count: number } | null {
+  const keys = activeKeys(f);
+  if (!keys.length) return null;
+  const best = keys.map((key) => ({ key, count: countWith(items, f, key, "") })).sort((a, b) => b.count - a.count)[0];
+  return best;
 }

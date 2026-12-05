@@ -7,6 +7,7 @@ import { getRequestStore } from '@/lib/requests/store';
 import { isOpen } from '@/lib/requests/schema';
 import { ReviewSearch } from './search';
 import { parseFilters } from '@/lib/drills/review-filters';
+import { withOpenRequests } from '@/lib/drills/facets';
 
 export const dynamic = 'force-dynamic';
 
@@ -94,7 +95,7 @@ export default async function DrillQueue({ searchParams }: { searchParams: Promi
           id: d.id,
           funName: d.funName,
           plainName: d.plainName,
-          facets: d.openRequests > 0 ? { ...d.facets, needs: [...d.facets.needs, 'diagram'] } : d.facets,
+          facets: withOpenRequests(d.facets, d.openRequests),
           card: (
             <Link
               href={`/admin/drills/${d.id}`}
@@ -123,4 +124,3 @@ export default async function DrillQueue({ searchParams }: { searchParams: Promi
     </div>
   );
 }
-

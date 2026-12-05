@@ -6,7 +6,7 @@ import { nameMatches } from '@/lib/plans/drawer';
 import { Chip } from '@/components/ui/chip';
 import { AGE_GROUPS, EFFORT_LABEL, FORMAT_LABEL, GROUP_MODEL_LABEL, PART_LABEL } from '@/lib/drills/schema';
 import type { DrillFacets } from '@/lib/drills/facets';
-import { FILTER_NAME, NEEDS_LABEL, activeKeys, countWith, filtersToQuery, matchesFilters, type FilterKey, type Filters } from '@/lib/drills/review-filters';
+import { FILTER_NAME, NEEDS_LABEL, activeKeys, countWith, filtersToQuery, matchesFilters, mostHidden, withFilter, type FilterKey, type Filters } from '@/lib/drills/review-filters';
 import { library } from '@/lib/skills/library';
 
 export type ReviewItem = { id: string; funName: string; plainName: string; facets: DrillFacets; card: React.ReactNode };
@@ -60,19 +60,11 @@ export function ReviewSearch({ items, tab, initialQ, initialFilters, status, tab
     window.history.replaceState(null, '', listHref(filters, q, status));
   }, [filters, status, q]);
 
-  function set(k: FilterKey, v: string) {
-    setFilters((f) => {
-      const next = { ...f };
-      if (v) next[k] = v;
-      else delete next[k];
-      if (!next.area && !next.group && !next.skill) delete next.main;
-      return next;
-    });
-  }
+  const set = (k: FilterKey, v: string) => setFilters((f) => withFilter(f, k, v));
 
   // When few drills match, which one filter would give the most back if it were off.
   const base = named.map((d) => d.facets);
-  const hidden = shown.length <= 2 && active.length > 0 ? active.map((k) => ({ k, n: countWith(base, filters, k, '') })).sort((a, b) => b.n - a.n)[0] : null;
+  const hidden = shown.length <= 2 ? mostHidden(base, filters) : null;
 
   return (
     <>
@@ -85,7 +77,7 @@ export function ReviewSearch({ items, tab, initialQ, initialFilters, status, tab
           onChange={(e) => setQ(e.target.value)}
           className="w-full rounded-md border border-border-100 bg-surface-100 px-3 py-2 text-[15px] leading-6 sm:max-w-sm"
         />
-        <div role="group" aria-label="Filters" className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
+        <div role="group" aria-label="Filters" className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
           {ORDER.map((k) => (
             <FilterSelect key={k} name={FILTER_NAME[k]} value={filters[k] ?? ''} groups={CHOICES[k]} count={(v) => countWith(base, filters, k, v)} onChange={(v) => set(k, v)} />
           ))}
@@ -118,11 +110,11 @@ export function ReviewSearch({ items, tab, initialQ, initialFilters, status, tab
         {(active.length > 0 || q.trim()) && items.length > 0 && (
           <p role="status" className="text-sm text-ink-200">
             {shown.length} of {items.length} {tab ? `${tab.toLowerCase()} ` : ''}drills
-            {hidden && hidden.n > shown.length && (
+            {hidden && hidden.count > shown.length && (
               <>
                 {' · '}
-                {hidden.n - shown.length} more without {FILTER_NAME[hidden.k].toLowerCase()}{' '}
-                <button type="button" onClick={() => set(hidden.k, '')} className="font-semibold text-ink-100 underline underline-offset-2">
+                {hidden.count - shown.length} more without {FILTER_NAME[hidden.key].toLowerCase()}{' '}
+                <button type="button" onClick={() => set(hidden.key, '')} className="font-semibold text-ink-100 underline underline-offset-2">
                   Turn it off
                 </button>
               </>
