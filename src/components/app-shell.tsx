@@ -333,6 +333,7 @@ function Nav({
               <>
                 {link('/admin/analytics', 'Analytics', <Icon d="M4 20h16M6 16l4-5 3 3 5-7" />)}
                 {link('/admin/leads', 'Leads', <Icon d="M4 5h16l-6 7.5V19l-4 1.5v-8L4 5Z" />, undefined, 0, ['/admin/survey'])}
+                {link('/admin/conversions', 'Conversions', <Icon d="M5 20V11M12 20V4M19 20v-6" />)}
                 {link('/admin/coaches', 'Coaches', <Icon d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.6 3 5.2" />)}
                 {link('/admin/emails', 'Emails', <Icon d="M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7" />, undefined, 0, ['/admin/send'])}
               </>
