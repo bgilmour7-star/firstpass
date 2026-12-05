@@ -7,9 +7,9 @@ export const dynamic = 'force-dynamic';
 
 export default async function DrillPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const detail = await (await getDrillStore()).get(id);
+  // The coach request that produced this drill, if any (decision 0018), read beside the drill.
+  const [detail, requests] = await Promise.all([getDrillStore().then((st) => st.get(id)), getRequestStore().then((r) => r.all()).catch(() => [])]);
   if (!detail) notFound();
-  // The coach request that produced this drill, if any (decision 0018).
-  const asked = (await getRequestStore().then((r) => r.all()).catch(() => [])).find((r) => r.kind === 'new' && r.drillId === id) ?? null;
+  const asked = requests.find((r) => r.kind === 'new' && r.drillId === id) ?? null;
   return <DrillReview detail={detail} asked={asked} />;
 }

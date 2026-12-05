@@ -143,3 +143,58 @@ export function DrillsSkeleton() {
     </Frame>
   );
 }
+
+/** An admin list page (drill review, emails, send, requests): a title, tabs or a filter row, and table rows. */
+export function AdminTableSkeleton() {
+  return (
+    <Frame wide>
+      <Header actions={1} />
+      <div className="flex gap-2">
+        {Array.from({ length: 3 }, (_, i) => (
+          <Bone key={i} className="h-11 w-28 rounded-full" />
+        ))}
+      </div>
+      <div className="flex flex-col gap-2">
+        {Array.from({ length: 8 }, (_, i) => (
+          <Bone key={i} className="h-14 w-full" />
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+/** An admin dashboard (Conversions, Research, Analytics): title, filter pills, stats beside a chart, funnel steps, then rows. */
+export function AdminDashboardSkeleton() {
+  return (
+    <Frame wide>
+      <Header actions={2} />
+      <div className="flex gap-2">
+        {Array.from({ length: 3 }, (_, i) => (
+          <Bone key={i} className="h-9 w-24" />
+        ))}
+      </div>
+      <div className="flex gap-2">
+        {Array.from({ length: 3 }, (_, i) => (
+          <Bone key={i} className="h-11 w-36 rounded-full" />
+        ))}
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <div className="flex flex-col gap-4">
+          <Bone className="h-24 w-full" />
+          <Bone className="h-24 w-full" />
+        </div>
+        <Bone className="h-56 w-full" />
+      </div>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Bone key={i} className="h-20 w-full" />
+        ))}
+      </div>
+      <div className="flex flex-col gap-2">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Bone key={i} className="h-12 w-full" />
+        ))}
+      </div>
+    </Frame>
+  );
+}

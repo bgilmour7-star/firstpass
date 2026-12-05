@@ -1,10 +1,9 @@
 import Link from 'next/link';
 import { requireAnalytics } from '@/lib/auth';
-import { getConversionsStore } from '@/lib/conversions/store';
-import { TEAM_STAGE, TEAM_STEPS, ago, channelOfTeam, dailyCounts, daysAgo, filterTeams, recentVsBefore, sortTeams, teamFlags, teamFunnel, teamStepReached, type TeamRow } from '@/lib/conversions/summary';
+import { TEAM_STAGE, TEAM_STEPS, ago, channelOfTeam, dailyCounts, daysAgo, filterTeams, recentVsBefore, sortTeams, teamFlags, teamFunnel, teamStepReached } from '@/lib/conversions/summary';
 import { PRESETS, cleanParams, hrefFor, listOf, periodOf, sortOf, stuckOf, type Raw } from '@/lib/conversions/params';
 import { CHANNELS, vanDay } from '@/lib/site/summary';
-import { tabCounts } from '../counts';
+import { readTeams, tabCounts } from '@/lib/conversions/read';
 import { FilterPill } from '../filters';
 import { Applied, ExportButton, FunnelPips, Heading, HeaderCard, InternalSwitch, MissingSql, Pips, SortHeader, TrendChart, ViewTabs, shortDay, td, th } from '../parts';
 
@@ -21,14 +20,7 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
   const includeInternal = p.internal === '1';
   const today = vanDay(new Date());
 
-  let all: TeamRow[] = [];
-  let missing = false;
-  try {
-    all = await (await getConversionsStore()).teams();
-  } catch (e) {
-    if (e instanceof Error && e.message === 'conversions-migration-missing') missing = true;
-    else throw e;
-  }
+  const [{ rows: all, missing }, tabs] = await Promise.all([readTeams(), tabCounts()]);
   const first = all.map((r) => r.createdOn).sort()[0];
   const { range, from, to } = periodOf(p, new Date(), first);
   const stuck = stuckOf(p, TEAM_STEPS.length);
@@ -45,7 +37,6 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
   const recent = recentVsBefore(counted.map((r) => r.createdOn), today);
   const hidden = all.filter((r) => r.internal).length;
   const young = view.filter((r) => daysAgo(r.createdOn, today) < 7).length;
-  const tabs = await tabCounts();
   const sort = sortOf(p);
 
   const cur = Object.fromEntries(Object.entries(p).filter(([, v]) => v)) as Record<string, string>;

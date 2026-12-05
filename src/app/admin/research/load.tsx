@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { getDiscoveryStore } from '@/lib/discovery/store';
 import type { Note, Person, SurveyResponse, Usage } from '@/lib/discovery/schema';
 
@@ -6,7 +7,8 @@ import type { Note, Person, SurveyResponse, Usage } from '@/lib/discovery/schema
 
 export type Discovery = { people: Person[]; responses: SurveyResponse[]; notes: Note[]; themes: string[]; usage: Usage[]; missing: boolean };
 
-export async function loadDiscovery(): Promise<Discovery> {
+// cache(): one read per request, shared by a page and anything else that renders with it (build plan 10.2, admin).
+export const loadDiscovery = cache(async (): Promise<Discovery> => {
   const store = await getDiscoveryStore();
   try {
     const [people, responses, notes, themes, usage] = await Promise.all([store.people(), store.responses(), store.notes(), store.themes(), store.usage()]);
@@ -15,7 +17,7 @@ export async function loadDiscovery(): Promise<Discovery> {
     if (e instanceof Error && e.message === 'discovery-migration-missing') return { people: [], responses: [], notes: [], themes: [], usage: [], missing: true };
     throw e;
   }
-}
+});
 
 export function MigrationMissing() {
   return (

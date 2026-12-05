@@ -233,6 +233,7 @@ Measured: real visits wait 2–4 s for the first byte on Home, Drills, the plann
 - [x] Independent queries in parallel in the app and admin layouts.
 - [x] Next practice sends only the drills the practice uses (185 KB → 29 KB of page data). The planner keeps the library: its drawer adds drills from it.
 - [x] Vercel: functions in Montreal (`yul1`, the same AWS region as Supabase's ca-central-1) and Fluid compute on, in `vercel.json`.
+- [x] Admin brought in line (2026-12-05): `loading.tsx` on admin, Conversions, Research and Analytics; Conversions and Research reads cached per request and run with their tab counts in parallel (the heavy database functions no longer run twice); Analytics sections load together; coach and drill pages read in parallel. Rule added to CLAUDE.md.
 - [ ] Decision for Brett: cache the live drill library across coaches, refreshed when a drill goes live. (#118)
 Acceptance: TTFB p50 under 1 s on Home and the planner in web_vitals over the following week.
 
