@@ -169,6 +169,9 @@ export const teamSchema = z.object({
   planning: z.enum(['auto', 'ask']).default('auto'),
   /** Where the season started: a theme and the date it began (16.3). Null: no season set. The rest is worked out from practices run. */
   season: z.object({ theme: z.string().regex(/^th_[a-z0-9]{6}$/), since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).nullable().default(null),
+  /** Season dates the head coach typed (YYYY-MM-DD). Null: follow the calendar feed's first and last practice (plans/season-dates.ts). */
+  seasonStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
+  seasonEnd: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
 });
 
 export type Block = z.infer<typeof blockSchema>;

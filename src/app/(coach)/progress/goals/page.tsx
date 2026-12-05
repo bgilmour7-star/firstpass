@@ -7,7 +7,7 @@ import { getProgressStore } from '@/lib/progress/store';
 import { canSeeReport, monthName, teamReport } from '@/lib/progress/report';
 import { getAppStore } from '@/lib/app/store';
 import { goalTarget } from '@/lib/progress/pace';
-import { seasonEndFromCalendar } from '@/lib/progress/goal-target';
+import { goalDefaultDate, seasonDates } from '@/lib/plans/season-dates';
 import { GoalEditor } from './editor';
 
 export const dynamic = 'force-dynamic';
@@ -48,7 +48,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
   const groups = Object.fromEntries(ATTRIBUTES.map((a) => [a, (report.attributes.find((x) => x.attribute === a)?.groups ?? []).map((g) => ({ name: g.name, score: g.score }))])) as Record<Attribute, { name: string; score: number | null }[]>;
   const goals = await (await getProgressStore()).goals(team.id);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
-  // The default end date is the team's last practice in its calendar feed. With no feed there is no default.
+  // The default end date is the season's end: the date the head coach set in Team settings, else the last practice in the calendar feed. With neither there is no default.
   const ice = await (await getAppStore()).iceTimes(team.id);
   return (
     <Shell back={back} title="Season goals">
@@ -61,7 +61,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
         now={now}
         groups={groups}
         existing={goals.map((g) => ({ id: g.id, attribute: g.attribute, targetScore: goalTarget(g), byDate: g.byDate }))}
-        defaultDate={seasonEndFromCalendar(ice, today)}
+        defaultDate={goalDefaultDate(seasonDates(team, ice), today)}
         start={(ATTRIBUTES as readonly string[]).includes(skill ?? '') ? (skill as Attribute) : null}
       />
     </Shell>

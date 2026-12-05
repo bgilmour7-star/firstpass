@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import type { TeamCoach } from '@/lib/app/store';
 import { AGE_GROUPS, AGE_LABEL } from '@/lib/drills/schema';
 import { clock, type Team } from '@/lib/plans/schema';
+import { dayLabel, type SeasonDates } from '@/lib/plans/season-dates';
 import type { WeeklySlot } from '@/lib/plans/team-summary';
 import { deleteTeam, leaveTeam, saveTeam } from './actions';
 import { CalendarSettings } from './calendar';
@@ -14,7 +15,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { Stepper } from '@/components/ui/stepper';
 import { Drawer, FocusPicker, GearEditor, GroupsEditor, ICE_OPTIONS, field, gearLine, primary, quiet, shownGroups, tiers } from './ui';
 
-type Section = 'name' | 'ice' | 'groups' | 'gear' | 'planning';
+type Section = 'name' | 'ice' | 'season' | 'groups' | 'gear' | 'planning';
 const ICE_WORD = { half: 'Half ice', full: 'Full ice', varies: 'Ice changes' } as const;
 const shown = (c: TeamCoach) => c.firstName ?? c.email;
 
@@ -54,12 +55,14 @@ export function TeamSettings(p: {
   origin: string;
   calendar: { url: string; syncedAt: string | null } | null;
   slots: WeeklySlot[];
+  season: SeasonDates;
+  today: string;
   icePractices: number;
   initialEdit: string | null;
 }) {
   const { team, isHead } = p;
   const router = useRouter();
-  const [edit, setEdit] = useState<Section | null>((['name', 'ice', 'groups', 'gear', 'planning'] as const).find((s) => s === p.initialEdit) ?? null);
+  const [edit, setEdit] = useState<Section | null>((['name', 'ice', 'season', 'groups', 'gear', 'planning'] as const).find((s) => s === p.initialEdit) ?? null);
   const close = useCallback(() => {
     setEdit(null);
     router.refresh();
@@ -123,6 +126,24 @@ export function TeamSettings(p: {
         )}
       </SettingsRow>
 
+      <SettingsRow isHead={isHead} onEdit={setEdit} s="season" title="Season">
+        {p.season.start || p.season.end ? (
+          <>
+            <p className="text-[15px]">
+              {p.season.start ? dayLabel(p.season.start.date, p.today) : 'No start date'} – {p.season.end ? dayLabel(p.season.end.date, p.today) : 'no end date'}
+            </p>
+            <p className="text-sm text-ink-200">
+              {[p.season.start && `Starts ${p.season.start.source === 'you' ? 'set by you' : 'from your calendar'}`, p.season.end && `ends ${p.season.end.source === 'you' ? 'set by you' : 'from your calendar'}`].filter(Boolean).join(' · ')}
+            </p>
+            {(p.season.start?.source === 'calendar' || p.season.end?.source === 'calendar') && (
+              <p className="text-[13px] text-ink-200">A calendar date is the first or last practice in your feed. If your feed doesn’t cover the whole season, set your own.</p>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-ink-200">Not set. Add a calendar link and the season follows it, or pick your own dates.</p>
+        )}
+      </SettingsRow>
+
       <SettingsRow isHead={isHead} onEdit={setEdit} s="groups" title="Squads">
         <ul className={`grid gap-2 sm:gap-4 ${groups.length === 1 ? 'grid-cols-1' : groups.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
           {groups.map((g, i) => (
@@ -177,6 +198,11 @@ export function TeamSettings(p: {
           )}
         </SectionDrawer>
       )}
+      {edit === 'season' && (
+        <SectionDrawer title="Season" team={team} onClose={close} note="Season goals start with the end date.">
+          {(t, set) => <SeasonEditor team={t} season={p.season} today={p.today} onChange={set} />}
+        </SectionDrawer>
+      )}
       {edit === 'groups' && (
         <SectionDrawer title="Squads" team={team} onClose={close} note="Each practice can still set who’s there that day.">
           {(t, set) => <GroupsEditor groups={t.groups} onChange={(g) => set({ ...t, groups: g })} />}
@@ -227,6 +253,42 @@ export function TeamSettings(p: {
           )}
         </SectionDrawer>
       )}
+    </div>
+  );
+}
+
+/** Season start and end: a date you pick, or blank to follow the calendar's first and last practice. */
+function SeasonEditor({ team, season, today, onChange }: { team: Team; season: SeasonDates; today: string; onChange: (t: Team) => void }) {
+  const one = (key: 'seasonStart' | 'seasonEnd', label: string, calendar: string | null) => {
+    const typed = team[key];
+    const id = `season-${key}`;
+    return (
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={id} className="text-sm font-semibold">
+          {label}
+        </label>
+        <input id={id} type="date" className={field} value={typed ?? ''} min={key === 'seasonEnd' ? (team.seasonStart ?? season.calendarStart ?? undefined) : undefined} max={key === 'seasonStart' ? (team.seasonEnd ?? season.calendarEnd ?? undefined) : undefined} onChange={(e) => onChange({ ...team, [key]: e.target.value || null })} />
+        <span className="flex flex-wrap items-center gap-x-3 text-[13px] text-ink-200">
+          {typed ? (
+            <>
+              <span>{calendar ? `Your calendar says ${dayLabel(calendar, today)}.` : 'Set by you.'}</span>
+              <button type="button" onClick={() => onChange({ ...team, [key]: null })} className="min-h-11 font-medium text-rink-100 hover:underline">
+                {calendar ? 'Use the calendar' : 'Clear'}
+              </button>
+            </>
+          ) : calendar ? (
+            `From your calendar: ${dayLabel(calendar, today)}. Pick a date to use your own.`
+          ) : (
+            'No calendar practices to follow. Pick a date, or add a calendar link.'
+          )}
+        </span>
+      </div>
+    );
+  };
+  return (
+    <div className="flex flex-col gap-6">
+      {one('seasonStart', 'Season starts', season.calendarStart)}
+      {one('seasonEnd', 'Season ends', season.calendarEnd)}
     </div>
   );
 }
