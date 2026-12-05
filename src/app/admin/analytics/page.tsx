@@ -32,87 +32,60 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const { days: raw, pmonth } = await searchParams;
   const days = PERIODS.find((p) => String(p) === raw) ?? 30;
   const store = await getSiteStore();
-  let events: PageEvent[] = [];
-  let waitlist: WaitlistEntry[] = [];
-  let missing = false;
-  try {
-    [events, waitlist] = await Promise.all([store.events(new Date(Date.now() - 2 * days * DAY).toISOString()), store.waitlist()]);
-  } catch (e) {
-    if (e instanceof Error && e.message === 'waitlist-migration-missing') missing = true;
-    else throw e;
-  }
-  // Teams and coaches come from the app, not the landing page, so they load on their own.
-  let growth: Growth = { teams: [], coaches: [], accounts: [] };
-  let growthMissing = false;
-  try {
-    growth = await store.growth();
-  } catch (e) {
-    if (e instanceof Error && e.message === 'growth-migration-missing') growthMissing = true;
-    else throw e;
-  }
-  const g = summarizeGrowth(growth, { days });
-
-  // Where accounts came from (decision 0052). Its table comes from a later migration.
-  let accountRows: AccountSource[] = [];
-  let sourcesMissing = false;
-  try {
-    accountRows = await store.accountSources(new Date(Date.now() - days * DAY).toISOString());
-  } catch (e) {
-    if (e instanceof Error && e.message === 'account-sources-migration-missing') sourcesMissing = true;
-    else throw e;
-  }
-  const acctSources = summarizeAccountSources(accountRows, { days });
-
-  // Activation and retention (decision 0053): every team, week by week. Its function comes from a later migration.
-  let weekRows: TeamWeeks[] = [];
-  let weeksMissing = false;
-  try {
-    weekRows = await store.teamWeeks();
-  } catch (e) {
-    if (e instanceof Error && e.message === 'team-weeks-migration-missing') weeksMissing = true;
-    else throw e;
-  }
-  const activation = summarizeActivation(weekRows);
-
-  // Errors the app caught (decision 0054). Its table comes from a later migration.
-  let appErrors: AppError[] = [];
-  let errorsMissing = false;
-  try {
-    appErrors = await store.appErrors(new Date(Date.now() - days * DAY).toISOString());
-  } catch (e) {
-    if (e instanceof Error && e.message === 'app-errors-migration-missing') errorsMissing = true;
-    else throw e;
-  }
-
-  // In the app and Speed (decision 0029). Their tables come from a later migration.
+  // Every section reads independently and runs together (build plan 10.2, applied to admin). A section whose
+  // migration hasn't run comes back as `missing` and the rest still show.
+  const soft = <T,>(code: string, run: () => Promise<T>, fallback: T): Promise<{ v: T; missing: boolean }> =>
+    run().then(
+      (v) => ({ v, missing: false }),
+      (e) => {
+        if (e instanceof Error && e.message === code) return { v: fallback, missing: true };
+        throw e;
+      },
+    );
   const since = new Date(Date.now() - 2 * days * DAY).toISOString();
-  let rows: UsageRows = EMPTY_USAGE_ROWS;
-  let vitals: Vital[] = [];
-  let usageMissing = false;
-  try {
-    [rows, vitals] = await Promise.all([store.usage(since), store.vitals(since)]);
-  } catch (e) {
-    if (e instanceof Error && e.message === 'usage-migration-missing') usageMissing = true;
-    else throw e;
-  }
+  const wanted = pmonth && /^\d{4}-\d{2}-01$/.test(pmonth) ? pmonth : null;
+  const [site, growthRead, sourcesRead, weeksRead, errorsRead, usageRead, progressRead, names] = await Promise.all([
+    soft('waitlist-migration-missing', async () => ({ events: await store.events(new Date(Date.now() - 2 * days * DAY).toISOString()), waitlist: await store.waitlist() }), { events: [] as PageEvent[], waitlist: [] as WaitlistEntry[] }),
+    // Teams and coaches come from the app, not the landing page, so they load on their own.
+    soft<Growth>('growth-migration-missing', () => store.growth(), { teams: [], coaches: [], accounts: [] }),
+    // Where accounts came from (decision 0052), activation and retention (0053), errors (0054), in the app and Speed (0029), progress (0030).
+    soft<AccountSource[]>('account-sources-migration-missing', () => store.accountSources(new Date(Date.now() - days * DAY).toISOString()), []),
+    soft<TeamWeeks[]>('team-weeks-migration-missing', () => store.teamWeeks(), []),
+    soft<AppError[]>('app-errors-migration-missing', () => store.appErrors(new Date(Date.now() - days * DAY).toISOString()), []),
+    soft('usage-migration-missing', async () => {
+      const [r, v] = await Promise.all([store.usage(since), store.vitals(since)]);
+      return { rows: r, vitals: v };
+    }, { rows: EMPTY_USAGE_ROWS as UsageRows, vitals: [] as Vital[] }),
+    // Progress scoring: one month at a time, the newest scored month by default.
+    soft<ProgressUsageRows>('progress-usage-migration-missing', async () => {
+      let r = await store.progressUsage(wanted ?? monthOf(new Date()));
+      // No month asked for and nothing this month yet: show the newest month that has rounds.
+      if (!wanted && !r.rounds.some((x) => x.month === monthOf(new Date())) && r.months[0]) r = await store.progressUsage(r.months[0]);
+      return r;
+    }, EMPTY_PROGRESS_USAGE),
+    getAppStore().then((st) => st.libraryDrills()).catch(() => []).then((l) => new Map(l.map((d) => [d.id, d.funName]))),
+  ]);
+  const { events, waitlist } = site.v;
+  const missing = site.missing;
+  const growth = growthRead.v;
+  const growthMissing = growthRead.missing;
+  const g = summarizeGrowth(growth, { days });
+  const accountRows = sourcesRead.v;
+  const sourcesMissing = sourcesRead.missing;
+  const acctSources = summarizeAccountSources(accountRows, { days });
+  const weeksMissing = weeksRead.missing;
+  const activation = summarizeActivation(weeksRead.v);
+  const appErrors = errorsRead.v;
+  const errorsMissing = errorsRead.missing;
+  const { rows, vitals } = usageRead.v;
+  const usageMissing = usageRead.missing;
   const usage = summarizeUsage(rows, { days });
   const s = summarize(events, waitlist, { days, app: { teams: rows.teams, practices: rows.practices, accounts: growth.accounts } });
   const speed = summarizeSpeed(vitals, { days });
-  // Progress scoring (decision 0030, part E): one month at a time, the newest scored month by default.
-  let progressRows: ProgressUsageRows = EMPTY_PROGRESS_USAGE;
-  let progressMissing = false;
-  const wanted = pmonth && /^\d{4}-\d{2}-01$/.test(pmonth) ? pmonth : null;
-  try {
-    progressRows = await store.progressUsage(wanted ?? monthOf(new Date()));
-    // No month asked for and nothing this month yet: show the newest month that has rounds.
-    if (!wanted && !progressRows.rounds.some((r) => r.month === monthOf(new Date())) && progressRows.months[0]) progressRows = await store.progressUsage(progressRows.months[0]);
-  } catch (e) {
-    if (e instanceof Error && e.message === 'progress-usage-migration-missing') progressMissing = true;
-    else throw e;
-  }
+  const progressRows = progressRead.v;
+  const progressMissing = progressRead.missing;
   const shownMonth = wanted ?? (progressRows.rounds.some((r) => r.month === monthOf(new Date())) ? monthOf(new Date()) : progressRows.months[0]);
   const progress = shownMonth && progressRows.rounds.some((r) => r.month === shownMonth) ? summarizeProgress(progressRows, shownMonth) : null;
-  const names = new Map((await (await getAppStore()).libraryDrills().catch(() => [])).map((d) => [d.id, d.funName]));
 
   return (
     <div className="flex flex-col gap-9 pb-16">

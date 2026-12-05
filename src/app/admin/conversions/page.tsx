@@ -1,10 +1,9 @@
 import Link from 'next/link';
 import { requireAnalytics } from '@/lib/auth';
-import { getConversionsStore } from '@/lib/conversions/store';
 import { ACCOUNT_STAGE, ACCOUNT_STEPS, accountFlags, accountFunnel, ago, channelOfAccount, dailyCounts, daysAgo, filterAccounts, recentVsBefore, sortAccounts, stepReached, type AccountRow } from '@/lib/conversions/summary';
 import { PRESETS, cleanParams, hrefFor, listOf, periodOf, sortOf, stuckOf, type Raw } from '@/lib/conversions/params';
 import { CHANNELS, vanDay } from '@/lib/site/summary';
-import { tabCounts } from './counts';
+import { readAccounts, tabCounts } from '@/lib/conversions/read';
 import { FilterPill } from './filters';
 import { Applied, ExportButton, FunnelPips, Heading, HeaderCard, InternalSwitch, MissingSql, Pips, SortHeader, TrendChart, ViewTabs, shortDay, td, th } from './parts';
 
@@ -23,14 +22,8 @@ export default async function ConversionsPage({ searchParams }: { searchParams: 
   const includeInternal = p.internal === '1';
   const today = vanDay(new Date());
 
-  let all: AccountRow[] = [];
-  let missing = false;
-  try {
-    all = await (await getConversionsStore()).accounts();
-  } catch (e) {
-    if (e instanceof Error && e.message === 'conversions-migration-missing') missing = true;
-    else throw e;
-  }
+  // The table and the tab counts read together; both share one cached database call.
+  const [{ rows: all, missing }, tabs] = await Promise.all([readAccounts(), tabCounts()]);
   const first = all.map((r) => r.createdOn).sort()[0];
   const { range, from, to } = periodOf(p, new Date(), first);
   const stuck = stuckOf(p, ACCOUNT_STEPS.length);
@@ -47,7 +40,6 @@ export default async function ConversionsPage({ searchParams }: { searchParams: 
   const recent = recentVsBefore(counted.map((r) => r.createdOn), today);
   const hidden = all.filter((r) => r.internal).length;
   const young = view.filter((r) => daysAgo(r.createdOn, today) < 7).length;
-  const tabs = await tabCounts();
 
   const cur = Object.fromEntries(Object.entries(p).filter(([, v]) => v)) as Record<string, string>;
   const channelOptions = [...CHANNELS, 'Invited to a team', 'Not traced'].map((c) => ({ value: c, label: c, count: inRange.filter((r) => channelOfAccount(r) === c).length })).filter((o) => o.count > 0 || channels.includes(o.value));

@@ -31,10 +31,12 @@ export default async function CoachPage({ params }: { params: Promise<{ id: stri
   const u = usage.find((x) => x.personId === p.id);
   const team = u?.teams[0];
   const latest: SurveyResponse | undefined = mine[0];
-  const token = await (await getDiscoveryStore()).surveyToken(p.id).catch(() => null);
   const name = displayName(p);
   // Before the conversions migration runs there's no column to read; the switch then shows off.
-  const internal = await (await getConversionsStore()).isInternal(p.code).catch((e) => { if (e instanceof Error && e.message === 'conversions-migration-missing') return false; throw e; });
+  const [token, internal] = await Promise.all([
+    getDiscoveryStore().then((st) => st.surveyToken(p.id)).catch(() => null),
+    getConversionsStore().then((st) => st.isInternal(p.code)).catch((e) => { if (e instanceof Error && e.message === 'conversions-migration-missing') return false; throw e; }),
+  ]);
 
   const items: Item[] = [
     ...myNotes.map((n) => ({
