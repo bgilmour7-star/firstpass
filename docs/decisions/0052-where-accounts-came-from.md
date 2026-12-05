@@ -1,5 +1,5 @@
 # Decision: Save where each account came from
-Status: Accepted · 2026-11-22 (Brett)
+Status: Accepted · 2026-11-22 (Brett). Amended by 0066: Admin → Conversions, for Brett only, shows each account's channel next to its research code.
 
 ## Context
 The lead funnel (decision 0051) shows where leads drop off on the site, but its app steps aren't linked to visits. To know which channels bring coaches who actually run practices, not just visitors, each account needs to carry where it came from.

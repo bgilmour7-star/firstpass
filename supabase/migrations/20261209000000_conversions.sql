@@ -80,5 +80,4 @@ grant execute on function public.practice_ended_at(date, time, int) to authentic
 grant execute on function public.conversion_accounts() to authenticated, service_role;
 grant execute on function public.conversion_teams() to authenticated, service_role;
 
--- Mark Brett's own account as internal (run once; the email stays out of the repo):
---   update public.research_people set internal = true where email = 'bgilmour7@gmail.com';
+-- Brett's own account is marked internal from its page (Admin → Coaches), or by the SQL in the PR.

@@ -10,8 +10,8 @@ import type { AccountRow, TeamRow } from './summary';
 export interface ConversionsStore {
   accounts(): Promise<AccountRow[]>;
   teams(): Promise<TeamRow[]>;
-  isInternal(personId: string): Promise<boolean>;
-  setInternal(personId: string, internal: boolean): Promise<void>;
+  isInternal(code: string): Promise<boolean>;
+  setInternal(code: string, internal: boolean): Promise<void>;
 }
 
 export async function getConversionsStore(): Promise<ConversionsStore> {
@@ -40,14 +40,14 @@ class SupabaseConversionsStore implements ConversionsStore {
     return ((data ?? []) as Row[]).map((r) => ({ createdOn: r.created_on, ageGroup: r.age_group, ice: r.ice, headCode: r.head_code, internal: r.internal, coaches: r.coaches, planned: r.planned, ranPractice: r.ran_practice, firstPracticeOn: r.first_practice_on, practicesRun: r.practices_run }));
   }
 
-  async isInternal(personId: string): Promise<boolean> {
-    const { data, error } = await (await this.db()).from('research_people').select('internal').eq('id', personId).maybeSingle();
+  async isInternal(code: string): Promise<boolean> {
+    const { data, error } = await (await this.db()).from('research_people').select('internal').eq('code', code).maybeSingle();
     if (error) throw new Error(missing(error) ? 'conversions-migration-missing' : error.message);
     return Boolean((data as { internal?: boolean } | null)?.internal);
   }
 
-  async setInternal(personId: string, internal: boolean): Promise<void> {
-    const { error } = await (await this.db()).from('research_people').update({ internal }).eq('id', personId);
+  async setInternal(code: string, internal: boolean): Promise<void> {
+    const { error } = await (await this.db()).from('research_people').update({ internal }).eq('code', code);
     if (error) throw new Error(missing(error) ? 'conversions-migration-missing' : error.message);
   }
 }
@@ -86,13 +86,13 @@ class LocalConversionsStore implements ConversionsStore {
       .filter((a) => a.teamsMade > 0)
       .map((a) => ({ createdOn: a.firstTeamOn ?? a.createdOn, ageGroup: 'U7', ice: 'half', headCode: a.code, internal: a.internal, coaches: 2, planned: a.planned, ranPractice: a.ranPractice, firstPracticeOn: a.firstPracticeOn, practicesRun: a.ranPractice ? 2 : 0 }));
   }
-  async isInternal(personId: string) {
-    return (await readInternal()).includes(personId);
+  async isInternal(code: string) {
+    return (await readInternal()).includes(code);
   }
-  async setInternal(personId: string, internal: boolean) {
+  async setInternal(code: string, internal: boolean) {
     const now = new Set(await readInternal());
-    if (internal) now.add(personId);
-    else now.delete(personId);
+    if (internal) now.add(code);
+    else now.delete(code);
     await fs.mkdir(join(process.cwd(), '.local'), { recursive: true });
     await fs.writeFile(FILE, JSON.stringify([...now]));
   }

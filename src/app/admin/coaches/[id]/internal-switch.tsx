@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { setInternal } from '../../conversions/actions';
 
 // Marks this person as one of Brett's own accounts, so Admin → Conversions leaves them out by default.
-export function InternalSwitch({ personId, initial }: { personId: string; initial: boolean }) {
+export function InternalSwitch({ code, initial }: { code: string; initial: boolean }) {
   const [on, setOn] = useState(initial);
   const [error, setError] = useState('');
   const [pending, start] = useTransition();
@@ -22,7 +22,7 @@ export function InternalSwitch({ personId, initial }: { personId: string; initia
             setOn(next);
             setError('');
             start(async () => {
-              const r = await setInternal(personId, next);
+              const r = await setInternal(code, next);
               if (!r.ok) {
                 setOn(!next);
                 setError(r.error);
