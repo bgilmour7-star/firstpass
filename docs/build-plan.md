@@ -276,5 +276,14 @@ Replaces counts of skaters with one 1–5 rating per skill group (15). Canvas "F
 - [x] Drill review cards show ages and picked skill groups and skills (#147).
 - [x] U7 level lines read and fine (Brett, 2026-12-03). The group is named "Edge control". The team's groups are now "squads" (decision 0064); public pages still say "skill groups" and need a wording pass. Public wording pass: #123.
 
+## Milestone 15 — Conversions and Research (decision 0066, 2026-12-05)
+Replaces Admin → Coaches with Conversions (accounts and teams, funnel with fall-off, trend, filters) and folds Leads and Survey into Research. Canvas "Admin: Conversions".
+- [x] PR 1 (#149): migration `20261209000000_conversions.sql` (`research_people.internal`, `practice_ended_at`, `conversion_accounts`, `conversion_teams`), conversions store and maths with tests, internal switch on the coach page, decision 0066.
+- [ ] Brett: run `supabase/migrations/20261209000000_conversions.sql` in the Supabase SQL editor, then mark your account internal (SQL in the PR).
+- [ ] PR 2: `/admin/conversions` Accounts view (header, funnel with fall-off and total, stuck filter, filters, table, phone cards, nav).
+- [ ] PR 3: Teams view, light Associations view, CSV export.
+- [ ] PR 4: remove the old waitlist UI and Analytics growth block, rename Survey to Research, redirects, nav and tabs.
+- [ ] PR 5: Research themes and notes expansion (needs a mock board first).
+
 ## Later
 Stripe billing (second team) #130, parent feedback #131, association admin #132, progression chains across weeks #133, TeamSnap/SportNinja APIs #134.

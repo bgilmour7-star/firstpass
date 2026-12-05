@@ -8,6 +8,8 @@ import { describe, displayName, repoPath } from '@/lib/discovery/summary';
 import { MigrationMissing, loadDiscovery, shortDay } from '../../survey/load';
 import { Themes } from '../../survey/controls';
 import { NoteForm } from './note-form';
+import { InternalSwitch } from './internal-switch';
+import { getConversionsStore } from '@/lib/conversions/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +33,8 @@ export default async function CoachPage({ params }: { params: Promise<{ id: stri
   const latest: SurveyResponse | undefined = mine[0];
   const token = await (await getDiscoveryStore()).surveyToken(p.id).catch(() => null);
   const name = displayName(p);
+  // Before the conversions migration runs there's no column to read; the switch then shows off.
+  const internal = await (await getConversionsStore()).isInternal(p.id).catch(() => false);
 
   const items: Item[] = [
     ...myNotes.map((n) => ({
@@ -131,6 +135,8 @@ export default async function CoachPage({ params }: { params: Promise<{ id: stri
             <p className="text-sm leading-5 text-ink-200">Once they’re in, this shows practices run, check-ins, drills swapped and last active, so you can read their answers against what they actually do.</p>
           )}
         </section>
+
+        <InternalSwitch personId={p.id} initial={internal} />
 
         {token && (
           <section className="flex flex-col gap-2 border-t border-border-100 pt-5">
