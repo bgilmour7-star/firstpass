@@ -49,3 +49,15 @@ describe('check-in email', () => {
     expect(e.html).toContain('href="https://firstpass.coach/account#emails"');
   });
 });
+
+describe('scrimmage check-in email', () => {
+  it('says scrimmage and points at the focus question', () => {
+    const e = checkinEmail({ ...base, type: 'scrimmage' });
+    expect(e.subject).toBe('How did Tuesday’s scrimmage go?');
+    expect(e.text).toContain('what to work on next');
+    expect(e.text).toContain('One email per scrimmage.');
+  });
+  it('reads as a practice for skills, shared ice or an older function that sends no type', () => {
+    for (const type of ['skills', 'shared', null, undefined]) expect(checkinEmail({ ...base, type }).subject).toBe('How did Tuesday’s practice go?');
+  });
+});

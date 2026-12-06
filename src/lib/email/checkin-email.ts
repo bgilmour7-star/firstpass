@@ -13,6 +13,8 @@ export type CheckinEmailInput = {
   checkedIn: string[]; // co-coaches who already checked in, as they're shown ("Kara")
   checkinUrl: string;
   settingsUrl: string;
+  /** A scrimmage has its own check-in; anything else (or missing) reads as a practice. */
+  type?: string | null;
 };
 
 
@@ -41,12 +43,13 @@ export function listNames(names: string[]): string {
 
 
 export function checkinEmail(i: CheckinEmailInput): Email {
-  const subject = `How did ${weekday(i.practiceDate)}’s practice go?`;
-  const lead = `About 20 seconds. Your answers shape ${nextPlanPhrase(i.practiceDate, i.nextDate)}.`;
+  const scrimmage = i.type === 'scrimmage';
+  const subject = `How did ${weekday(i.practiceDate)}’s ${scrimmage ? 'scrimmage' : 'practice'} go?`;
+  const lead = scrimmage ? 'About 20 seconds. Say how it went and what to work on next, and drills for it come first when you plan.' : `About 20 seconds. Your answers shape ${nextPlanPhrase(i.practiceDate, i.nextDate)}.`;
   const already = i.checkedIn.length
     ? `${listNames(i.checkedIn)} ${i.checkedIn.length === 1 ? 'has' : 'have'} checked in already. Your answers sit beside theirs; they’re never averaged.`
     : '';
-  const footer = `${i.teamName} · ${shortDate(i.practiceDate)}, ${clock(i.startTime)}. One email per practice.`;
+  const footer = `${i.teamName} · ${shortDate(i.practiceDate)}, ${clock(i.startTime)}. One email per ${scrimmage ? 'scrimmage' : 'practice'}.`;
 
   const text = [subject, '', lead, '', `Check in: ${i.checkinUrl}`, ...(already ? ['', already] : []), '', '—', footer, `Turn these emails off in your Account: ${i.settingsUrl}`].join('\n');
 
