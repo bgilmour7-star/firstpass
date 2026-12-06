@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 const SITE = process.env.SITE_URL ?? 'https://firstpass.coach';
 const FROM = 'Firstpass <hello@firstpass.coach>';
 
-type Due = { practice_id: string; user_id: string; email: string; team_name: string; practice_date: string; start_time: string; next_date: string | null; checked_in: string[] };
+type Due = { practice_id: string; user_id: string; email: string; team_name: string; practice_date: string; start_time: string; next_date: string | null; checked_in: string[]; /** Missing until the practice-type migration has run. */ practice_type?: string | null };
 
 export async function POST(request: NextRequest) {
   const secret = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? '';
@@ -43,6 +43,7 @@ export async function POST(request: NextRequest) {
       startTime: d.start_time,
       nextDate: d.next_date,
       checkedIn: d.checked_in ?? [],
+      type: d.practice_type,
       checkinUrl: `${SITE}/plans/${d.practice_id}/check-in`,
       settingsUrl: `${SITE}/account#emails`,
     });
