@@ -1,5 +1,6 @@
 'use client';
 
+import type { PracticeFocus } from '@/lib/plans/recent-focus';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { Rink } from '@/components/ds';
 import { Stepper } from '@/components/ui/stepper';
@@ -232,6 +233,7 @@ export function LibraryDrawer({
   recent,
   feedback = {},
   favorites = {},
+  focus,
   onPick,
   onActivity,
   onClose,
@@ -250,6 +252,8 @@ export function LibraryDrawer({
   recent: Set<string>;
   feedback?: Record<string, DrillFeedback>;
   favorites?: Record<string, Favorite>;
+  /** What the coaches asked to work on in a recent check-in: matching drills sort first. */
+  focus?: PracticeFocus | null;
   onPick: (id: string) => void;
   /** Adding: Water, Small games and Huddle as one tap each. */
   onActivity?: (k: QuickActivity) => void;
@@ -277,8 +281,9 @@ export function LibraryDrawer({
   const rank = (id: string) => (inPlan.has(id) ? 3 : feedback[id]?.warn ? 2 : favSet.has(id) ? -1 : feedback[id]?.loved ? 0 : 1);
   // How well a drill suits the spot: same part of practice, and fits the minutes. Lower is better.
   const misfit = (d: Drill) => (slot.part && d.part !== slot.part ? 1 : 0) + (slot.fitsMinutes != null && blockMinutes(d) > slot.fitsMinutes ? 1 : 0);
+  const fits = (d: Drill) => (focus ? (focus.skill ? d.skills.some((x) => x.skill === focus.skill) : d.topics.some((x) => x.topic === focus.topic)) : false);
   const list = filterDrills(pool, s, ctx).sort(
-    (a, b) => rank(a.id) - rank(b.id) || misfit(a) - misfit(b) || Number(!known.has(a.id)) - Number(!known.has(b.id)) || a.funName.localeCompare(b.funName),
+    (a, b) => rank(a.id) - rank(b.id) || Number(!fits(a)) - Number(!fits(b)) || misfit(a) - misfit(b) || Number(!known.has(a.id)) - Number(!known.has(b.id)) || a.funName.localeCompare(b.funName),
   );
   const widen = list.length <= 2 ? widenOptions(pool, s, ctx) : [];
   const set = (patch: Partial<DrawerState>) => {
@@ -316,6 +321,11 @@ export function LibraryDrawer({
               Close
             </button>
           </div>
+          {focus && (
+            <p className="text-[13px] text-ink-200">
+              Focus from {focus.from}: <b className="font-semibold text-ink-100">{focus.label}</b>. Drills for it come first.
+            </p>
+          )}
           {onActivity && (
             <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
               <span className="shrink-0 text-xs text-ink-200">Quick:</span>

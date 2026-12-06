@@ -1,5 +1,6 @@
 'use client';
 
+import type { PracticeFocus } from '@/lib/plans/recent-focus';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { Pips } from '@/components/ds';
@@ -74,6 +75,7 @@ export function Builder({
   team,
   drills,
   pool,
+  askedFocus = null,
   ageNotice,
   known,
   lastRun,
@@ -92,6 +94,7 @@ export function Builder({
   drills: Drill[];
   /** What can be picked, swapped in or suggested: drills for the team's age (drillsForAge, decision 0025). */
   pool: Drill[];
+  askedFocus?: PracticeFocus | null;
   /** The U9 fallback line, when it's on. */
   ageNotice: string | null;
   known: string[];
@@ -1046,6 +1049,7 @@ export function Builder({
           recent={recentSet}
           feedback={feedback}
           favorites={favs}
+          focus={askedFocus}
           onPick={pick}
           onActivity={picker.mode === 'add' && !picker.part ? quick : undefined}
           onClose={() => setPicker(null)}

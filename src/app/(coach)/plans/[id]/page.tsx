@@ -1,3 +1,4 @@
+import { recentFocus } from '@/lib/plans/recent-focus';
 import { notFound } from 'next/navigation';
 import { requireTeam } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
@@ -37,6 +38,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   for (const p of earlier) for (const d of p.blocks.flatMap(drillIds)) lastRun[d] ??= p.date;
   const recent = [...new Set(earlier.slice(0, 2).flatMap((p) => p.blocks.flatMap(drillIds)))];
   const byId = new Map(drills.map((d) => [d.id, d]));
+  const focus = recentFocus(practice, earlierPlanned, checkins);
   // What can be picked, swapped in or suggested: drills for the team's age (decision 0025).
   const forAge = drillsForAge(drills, team.ageGroup);
   // The practice just before this one, if it happened in the last two weeks and you haven't checked in on it.
@@ -84,7 +86,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const nudge = prev && recentEnough && !checkedIn ? <CheckinNudge practiceId={prev.id} day={new Date(`${prev.date}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'long' })} /> : null;
   return (
     <>
-      <Builder nudge={nudge} skippedCheckin={skippedHere} initial={{ ...practice, blocks: withStationDrills(practice.blocks, byId) }} team={team} drills={drills} pool={forAge.drills} ageNotice={forAge.notice} known={known} lastRun={lastRun} recent={recent} feedback={feedback} suggest={suggest} favorites={favorites} copiedFrom={copied ?? null} initialShare={share} />
+      <Builder nudge={nudge} skippedCheckin={skippedHere} initial={{ ...practice, blocks: withStationDrills(practice.blocks, byId) }} team={team} drills={drills} pool={forAge.drills} askedFocus={focus} ageNotice={forAge.notice} known={known} lastRun={lastRun} recent={recent} feedback={feedback} suggest={suggest} favorites={favorites} copiedFrom={copied ?? null} initialShare={share} />
     </>
   );
 }
