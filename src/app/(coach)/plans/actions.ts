@@ -1,5 +1,6 @@
 'use server';
 
+import { skillById, topicById } from '@/lib/skills/library';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireTeam } from '@/lib/auth';
@@ -180,11 +181,18 @@ export async function saveCheckin(practiceId: string, input: unknown): Promise<{
   const byId = new Map((await store.libraryDrills()).map((d) => [d.id, d]));
   const units = rateUnits(p, team, byId);
   const c = parsed.data;
-  const lost = c.steam === 'bored' || c.steam === 'tired';
+  // A scrimmage has no drills to mark: the check-in is how it went, what to work on next, and a note.
+  const scrimmage = p.type === 'scrimmage';
+  const lost = !scrimmage && (c.steam === 'bored' || c.steam === 'tired');
+  const topicId = c.focus?.topic;
+  const skillOk = !!c.focus?.skill && skillById.get(c.focus.skill)?.topic === topicId;
+  const focus = scrimmage ? (topicId && topicById.has(topicId) ? { topic: topicId, skill: skillOk ? c.focus!.skill : null } : null) : undefined;
   try {
     await store.saveCheckin({
       ...c,
-      marks: cleanMarks(c.marks, units),
+      ...(scrimmage ? { steam: null, ready: [] } : {}),
+      focus,
+      marks: scrimmage ? [] : cleanMarks(c.marks, units),
       steamFrom: lost && c.steamFrom && units.some((u) => u.key === c.steamFrom) ? c.steamFrom : null,
       practiceId: p.id,
       teamId: team.id,

@@ -24,6 +24,10 @@ export const markSchema = z.object({
   reasons: z.array(z.enum(REASONS)).max(REASONS.length).default([]),
 });
 
+/** What the coaches want to work on next, from the skill library (ids only). Asked after a scrimmage. */
+export const focusSchema = z.object({ topic: z.string().regex(/^tp_[a-z0-9]{6}$/), skill: z.string().regex(/^sk_[a-z0-9]{6}$/).nullable().default(null) });
+export type CheckinFocus = z.infer<typeof focusSchema>;
+
 export const checkinInput = z.object({
   overall: z.enum(OVERALL).nullable().default(null),
   steam: z.enum(STEAM).nullable().default(null),
@@ -32,6 +36,8 @@ export const checkinInput = z.object({
   ready: z.array(z.enum(GROUPS)).max(3).default([]),
   note: z.string().max(500).default(''),
   marks: z.array(markSchema).max(40).default([]),
+  /** Scrimmage check-ins only. Undefined leaves the saved value alone; null clears it. */
+  focus: focusSchema.nullable().optional(),
 });
 export type CheckinInput = z.infer<typeof checkinInput>;
 export type Mark = z.infer<typeof markSchema>;

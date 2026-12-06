@@ -2,10 +2,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireTeam } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
-import { effectiveSkips, rateUnits, summarize } from '@/lib/plans/checkin';
+import { OVERALL_LABEL, effectiveSkips, rateUnits, summarize } from '@/lib/plans/checkin';
 import { activeGroups, addMinutes, clock, groupLabel, todayUnits, withStationDrills } from '@/lib/plans/schema';
 import { initials } from '@/lib/plans/activity';
 import { CheckinForm } from './form';
+import { ScrimmageForm } from './scrimmage-form';
+import { library, skillById, topicById } from '@/lib/skills/library';
 import { ProgressNudge } from '../../../progress/nudge';
 import type { Group } from '@/lib/drills/schema';
 import { teamPractices } from '@/lib/app/read';
@@ -35,6 +37,7 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
   const others = here.filter((c) => c.userId !== coach.id);
   const skaters = todayUnits(team, p.attendance).reduce((n, u) => n + u.skaters, 0);
   const day = weekday(p.date);
+  const scrimmage = p.type === 'scrimmage';
   const header = (
     <div className="flex flex-col gap-0.5">
       <span className="text-[13px] text-ink-200">
@@ -68,17 +71,19 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
           </span>
           {header}
           <h1 className="font-display text-[26px] font-extrabold leading-8">{day}&rsquo;s in</h1>
-          <p className="text-ink-200">{othersNamed.length ? `With ${othersNamed.join(' and ')}’s answers, here’s what it adds up to.` : 'Here’s what it adds up to.'}</p>
+          <p className="text-ink-200">{scrimmage ? (mine.focus ? `You asked for ${mine.focus.skill ? skillById.get(mine.focus.skill)?.name : topicById.get(mine.focus.topic)?.name}.` : `Scrimmage logged as ${mine.overall ? OVERALL_LABEL[mine.overall][0] : 'done'}.`) : othersNamed.length ? `With ${othersNamed.join(' and ')}’s answers, here’s what it adds up to.` : 'Here’s what it adds up to.'}</p>
         </div>
 
+        {!scrimmage && (
         <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-border-100 py-4 text-[13px]">
           <Tally n={s.hits.length} label={s.hits.length === 1 ? 'Big hit' : 'Big hits'} tone="text-good-100" />
           <Tally n={s.flops.length} label="Flopped" tone="text-whistle-100" />
           {s.split.length > 0 && <Tally n={s.split.length} label="Split" />}
           {s.lostSteam && <Tally n={s.lostSteam.unit.time} label={s.lostSteam.how === 'bored' ? 'Got bored' : 'Got tired'} />}
         </div>
+        )}
 
-        {(s.flops.length > 0 || s.ready.length > 0 || s.again.length > 0 || s.split.length > 0 || s.lostSteam) && (
+        {!scrimmage && (s.flops.length > 0 || s.ready.length > 0 || s.again.length > 0 || s.split.length > 0 || s.lostSteam) && (
           <section className="border-t border-border-100 py-4">
             <h2 className="mb-1 font-display text-base font-bold">For your next plans</h2>
             <ul className="flex flex-col">
@@ -201,6 +206,11 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
         </div>
       </div>
     );
+  }
+
+  if (scrimmage) {
+    const topics = library.topics.map((t) => ({ id: t.id, name: t.name, skills: library.skills.filter((s) => s.topic === t.id).map((s) => ({ id: s.id, name: s.name })) }));
+    return <ScrimmageForm practiceId={p.id} day={day} header={header} initial={mine} topics={topics} />;
   }
 
   return (

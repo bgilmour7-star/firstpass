@@ -328,7 +328,7 @@ export class SupabaseAppStore implements AppStore {
     const { data, error } = await db.from('practice_checkins').select('*').eq('team_id', teamId);
     if (error || !data) return [];
     return data.map((r): Checkin => ({
-      ...checkinInput.parse({ overall: r.overall, steam: r.steam, steamFrom: r.steam_from, ready: r.ready ?? [], note: r.note ?? '', marks: r.marks ?? [] }),
+      ...checkinInput.parse({ overall: r.overall, steam: r.steam, steamFrom: r.steam_from, ready: r.ready ?? [], note: r.note ?? '', marks: r.marks ?? [], focus: r.focus ?? null }),
       practiceId: r.practice_id, teamId: r.team_id, userId: r.user_id, editor: r.editor, savedAt: r.saved_at,
     }));
   }
@@ -348,6 +348,8 @@ export class SupabaseAppStore implements AppStore {
     const { error } = await db.from('practice_checkins').upsert({
       practice_id: c.practiceId, team_id: c.teamId, user_id: c.userId, editor: c.editor,
       overall: c.overall, steam: c.steam, steam_from: c.steamFrom, ready: c.ready, note: c.note, marks: c.marks, saved_at: c.savedAt,
+      // Only scrimmage check-ins send a focus, so skills check-ins keep saving before the focus column exists.
+      ...(c.focus !== undefined ? { focus: c.focus } : {}),
     });
     if (error) throw new Error(/practice_checkins/.test(error.message) ? 'Check-ins need a one-time database update (supabase/migrations/20261019000000_checkins.sql).' : error.message);
   }
