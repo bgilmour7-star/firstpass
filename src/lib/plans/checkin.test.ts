@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { drillSchema, type Drill } from '../drills/schema';
-import { asRun, cleanMarks, effectiveSkips, practiceOver, rateUnits, summarize, type Checkin } from './checkin';
+import { asRun, checkinInput, cleanMarks, effectiveSkips, practiceOver, rateUnits, summarize, type Checkin } from './checkin';
 import type { Block, Team } from './schema';
 
 const dir = join(__dirname, '../../../content/drills');
@@ -106,5 +106,18 @@ describe('check-in', () => {
       expect(out[0].blocks.map((b) => b.id)).toEqual(['w', 'g']);
       expect(out[1].blocks.map((b) => b.id)).toEqual(['a', 'w', 'r', 'g']);
     });
+  });
+});
+
+describe('scrimmage focus', () => {
+  it('takes a skill group with or without a skill, and leaves it alone when absent', () => {
+    expect(checkinInput.parse({}).focus).toBeUndefined();
+    expect(checkinInput.parse({ focus: null }).focus).toBeNull();
+    expect(checkinInput.parse({ focus: { topic: 'tp_abc123' } }).focus).toEqual({ topic: 'tp_abc123', skill: null });
+    expect(checkinInput.parse({ focus: { topic: 'tp_abc123', skill: 'sk_abc123' } }).focus?.skill).toBe('sk_abc123');
+  });
+  it('rejects anything that is not a library id', () => {
+    expect(checkinInput.safeParse({ focus: { topic: 'Stopping' } }).success).toBe(false);
+    expect(checkinInput.safeParse({ focus: { topic: 'tp_abc123', skill: 'Johnny' } }).success).toBe(false);
   });
 });
