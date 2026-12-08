@@ -5,7 +5,7 @@ Status: Accepted · 2026-12-08 (Brett)
 Surveys (decision 0033 retired the waitlist series) only catch what a coach remembers days later. Bugs and ideas happen mid-plan, on a phone, at the rink. Drill requests (decision 0018) already show the pattern: a sheet, a table with RLS, a daily Claude run, an admin badge, an outcome email.
 
 ## Decision
-- **Send feedback** is one sheet, reachable from the account menu, the rink-side ⋯ menu and the "Couldn't save" toast ("Report this"). Three kinds: Broken, Idea, Confusing. One text box ("No kids' names, please."). Two switches: include a picture of this screen (off by default on rink-side screens), and OK to email me about this.
+- **Send feedback** is one sheet, reachable from the left menu (above the account row), the rink-side ⋯ menu and the "Couldn't save" toast ("Report this"). Three kinds: Broken, Idea, Confusing. One text box ("No kids' names, please."). Two switches: include a picture of this screen (off by default on rink-side screens), and OK to email me about this.
 - It saves the page path, the last action, device, app version and team with the row, so a coach never has to explain where she was.
 - **`feedback` table**, RLS: a coach inserts and reads her own; admins read all; only Brett (`can_see_analytics()`) updates status. At most 10 a day per coach.
 - **Your feedback** (account menu) lists a coach's own items with the plain-word state: Sent, Planned, Answered, Fixed, Not this time.
