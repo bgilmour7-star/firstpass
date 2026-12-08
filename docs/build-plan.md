@@ -290,7 +290,7 @@ Replaces Admin → Coaches with Conversions (accounts and teams, funnel with fal
 
 ## Milestone 16 — Coach feedback (decision 0067, 2026-12-08)
 Coaches send bugs, ideas and "this is confusing" from anywhere in the app; Brett triages in Admin → Feedback, makes GitHub tickets and emails coaches. Canvas "Firstpass · Feedback capability mocks".
-- [ ] PR 1 (#176): migration `feedback` (RLS, 10 a day), store, Send feedback sheet and entry points, Your feedback page.
+- [x] PR 1 (#176, PR #181): migration `feedback` (RLS, 10 a day), store, Send feedback sheet and entry points, Your feedback page.
 - [ ] PR 2 (#177): Admin nav regroup, Feedback inbox, item page, status control.
 - [ ] PR 3 (#178): Create GitHub issue from an item (`GITHUB_TOKEN`, `needs-brett`).
 - [ ] PR 4 (#179): prefilled email to the coach, resolution email in `journeys.ts`.

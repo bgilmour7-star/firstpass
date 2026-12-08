@@ -18,7 +18,7 @@ export async function sendFeedback(raw: unknown): Promise<{ ok: true } | { ok: f
   } catch (e) {
     const m = e instanceof Error ? e.message : '';
     if (m === 'feedback-limit') return { ok: false, error: `That’s ${DAILY_LIMIT} for today. Send the rest tomorrow, or tell us at the next practice.` };
-    if (m === 'feedback-migration-missing') return { ok: false, error: 'Feedback isn’t set up in the database yet. Run supabase/migrations/20261211000000_feedback.sql.' };
+    if (m === 'feedback-migration-missing') return { ok: false, error: 'Feedback isn’t switched on yet. Try again in a few minutes.' };
     logError('[feedback] sending failed:', m);
     return { ok: false, error: 'Couldn’t send that. Try again in a minute.' };
   }

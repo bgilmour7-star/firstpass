@@ -88,7 +88,7 @@ export function FeedbackSheet({ path, onClose }: { path: string; onClose: () => 
         </div>
 
         <p className="text-[13px] leading-5 text-ink-200">
-          Sent with it: this page ({path}), your team and your phone or computer. Nothing else.
+          Sent with it: this page ({path}), your team, your phone or computer and the app version. Nothing else.
         </p>
 
         <label className="flex min-h-11 items-center gap-3 text-sm">
