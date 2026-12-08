@@ -18,6 +18,9 @@ export type Status = (typeof STATUSES)[number];
 export const FINAL: readonly Status[] = ['done', 'answered', 'declined'];
 export const isFinal = (s: Status) => FINAL.includes(s);
 
+/** Brett's words for each status. */
+export const STATUS_LABEL: Record<Status, string> = { new: 'New', triaged: 'Triaged', planned: 'Planned', done: 'Done', answered: 'Answered', declined: 'Won’t do' };
+
 export const DAILY_LIMIT = 10;
 export const BODY_MAX = 2000;
 export const BODY_MIN = 5;
@@ -35,6 +38,8 @@ export type Feedback = {
   id: string;
   userId: string;
   teamId: string | null;
+  /** Admin reads only; null on a coach's own list. */
+  teamName: string | null;
   kind: Kind;
   body: string;
   pagePath: string;
@@ -71,4 +76,35 @@ export function describeDevice(ua: string, standalone: boolean): string {
   const os = /iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Device';
   const browser = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\/|CriOS\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
   return [os, browser, standalone ? 'installed app' : null].filter(Boolean).join(' · ');
+}
+
+export const statusUpdate = z.object({
+  id: z.string().uuid(),
+  status: z.enum(STATUSES),
+  note: z.string().trim().max(1000).nullable(),
+});
+export type StatusUpdate = z.infer<typeof statusUpdate>;
+
+/** A short title for lists: the first sentence, or the first 90 characters. */
+export function titleOf(body: string): string {
+  const one = body.replace(/\s+/g, ' ').trim();
+  const end = one.search(/[.!?](\s|$)/);
+  const s = end > 8 && end < 120 ? one.slice(0, end) : one;
+  return s.length > 90 ? `${s.slice(0, 87).trimEnd()}…` : s;
+}
+
+/** The filter chips on the inbox. */
+export const FILTERS = ['all', 'new', 'broken', 'idea', 'confusing', 'reply', 'github'] as const;
+export type FilterId = (typeof FILTERS)[number];
+export function matches(f: Feedback, id: FilterId): boolean {
+  switch (id) {
+    case 'all': return true;
+    case 'new': return f.status === 'new';
+    case 'broken':
+    case 'idea':
+    case 'confusing': return f.kind === id;
+    // Waiting on Brett to answer: she's OK to be emailed and it isn't closed.
+    case 'reply': return f.replyOk && !isFinal(f.status);
+    case 'github': return f.githubIssue !== null;
+  }
 }

@@ -6,6 +6,7 @@ import { NAV_COOKIE } from '@/lib/nav';
 import { navPractice } from '@/lib/nav-practice';
 import { getRequestStore } from '@/lib/requests/store';
 import { teamPractices } from '@/lib/app/read';
+import { newFeedbackCount } from '@/lib/feedback/count';
 
 export default async function CoachLayout({ children }: { children: React.ReactNode }) {
   const coach = await requireUser();
@@ -13,11 +14,13 @@ export default async function CoachLayout({ children }: { children: React.ReactN
   const jar = await cookies();
   // Every team the coach is on for the switcher, and the active one (decision 0026).
   // currentTeam is cached per request, so the page's requireTeam() reuses it.
-  const [teams, team, requests] = await Promise.all([
+  const [teams, team, requests, feedbackCount] = await Promise.all([
     store.myTeams(coach.id).catch(() => []),
     currentTeam(coach.id),
     // Admins: coaches' requests Claude has drafted, waiting for review (decision 0018).
     coach.isAdmin ? getRequestStore().then((r) => r.all()).catch(() => []) : Promise.resolve([]),
+    // Brett: new feedback (decision 0067).
+    coach.analytics ? newFeedbackCount() : Promise.resolve(0),
   ]);
   const reviewCount = requests.filter((r) => r.state === 'drafted').length;
   const next = navPractice(team ? await teamPractices(team.id).catch(() => []) : []);
@@ -31,6 +34,7 @@ export default async function CoachLayout({ children }: { children: React.ReactN
       activeTeamId={team?.id}
       next={next}
       reviewCount={reviewCount}
+      feedbackCount={feedbackCount}
       analytics={coach.analytics}
       initialCollapsed={jar.get(NAV_COOKIE)?.value === 'collapsed'}
     >

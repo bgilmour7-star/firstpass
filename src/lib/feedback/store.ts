@@ -1,6 +1,6 @@
 import 'server-only';
 import { usingSupabase } from '../drills/store';
-import type { Feedback, FeedbackInput } from './schema';
+import type { Feedback, FeedbackInput, Status } from './schema';
 
 // The one seam for coach feedback (decision 0067). Supabase in production (RLS: a coach sees her own,
 // Brett sees all); a JSON file in local mode. Nothing else talks to storage directly.
@@ -9,6 +9,12 @@ export interface FeedbackStore {
   create(input: FeedbackInput, at: { userId: string; teamId: string | null; appVersion: string }): Promise<Feedback>;
   /** This coach's own items, newest first. */
   mine(userId: string): Promise<Feedback[]>;
+  /** Admin (Brett): every item, newest first, with the team's name. */
+  all(): Promise<Feedback[]>;
+  get(id: string): Promise<Feedback | null>;
+  /** Admin: set the status and the note for the coach. Done, Answered and Won't do stamp resolved_at; going back clears it. */
+  setStatus(id: string, status: Status, note: string | null): Promise<void>;
+  newCount(): Promise<number>;
 }
 
 export async function getFeedbackStore(): Promise<FeedbackStore> {

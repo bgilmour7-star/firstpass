@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coachState, describeDevice, feedbackInput, isFinal } from './schema';
+import { coachState, describeDevice, feedbackInput, isFinal, matches, statusUpdate, titleOf, type Feedback } from './schema';
 
 describe('feedbackInput', () => {
   const ok = { kind: 'broken', body: 'Swap keeps showing the same drills', pagePath: '/plans/abc', device: 'iPhone · Safari', replyOk: true };
@@ -36,5 +36,33 @@ describe('describeDevice', () => {
   it('names the phone, browser and whether it is the installed app', () => {
     expect(describeDevice('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) AppleWebKit Version/18 Mobile Safari/604.1', true)).toBe('iPhone · Safari · installed app');
     expect(describeDevice('Mozilla/5.0 (Windows NT 10.0) Chrome/140 Safari/537', false)).toBe('Windows · Chrome');
+  });
+});
+
+const item = (o: Partial<Feedback> = {}): Feedback => ({ id: 'a', userId: 'u', teamId: null, teamName: null, kind: 'broken', body: 'x', pagePath: '/', device: '', appVersion: '', replyOk: true, status: 'new', coachNote: null, themes: [], githubIssue: null, createdAt: '2026-12-08T00:00:00Z', resolvedAt: null, ...o });
+
+describe('inbox filters', () => {
+  it('Needs reply is open items from coaches who said OK to email', () => {
+    expect(matches(item(), 'reply')).toBe(true);
+    expect(matches(item({ replyOk: false }), 'reply')).toBe(false);
+    expect(matches(item({ status: 'done' }), 'reply')).toBe(false);
+  });
+  it('filters by kind, newness and ticket', () => {
+    expect(matches(item({ kind: 'idea' }), 'broken')).toBe(false);
+    expect(matches(item({ status: 'triaged' }), 'new')).toBe(false);
+    expect(matches(item({ githubIssue: 212 }), 'github')).toBe(true);
+  });
+});
+
+describe('titleOf', () => {
+  it('uses the first sentence', () => expect(titleOf('Swap keeps showing the same drills. It was fine last week.')).toBe('Swap keeps showing the same drills'));
+  it('cuts a long run-on', () => expect(titleOf('a'.repeat(200)).length).toBeLessThanOrEqual(90));
+});
+
+describe('statusUpdate', () => {
+  it('needs a real id and a known status', () => {
+    expect(statusUpdate.safeParse({ id: 'nope', status: 'done', note: null }).success).toBe(false);
+    expect(statusUpdate.safeParse({ id: '6f9619ff-8b86-d011-b42d-00c04fc964ff', status: 'shipped', note: null }).success).toBe(false);
+    expect(statusUpdate.safeParse({ id: '6f9619ff-8b86-d011-b42d-00c04fc964ff', status: 'declined', note: 'Not this season' }).success).toBe(true);
   });
 });
