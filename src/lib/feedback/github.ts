@@ -13,18 +13,35 @@ export const labelsFor = (kind: Kind) => [LABEL[kind], 'from-coach'];
 
 /** Segments after these are secrets or tokens (a join code lets anyone join a team): never public. */
 const TOKEN_AFTER = new Set(['join', 's', 'p', 'unsubscribe', 'invite', 'auth', 'login', 'reset']);
+/** The app's own top-level routes. Anything else is replaced whole, so an unknown first segment can't carry a secret. */
+const KNOWN = new Set(['', 'account', 'admin', 'associations', 'drills', 'feedback', 'join', 'login', 'p', 'plans', 'privacy', 'progress', 's', 'signup', 'team', 'today', 'u7', 'unsubscribe', 'auth']);
 
-/** /plans/6f9619ff-8b86-... → /plans/:id, /join/ABCD1234 → /join/:token. Anything after ? or #, and odd characters, are dropped. */
+/**
+ * /plans/6f9619ff-8b86-... → /plans/:id, /join/ABCD1234 → /join/:token, /whatever → /:x.
+ * The path comes from the browser, so it is decoded, stripped of invisible and control characters, and emptied of
+ * "", "." and ".." segments before anything is judged. Anything after ? or # is dropped.
+ */
 export function publicPath(path: string): string {
-  const segs = path.split(/[?#]/)[0].replace(/[`\r\n\s]/g, '').split('/');
-  return segs
-    .map((s, i) => {
-      if (i > 0 && TOKEN_AFTER.has(segs[i - 1].toLowerCase()) && s) return ':token';
-      return /^[0-9a-f]{8}-[0-9a-f-]{20,}$/i.test(s) || /^\d{4,}$/.test(s) || /^[0-9a-f]{16,}$/i.test(s) ? ':id' : s;
-    })
-    .join('/')
-    .slice(0, 120);
+  let p = path.split(/[?#]/)[0];
+  try {
+    p = decodeURIComponent(p);
+  } catch {
+    // keep it as it is; the checks below still apply
+  }
+  p = p.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff`\s]/g, '');
+  const segs = p.split('/').filter((s) => s !== '' && s !== '.' && s !== '..');
+  const out = segs.map((s, i) => {
+    if (i === 0) return KNOWN.has(s.toLowerCase()) ? s : ':x';
+    if (TOKEN_AFTER.has(segs[i - 1].toLowerCase())) return ':token';
+    return /^[0-9a-f]{8}-[0-9a-f-]{20,}$/i.test(s) || /^\d{4,}$/.test(s) || /^[0-9a-f]{16,}$/i.test(s) ? ':id' : s;
+  });
+  // An unknown first segment hides everything under it.
+  const path2 = out[0] === ':x' ? '/:x' : `/${out.join('/')}`;
+  return path2.slice(0, 120);
 }
+
+/** Her words are public if ticked: stop @name from notifying someone and #12 from linking an unrelated issue. */
+export const defang = (s: string) => s.replace(/@(?=\w)/g, '@\u200b').replace(/#(?=\d)/g, '#\u200b');
 
 /** A starting title with none of her words in it. Brett edits it. */
 export function defaultTitle(f: Pick<Feedback, 'kind' | 'pagePath' | 'device'>): string {
@@ -45,7 +62,7 @@ export function buildIssueBody(f: Pick<Feedback, 'kind' | 'body' | 'pagePath' | 
     if (f.appVersion) facts.push(`- Build: \`${f.appVersion}\``);
   }
   if (facts.length) lines.push(...facts, '');
-  if (o.includeWords) lines.push('Their words:', '', ...f.body.split('\n').map((l) => `> ${l}`), '');
+  if (o.includeWords) lines.push('Their words:', '', ...defang(f.body).split('\n').map((l) => `> ${l}`), '');
   return lines.join('\n').trimEnd();
 }
 

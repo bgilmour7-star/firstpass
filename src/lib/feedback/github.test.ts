@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildIssueBody, createIssue, defaultTitle, labelsFor, publicPath } from './github';
+import { defang, buildIssueBody, createIssue, defaultTitle, labelsFor, publicPath } from './github';
 
 vi.mock('server-only', () => ({}));
 
@@ -15,6 +15,16 @@ describe('publicPath', () => {
     expect(publicPath('/s/tok_abc123/waitlist')).toBe('/s/:token/waitlist');
     expect(publicPath('/p/shareToken#frag`x\n')).toBe('/p/:token');
     expect(publicPath('/unsubscribe/xyz')).toBe('/unsubscribe/:token');
+    // Odd input from the browser
+    expect(publicPath('/join//CODE12345')).toBe('/join/:token');
+    expect(publicPath('/join%2FCODE12345')).toBe('/join/:token');
+    expect(publicPath('/join/./CODE12345')).toBe('/join/:token');
+    expect(publicPath('/jo\u200bin/CODE12345')).toBe('/join/:token');
+    expect(publicPath('/JOIN/CODE12345')).toBe('/JOIN/:token');
+    expect(publicPath('/t/ABCDEFGHIJKLMNOP')).toBe('/:x');
+    expect(publicPath('/CODE12345')).toBe('/:x');
+    expect(publicPath('/plans/')).toBe('/plans');
+    expect(publicPath('/%E0%A4%A')).toBe('/:x');
   });
 });
 
@@ -40,6 +50,10 @@ describe('the public issue', () => {
     const body = buildIssueBody(f, { ...all, includePage: false, includeDevice: false });
     expect(body).not.toContain('Page:');
     expect(body).not.toContain('iPhone');
+  });
+  it('stops @mentions and #links in her words', () => {
+    expect(defang('ping @bgilmour7 about #12')).toBe('ping @\u200bbgilmour7 about #\u200b12');
+    expect(buildIssueBody({ ...f, body: 'hi @someone' }, { ...all, includeWords: true })).not.toContain('@someone');
   });
   it('labels by kind', () => {
     expect(labelsFor('broken')).toEqual(['bug', 'from-coach']);
