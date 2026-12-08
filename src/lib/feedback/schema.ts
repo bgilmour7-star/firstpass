@@ -108,3 +108,8 @@ export function matches(f: Feedback, id: FilterId): boolean {
     case 'github': return f.githubIssue !== null;
   }
 }
+
+/** When an item closed: a final status keeps the date it already had (editing the note doesn't move it); going back to open clears it. */
+export function nextResolvedAt(status: Status, previous: string | null, now: string): string | null {
+  return isFinal(status) ? (previous ?? now) : null;
+}

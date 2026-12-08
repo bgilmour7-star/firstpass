@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coachState, describeDevice, feedbackInput, isFinal, matches, statusUpdate, titleOf, type Feedback } from './schema';
+import { coachState, describeDevice, feedbackInput, isFinal, matches, nextResolvedAt, statusUpdate, titleOf, type Feedback } from './schema';
 
 describe('feedbackInput', () => {
   const ok = { kind: 'broken', body: 'Swap keeps showing the same drills', pagePath: '/plans/abc', device: 'iPhone · Safari', replyOk: true };
@@ -65,4 +65,11 @@ describe('statusUpdate', () => {
     expect(statusUpdate.safeParse({ id: '6f9619ff-8b86-d011-b42d-00c04fc964ff', status: 'shipped', note: null }).success).toBe(false);
     expect(statusUpdate.safeParse({ id: '6f9619ff-8b86-d011-b42d-00c04fc964ff', status: 'declined', note: 'Not this season' }).success).toBe(true);
   });
+});
+
+describe('nextResolvedAt', () => {
+  const now = '2026-12-09T00:00:00Z';
+  it('stamps the first time an item closes', () => expect(nextResolvedAt('done', null, now)).toBe(now));
+  it('keeps the original date when only the note changes', () => expect(nextResolvedAt('done', '2026-12-02T00:00:00Z', now)).toBe('2026-12-02T00:00:00Z'));
+  it('clears it when the item is reopened', () => expect(nextResolvedAt('planned', '2026-12-02T00:00:00Z', now)).toBeNull());
 });

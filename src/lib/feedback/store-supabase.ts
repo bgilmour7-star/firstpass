@@ -1,6 +1,6 @@
 import 'server-only';
 import { supabaseServer } from '../supabase/server';
-import { isFinal, type Feedback, type FeedbackInput, type Status } from './schema';
+import { nextResolvedAt, type Feedback, type FeedbackInput, type Status } from './schema';
 import type { FeedbackStore } from './store';
 
 // Every query runs as the signed-in user: a coach reads her own rows, Brett all of them (RLS).
@@ -83,9 +83,11 @@ export class SupabaseFeedbackStore implements FeedbackStore {
     return data ? toFeedback(data as unknown as Row) : null;
   }
   async setStatus(id: string, status: Status, note: string | null) {
-    const { error } = await (await supabaseServer())
+    const db = await supabaseServer();
+    const { data: cur } = await db.from('feedback').select('resolved_at').eq('id', id).maybeSingle();
+    const { error } = await db
       .from('feedback')
-      .update({ status, coach_note: note, resolved_at: isFinal(status) ? new Date().toISOString() : null })
+      .update({ status, coach_note: note, resolved_at: nextResolvedAt(status, (cur as { resolved_at: string | null } | null)?.resolved_at ?? null, new Date().toISOString()) })
       .eq('id', id);
     if (error) throw new Error(error.message);
   }
