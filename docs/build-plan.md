@@ -288,5 +288,13 @@ Replaces Admin → Coaches with Conversions (accounts and teams, funnel with fal
 - [x] PR 4 (#155): Leads and old waitlist UI removed, Survey renamed Research, redirects, nav and tabs updated. Analytics keeps its growth block for now.
 - [x] PR 5: Research expansion: Answers (funnel, trend), Themes (ranked, evidence), Calls and gift cards (#157).
 
+## Milestone 16 — Coach feedback (decision 0067, 2026-12-08)
+Coaches send bugs, ideas and "this is confusing" from anywhere in the app; Brett triages in Admin → Feedback, makes GitHub tickets and emails coaches. Canvas "Firstpass · Feedback capability mocks".
+- [ ] PR 1 (#176): migration `feedback` (RLS, 10 a day), store, Send feedback sheet and entry points, Your feedback page.
+- [ ] PR 2 (#177): Admin nav regroup, Feedback inbox, item page, status control.
+- [ ] PR 3 (#178): Create GitHub issue from an item (`GITHUB_TOKEN`, `needs-brett`).
+- [ ] PR 4 (#179): prefilled email to the coach, resolution email in `journeys.ts`.
+- [ ] PR 5 (#180): screenshots (private bucket) and the daily triage run.
+
 ## Later
 Stripe billing (second team) #130, parent feedback #131, association admin #132, progression chains across weeks #133, TeamSnap/SportNinja APIs #134.
