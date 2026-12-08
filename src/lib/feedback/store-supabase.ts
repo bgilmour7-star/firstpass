@@ -1,6 +1,6 @@
 import 'server-only';
 import { supabaseServer } from '../supabase/server';
-import type { Feedback, FeedbackInput } from './schema';
+import { nextResolvedAt, type Feedback, type FeedbackInput, type Status } from './schema';
 import type { FeedbackStore } from './store';
 
 // Every query runs as the signed-in user: a coach reads her own rows, Brett all of them (RLS).
@@ -21,13 +21,16 @@ type Row = {
   github_issue: number | null;
   created_at: string;
   resolved_at: string | null;
+  teams?: { name: string } | null;
 };
 const COLS = 'id, user_id, team_id, kind, body, page_path, device, app_version, reply_ok, status, coach_note, themes, github_issue, created_at, resolved_at';
+const ADMIN_COLS = `${COLS}, teams(name)`;
 
 const toFeedback = (r: Row): Feedback => ({
   id: r.id,
   userId: r.user_id,
   teamId: r.team_id,
+  teamName: r.teams?.name ?? null,
   kind: r.kind,
   body: r.body,
   pagePath: r.page_path,
@@ -66,5 +69,32 @@ export class SupabaseFeedbackStore implements FeedbackStore {
     if (missing(error)) return [];
     if (error) throw new Error(error.message);
     return ((data ?? []) as Row[]).map(toFeedback);
+  }
+  async all() {
+    const { data, error } = await (await supabaseServer()).from('feedback').select(ADMIN_COLS).order('created_at', { ascending: false }).limit(500);
+    if (missing(error)) return [];
+    if (error) throw new Error(error.message);
+    return ((data ?? []) as unknown as Row[]).map(toFeedback);
+  }
+  async get(id: string) {
+    const { data, error } = await (await supabaseServer()).from('feedback').select(ADMIN_COLS).eq('id', id).maybeSingle();
+    if (missing(error)) return null;
+    if (error) throw new Error(error.message);
+    return data ? toFeedback(data as unknown as Row) : null;
+  }
+  async setStatus(id: string, status: Status, note: string | null) {
+    const db = await supabaseServer();
+    const { data: cur } = await db.from('feedback').select('resolved_at').eq('id', id).maybeSingle();
+    const { error } = await db
+      .from('feedback')
+      .update({ status, coach_note: note, resolved_at: nextResolvedAt(status, (cur as { resolved_at: string | null } | null)?.resolved_at ?? null, new Date().toISOString()) })
+      .eq('id', id);
+    if (error) throw new Error(error.message);
+  }
+  async newCount() {
+    const { count, error } = await (await supabaseServer()).from('feedback').select('id', { count: 'exact', head: true }).eq('status', 'new');
+    if (missing(error)) return 0;
+    if (error) throw new Error(error.message);
+    return count ?? 0;
   }
 }

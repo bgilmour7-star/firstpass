@@ -2,7 +2,7 @@ import 'server-only';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { DAILY_LIMIT, type Feedback, type FeedbackInput } from './schema';
+import { DAILY_LIMIT, nextResolvedAt, type Feedback, type FeedbackInput, type Status } from './schema';
 import type { FeedbackStore } from './store';
 
 // Local mode: feedback lives in .local/feedback.json.
@@ -29,6 +29,7 @@ export class LocalFeedbackStore implements FeedbackStore {
       id: randomUUID(),
       userId: at.userId,
       teamId: at.teamId,
+      teamName: null,
       kind: input.kind,
       body: input.body,
       pagePath: input.pagePath,
@@ -47,5 +48,18 @@ export class LocalFeedbackStore implements FeedbackStore {
   }
   async mine(userId: string) {
     return (await read()).filter((f) => f.userId === userId);
+  }
+  async all() {
+    return read();
+  }
+  async get(id: string) {
+    return (await read()).find((f) => f.id === id) ?? null;
+  }
+  async setStatus(id: string, status: Status, note: string | null) {
+    const all = await read();
+    await write(all.map((f) => (f.id === id ? { ...f, status, coachNote: note, resolvedAt: nextResolvedAt(status, f.resolvedAt, new Date().toISOString()) } : f)));
+  }
+  async newCount() {
+    return (await read()).filter((f) => f.status === 'new').length;
   }
 }

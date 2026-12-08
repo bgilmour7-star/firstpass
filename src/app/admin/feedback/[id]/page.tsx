@@ -1,0 +1,62 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { requireAnalytics } from '@/lib/auth';
+import { getFeedbackStore } from '@/lib/feedback/store';
+import { titleOf } from '@/lib/feedback/schema';
+import { loadDiscovery } from '../../research/load';
+import { KindTag, StatusTag, dayTime } from '../parts';
+import { StatusControl } from '../status-control';
+
+export const dynamic = 'force-dynamic';
+
+// One feedback item (decision 0067): her words, where she was, and where it stands. Brett only.
+export default async function FeedbackItemPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  await requireAnalytics(`/admin/feedback/${id}`);
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const [item, d] = await Promise.all([getFeedbackStore().then((s) => s.get(id)).catch(() => null), loadDiscovery()]);
+  if (!item) notFound();
+  const p = d.people.find((x) => x.userId === item.userId);
+  const rows: [string, React.ReactNode][] = [
+    ['Coach', p ? <Link key="c" href={`/admin/coaches/${p.code}`} className="text-rink-100 hover:underline">{p.firstName ? `${p.firstName} · ` : ''}{p.code}</Link> : 'Unknown'],
+    ['Team', item.teamName ?? 'None'],
+    ['Page', <span key="p" className="font-mono text-[13px]">{item.pagePath}</span>],
+    ['Phone', item.device || 'Not recorded'],
+    ['Build', <span key="b" className="font-mono text-[13px]">{item.appVersion || 'Not recorded'}</span>],
+    ['Sent', dayTime(item.createdAt)],
+    ['Email OK', item.replyOk ? 'Yes' : 'No, don’t email about this'],
+  ];
+
+  return (
+    <div className="grid items-start gap-x-10 gap-y-8 pb-16 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <Link href="/admin/feedback" className="inline-flex min-h-11 items-center text-[13px] text-rink-100 hover:underline">← Feedback</Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <KindTag kind={item.kind} />
+            <StatusTag status={item.status} />
+          </div>
+          <h1 className="break-words text-[28px] font-bold leading-[34px]">{titleOf(item.body)}</h1>
+        </div>
+        <section aria-label="Their words" className="flex max-w-[620px] flex-col gap-1.5">
+          <p className="text-xs font-semibold text-ink-200">{p?.firstName ?? 'The coach'} wrote</p>
+          <p className="whitespace-pre-wrap break-words text-base leading-6">{item.body}</p>
+        </section>
+        <dl className="grid max-w-[460px] grid-cols-[96px_minmax(0,1fr)] gap-x-4 gap-y-2.5 border-t border-border-100 pt-5 text-sm leading-5">
+          {rows.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-ink-200">{k}</dt>
+              <dd className="min-w-0 break-words">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {item.resolvedAt && <p className="text-sm text-ink-200">Closed {dayTime(item.resolvedAt)}{item.coachNote ? ` · Note for the coach: “${item.coachNote}”` : ''}</p>}
+      </div>
+
+      <aside aria-label="Status" className="flex flex-col gap-3 border-t border-border-100 pt-5 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0">
+        <h2 className="text-lg font-semibold">Status</h2>
+        <StatusControl key={`${item.status}-${item.coachNote ?? ''}`} id={item.id} status={item.status} note={item.coachNote} />
+      </aside>
+    </div>
+  );
+}
