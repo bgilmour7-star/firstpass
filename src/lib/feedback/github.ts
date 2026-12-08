@@ -16,6 +16,9 @@ const TOKEN_AFTER = new Set(['join', 's', 'p', 'unsubscribe', 'invite', 'auth', 
 /** The app's own top-level routes. Anything else is replaced whole, so an unknown first segment can't carry a secret. */
 const KNOWN = new Set(['', 'account', 'admin', 'associations', 'drills', 'feedback', 'join', 'login', 'p', 'plans', 'privacy', 'progress', 's', 'signup', 'team', 'today', 'u7', 'unsubscribe', 'auth']);
 
+/** Words the app's own routes use after the first segment. Any other later segment is masked, so a code can't ride along. */
+const ROUTE_WORDS = new Set(['new', 'settings', 'password', 'check-in', 'print', 'goals', 'score', 'season', 'joined', 'updates', 'first-practice', 'keep-kids-listening', 'stations-half-ice', 'preview', 'analytics', 'coaches', 'conversions', 'teams', 'design-system', 'drills', 'emails', 'leads', 'phases', 'requests', 'research', 'calls', 'themes', 'send', 'survey', 'waitlist', 'feedback']);
+
 /**
  * /plans/6f9619ff-8b86-... → /plans/:id, /join/ABCD1234 → /join/:token, /whatever → /:x.
  * The path comes from the browser, so it is decoded, stripped of invisible and control characters, and emptied of
@@ -33,7 +36,7 @@ export function publicPath(path: string): string {
   const out = segs.map((s, i) => {
     if (i === 0) return KNOWN.has(s.toLowerCase()) ? s : ':x';
     if (TOKEN_AFTER.has(segs[i - 1].toLowerCase())) return ':token';
-    return /^[0-9a-f]{8}-[0-9a-f-]{20,}$/i.test(s) || /^\d{4,}$/.test(s) || /^[0-9a-f]{16,}$/i.test(s) ? ':id' : s;
+    return ROUTE_WORDS.has(s.toLowerCase()) || /^c-\d{4}$/.test(s) ? s : ':id';
   });
   // An unknown first segment hides everything under it.
   const path2 = out[0] === ':x' ? '/:x' : `/${out.join('/')}`;

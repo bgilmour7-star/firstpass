@@ -7,6 +7,13 @@ const f = { kind: 'broken' as const, body: 'Swap shows the same drills.\nIt was 
 const all = { summary: 'Swap keeps returning the same three drills after filters are cleared.', includePage: true, includeDevice: true, includeWords: false };
 
 describe('publicPath', () => {
+  it('masks unknown later segments, even after odd separators', () => {
+    for (const p of ['/team/AbC123xyz9Qw', '/team//AbC123xyz9Qw', '/team%2FAbC123xyz9Qw', '/team/./AbC123xyz9Qw', '/team/x/AbC123xyz9Qw', '/join/x/AbC123xyz9Qw', '/plans/AbCdEfGhIj']) {
+      expect(publicPath(p)).not.toMatch(/AbC|AbCd/);
+    }
+    expect(publicPath('/plans/6f9619ff-8b86-d011-b42d-00c04fc964ff/print')).toBe('/plans/:id/print');
+    expect(publicPath('/progress/score')).toBe('/progress/score');
+  });
   it('removes ids and query strings', () => {
     expect(publicPath(f.pagePath)).toBe('/plans/:id');
     expect(publicPath('/admin/coaches/c-0104')).toBe('/admin/coaches/c-0104');
