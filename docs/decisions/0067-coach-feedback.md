@@ -1,0 +1,25 @@
+# Decision: Coaches send feedback from anywhere in the app; Brett triages it in Admin → Feedback
+Status: Accepted · 2026-12-08 (Brett)
+
+## Context
+Surveys (decision 0033 retired the waitlist series) only catch what a coach remembers days later. Bugs and ideas happen mid-plan, on a phone, at the rink. Drill requests (decision 0018) already show the pattern: a sheet, a table with RLS, a daily Claude run, an admin badge, an outcome email.
+
+## Decision
+- **Send feedback** is one sheet, reachable from the left menu (above the account row), the rink-side ⋯ menu and the "Couldn't save" toast ("Report this"). Three kinds: Broken, Idea, Confusing. One text box ("No kids' names, please."). Two switches: include a picture of this screen (off by default on rink-side screens), and OK to email me about this.
+- It saves the page path, the last action, device, app version and team with the row, so a coach never has to explain where she was.
+- **`feedback` table**, RLS: a coach inserts and reads her own; admins read all; only Brett (`can_see_analytics()`) updates status. At most 10 a day per coach.
+- **Your feedback** (account menu) lists a coach's own items with the plain-word state: Sent, Planned, Answered, Fixed, Not this time.
+- **Admin → Feedback** (Brett only): inbox with filter chips, one page per item, status control, GitHub issue and email actions.
+- **GitHub issues:** Brett creates one from an item with a button. The repo is public, so the ticket gets Claude's summary, the page, what she was doing, the phone and build. Never her name, team, email, exact words (off by default) or the picture. Labels: `from-coach` plus `bug` or `idea`.
+- **Email the coach:** "Write email" opens a draft filled from the item (template chips, add-on chips, the ticket number, not a link). Send from Firstpass (Resend, logged on the item), open in the mail app, or copy.
+- **One automatic email**, at final resolution only: Done, Won't do or Answered. New, Triaged and Planned send nothing. Registered in `src/lib/email/journeys.ts` under Feedback. Sent only if the coach said OK to email.
+- **Daily Claude run** tags themes and drafts a reply for new items, like the survey tagger. It never sends or changes status.
+- Coaches are named by research code in Admin (`c-0104`), with first name beside it as on Conversions (0066).
+
+## Admin nav
+Eight items passes the "group it" line in 0050. Same single Admin heading, three groups split by space, no new headings: **Drill review, Feedback** (things to work through, with badges) · **Analytics, Conversions, Research** (things to read) · **Emails, Phases, Design system** (setup). Feedback is Brett only. Its badge counts New items.
+
+## Consequences
+- New table needs RLS; screenshots (a later PR) go in a private Storage bucket read through signed URLs by admins only.
+- `GITHUB_TOKEN` (issues scope, this repo) is a Vercel env var Brett adds: a `needs-brett` step.
+- Rejected: a third-party widget (Sentry, Canny): it would send coach pages and screenshots outside Canada (decision data rule) and can't carry the team context.

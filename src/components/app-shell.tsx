@@ -7,6 +7,7 @@ import { useFormStatus } from 'react-dom';
 import { signOut } from '@/app/auth/actions';
 import { switchTeam } from '@/app/(coach)/team/actions';
 import { AppWorker } from './pwa';
+import { FeedbackSheet } from './feedback-sheet';
 import { NAV_COOKIE } from '@/lib/nav';
 import type { NavPractice } from '@/lib/nav-practice';
 import { levelSetFor } from '@/lib/progress/levels';
@@ -45,6 +46,7 @@ export function AppShell({ email, isAdmin, local, teamName, teams, activeTeamId,
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [peek, setPeek] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const [feedback, setFeedback] = useState(false);
   const enter = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const leave = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const expanded = !collapsed || peek;
@@ -98,7 +100,7 @@ export function AppShell({ email, isAdmin, local, teamName, teams, activeTeamId,
           expanded ? 'w-[248px]' : 'w-16'
         } ${peek ? 'shadow-[0_12px_40px_rgba(14,27,30,0.18),0_2px_6px_rgba(14,27,30,0.08)]' : ''}`}
       >
-        <Nav path={path} email={email} isAdmin={isAdmin} local={local} teamName={teamName} teams={teams} activeTeamId={activeTeamId} next={next} reviewCount={reviewCount} analytics={analytics} expanded={expanded} pin={{ collapsed, toggle }} />
+        <Nav path={path} email={email} isAdmin={isAdmin} local={local} teamName={teamName} teams={teams} activeTeamId={activeTeamId} next={next} reviewCount={reviewCount} analytics={analytics} expanded={expanded} pin={{ collapsed, toggle }} onFeedback={() => setFeedback(true)} />
       </aside>
 
       {/* Phone top bar */}
@@ -120,7 +122,7 @@ export function AppShell({ email, isAdmin, local, teamName, teams, activeTeamId,
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" aria-label="Close menu" onClick={() => setDrawer(false)} className="absolute inset-0 bg-ink-100/40" />
           <div className="absolute inset-y-0 left-0 w-[280px] max-w-[85vw] bg-surface-200 pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)] shadow-xl">
-            <Nav path={path} email={email} isAdmin={isAdmin} local={local} teamName={teamName} teams={teams} activeTeamId={activeTeamId} next={next} reviewCount={reviewCount} analytics={analytics} expanded onNavigate={() => setDrawer(false)} />
+            <Nav path={path} email={email} isAdmin={isAdmin} local={local} teamName={teamName} teams={teams} activeTeamId={activeTeamId} next={next} reviewCount={reviewCount} analytics={analytics} expanded onNavigate={() => setDrawer(false)} onFeedback={() => { setDrawer(false); setFeedback(true); }} />
           </div>
         </div>
       )}
@@ -129,6 +131,7 @@ export function AppShell({ email, isAdmin, local, teamName, teams, activeTeamId,
         {children}
         <AppWorker />
       </main>
+      {feedback && <FeedbackSheet path={path} onClose={() => setFeedback(false)} />}
     </div>
     </Pending.Provider>
   );
@@ -207,6 +210,7 @@ function Nav({
   expanded,
   pin,
   onNavigate,
+  onFeedback,
 }: {
   path: string;
   email: string;
@@ -222,6 +226,8 @@ function Nav({
   pin?: { collapsed: boolean; toggle: () => void };
   /** The phone menu closes as soon as a link is tapped, not when the next page arrives. */
   onNavigate?: () => void;
+  /** Opens the Send feedback sheet (decision 0067). */
+  onFeedback: () => void;
 }) {
   const [menu, setMenu] = useState(false);
   const acct = useRef<HTMLDivElement>(null);
@@ -346,6 +352,12 @@ function Nav({
       {/* Team settings sit at the bottom of the rail, above the account (design decision 2026-11-16). */}
       {activeTeamId && <nav aria-label="Team">{link('/team/settings', 'Team settings', <Icon d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7.6 7.6 0 0 1-2 1.2l-.3 2h-3.9l-.3-2a7.6 7.6 0 0 1-2-1.2l-1.9.7-2-3.4 1.6-1.2a7.7 7.7 0 0 1 0-3l-1.6-1.2 2-3.4 1.9.7a7.6 7.6 0 0 1 2-1.2l.3-2h3.9l.3 2a7.6 7.6 0 0 1 2 1.2l1.9-.7 2 3.4-1.6 1.2a7.7 7.7 0 0 1 0 3Z" />)}</nav>}
 
+      {/* Send feedback (decision 0067): above the account row, so it's one tap from any screen, local mode included. */}
+      <button type="button" onClick={onFeedback} aria-label={expanded ? undefined : 'Send feedback'} className={`${row} mb-1 w-full text-left hover:bg-surface-300`}>
+        <Icon d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5" />
+        <span className={fade}>Send feedback</span>
+      </button>
+
       <div ref={acct} className="relative">
         {local ? (
           <div className={`${row} text-ink-200`}>
@@ -365,6 +377,9 @@ function Nav({
                 <p className="truncate px-3 pb-1.5 pt-2 text-xs text-ink-200">Signed in as {email}</p>
                 <Link href="/account" onClick={() => setMenu(false)} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-surface-200">
                   Account
+                </Link>
+                <Link href="/feedback" onClick={() => setMenu(false)} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-surface-200">
+                  Your feedback
                 </Link>
                 <form action={signOut}>
                   <button type="submit" className="w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-surface-200">
