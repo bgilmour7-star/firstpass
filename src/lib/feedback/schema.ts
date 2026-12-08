@@ -113,3 +113,13 @@ export function matches(f: Feedback, id: FilterId): boolean {
 export function nextResolvedAt(status: Status, previous: string | null, now: string): string | null {
   return isFinal(status) ? (previous ?? now) : null;
 }
+
+export const issueInput = z.object({
+  id: z.string().uuid(),
+  title: z.string().trim().min(5, 'Give the ticket a title.').max(120),
+  summary: z.string().trim().max(2000),
+  includePage: z.boolean(),
+  includeDevice: z.boolean(),
+  includeWords: z.boolean(),
+});
+export type IssueInput = z.infer<typeof issueInput>;

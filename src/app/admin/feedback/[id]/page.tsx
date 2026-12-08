@@ -6,6 +6,8 @@ import { titleOf } from '@/lib/feedback/schema';
 import { loadDiscovery } from '../../research/load';
 import { KindTag, StatusTag, dayTime } from '../parts';
 import { StatusControl } from '../status-control';
+import { GithubCard } from '../github-card';
+import { REPO, defaultTitle, githubConfigured } from '@/lib/feedback/github';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,6 +58,8 @@ export default async function FeedbackItemPage({ params }: { params: Promise<{ i
       <aside aria-label="Status" className="flex flex-col gap-3 border-t border-border-100 pt-5 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0">
         <h2 className="text-lg font-semibold">Status</h2>
         <StatusControl key={`${item.status}-${item.coachNote ?? ''}`} id={item.id} status={item.status} note={item.coachNote} />
+        <h2 className="mt-4 border-t border-border-100 pt-5 text-lg font-semibold">GitHub issue</h2>
+        <GithubCard key={item.githubIssue ?? 'none'} id={item.id} issue={item.githubIssue} repo={REPO} configured={githubConfigured()} initialTitle={defaultTitle(item)} />
       </aside>
     </div>
   );

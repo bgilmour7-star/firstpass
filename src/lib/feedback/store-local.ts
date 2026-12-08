@@ -59,6 +59,13 @@ export class LocalFeedbackStore implements FeedbackStore {
     const all = await read();
     await write(all.map((f) => (f.id === id ? { ...f, status, coachNote: note, resolvedAt: nextResolvedAt(status, f.resolvedAt, new Date().toISOString()) } : f)));
   }
+  async setGithubIssue(id: string, issue: number) {
+    const all = await read();
+    const f = all.find((x) => x.id === id);
+    if (!f || f.githubIssue !== null) return false;
+    await write(all.map((x) => (x.id === id ? { ...x, githubIssue: issue, status: x.status === 'new' ? 'triaged' : x.status } : x)));
+    return true;
+  }
   async newCount() {
     return (await read()).filter((f) => f.status === 'new').length;
   }

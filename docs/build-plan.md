@@ -292,7 +292,8 @@ Replaces Admin → Coaches with Conversions (accounts and teams, funnel with fal
 Coaches send bugs, ideas and "this is confusing" from anywhere in the app; Brett triages in Admin → Feedback, makes GitHub tickets and emails coaches. Canvas "Firstpass · Feedback capability mocks".
 - [x] PR 1 (#176, PR #181): migration `feedback` (RLS, 10 a day), store, Send feedback sheet and entry points, Your feedback page.
 - [x] PR 2 (#177): Admin nav regrouped in three groups (decision 0067), Feedback inbox with filter chips and counts, item page, status control (closing does not email yet, PR 4). No migration.
-- [ ] PR 3 (#178): Create GitHub issue from an item (`GITHUB_TOKEN`, `needs-brett`).
+- [x] PR 3 (#178): Create GitHub issue from an item: public-safe body (no name, team, email or picture; her words only if ticked), ticket number saved on the item, new items become Triaged.
+- [ ] Brett: add `GITHUB_TOKEN` in Vercel (fine-grained, Issues read and write, `firstpass` only) and redeploy (`needs-brett`, docs/setup.md step 7).
 - [ ] PR 4 (#179): prefilled email to the coach, resolution email in `journeys.ts`.
 - [ ] PR 5 (#180): screenshots (private bucket) and the daily triage run.
 

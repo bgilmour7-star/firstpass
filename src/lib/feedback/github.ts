@@ -1,0 +1,60 @@
+import 'server-only';
+import { KIND_LABEL, type Feedback, type Kind } from './schema';
+
+// Turning feedback into a GitHub issue (decision 0067). The repo is PUBLIC, so everything here is built to
+// leave the coach out: never her name, team, email or picture, and her exact words only when Brett ticks
+// that box. Page paths lose their ids. The token (GITHUB_TOKEN, issues scope) lives in Vercel, never in src.
+
+export const REPO = 'bgilmour7-star/firstpass';
+export const githubConfigured = () => Boolean(process.env.GITHUB_TOKEN);
+
+const LABEL: Record<Kind, string> = { broken: 'bug', idea: 'idea', confusing: 'confusing' };
+export const labelsFor = (kind: Kind) => [LABEL[kind], 'from-coach'];
+
+/** /plans/6f9619ff-8b86-... → /plans/:id. Long hex or numeric runs become :id too. */
+export function publicPath(path: string): string {
+  return path
+    .split('?')[0]
+    .split('/')
+    .map((s) => (/^[0-9a-f]{8}-[0-9a-f-]{20,}$/i.test(s) || /^\d{4,}$/.test(s) || /^[0-9a-f]{16,}$/i.test(s) ? ':id' : s))
+    .join('/')
+    .slice(0, 120);
+}
+
+/** A starting title with none of her words in it. Brett edits it. */
+export function defaultTitle(f: Pick<Feedback, 'kind' | 'pagePath' | 'device'>): string {
+  const phone = f.device.split(' · ').slice(0, 2).join(', ');
+  return `${KIND_LABEL[f.kind]} on ${publicPath(f.pagePath)}${phone ? ` (${phone})` : ''}`.slice(0, 120);
+}
+
+export type IssueOptions = { summary: string; includePage: boolean; includeDevice: boolean; includeWords: boolean };
+
+/** The public body. Only what Brett ticked, and nothing that names the coach or her team. */
+export function buildIssueBody(f: Pick<Feedback, 'kind' | 'body' | 'pagePath' | 'device' | 'appVersion'>, o: IssueOptions): string {
+  const lines = [`**${KIND_LABEL[f.kind]}**, from a coach using Send feedback.`, ''];
+  if (o.summary.trim()) lines.push(o.summary.trim(), '');
+  const facts: string[] = [];
+  if (o.includePage) facts.push(`- Page: \`${publicPath(f.pagePath)}\``);
+  if (o.includeDevice) {
+    if (f.device) facts.push(`- Device: ${f.device}`);
+    if (f.appVersion) facts.push(`- Build: \`${f.appVersion}\``);
+  }
+  if (facts.length) lines.push(...facts, '');
+  if (o.includeWords) lines.push('Their words:', '', ...f.body.split('\n').map((l) => `> ${l}`), '');
+  return lines.join('\n').trimEnd();
+}
+
+/** Creates the issue and returns its number. Throws 'github-not-configured' without a token; never puts the token in a message. */
+export async function createIssue(title: string, body: string, labels: string[]): Promise<number> {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) throw new Error('github-not-configured');
+  const res = await fetch(`https://api.github.com/repos/${REPO}/issues`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json', 'User-Agent': 'firstpass' },
+    body: JSON.stringify({ title, body, labels }),
+  });
+  if (!res.ok) throw new Error(`github-${res.status}`);
+  const json = (await res.json()) as { number?: unknown };
+  if (typeof json.number !== 'number') throw new Error('github-bad-response');
+  return json.number;
+}

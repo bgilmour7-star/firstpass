@@ -42,6 +42,8 @@ Claude's cloud sessions can't reach Supabase by default. Add your Supabase host 
 ## Local development
 `npm install && npm run dev`, open http://localhost:3000. Without Supabase variables the app runs in local mode on `content/drills/*.json` with no sign-in. To use the real database locally, `vercel env pull .env.local`.
 
+7. **Feedback → GitHub issues (decision 0067):** in Vercel, add `GITHUB_TOKEN`, a fine-grained personal access token for the `firstpass` repo with **Issues: read and write** only (GitHub → Settings → Developer settings → Fine-grained tokens), and redeploy. Without it the Create GitHub issue button says it isn't connected. The repo is public, so tickets are built without the coach's name, team, email or picture.
+
 ## Costs (checked 2026-10-13)
 - Supabase Free: $0. Pauses after a week with no activity; un-pause from its dashboard. Pro is $25 USD/month when real coaches use it.
 - Vercel Hobby: $0, terms are personal, non-commercial. Fine while it's admins reviewing drills; move to Pro ($20 USD/month) before any outside team signs in.
