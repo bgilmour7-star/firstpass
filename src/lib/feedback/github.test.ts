@@ -11,6 +11,10 @@ describe('publicPath', () => {
     expect(publicPath(f.pagePath)).toBe('/plans/:id');
     expect(publicPath('/admin/coaches/c-0104')).toBe('/admin/coaches/c-0104');
     expect(publicPath('/team/1234567/settings')).toBe('/team/:id/settings');
+    expect(publicPath('/join/Ab3dE9xZ')).toBe('/join/:token');
+    expect(publicPath('/s/tok_abc123/waitlist')).toBe('/s/:token/waitlist');
+    expect(publicPath('/p/shareToken#frag`x\n')).toBe('/p/:token');
+    expect(publicPath('/unsubscribe/xyz')).toBe('/unsubscribe/:token');
   });
 });
 
@@ -67,6 +71,11 @@ describe('createIssue', () => {
     expect(url).toBe('https://api.github.com/repos/bgilmour7-star/firstpass/issues');
     expect(init.headers.Authorization).toBe('Bearer ghp_secret');
     expect(init.body).not.toContain('ghp_secret');
+  });
+  it('says timeout, not a generic failure, when GitHub does not answer', async () => {
+    process.env.GITHUB_TOKEN = 'ghp_secret';
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(Object.assign(new Error('t'), { name: 'TimeoutError' })));
+    await expect(createIssue('t', 'b', [])).rejects.toThrow('github-timeout');
   });
   it('fails with the status, never the token', async () => {
     process.env.GITHUB_TOKEN = 'ghp_secret';

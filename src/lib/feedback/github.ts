@@ -11,12 +11,17 @@ export const githubConfigured = () => Boolean(process.env.GITHUB_TOKEN);
 const LABEL: Record<Kind, string> = { broken: 'bug', idea: 'idea', confusing: 'confusing' };
 export const labelsFor = (kind: Kind) => [LABEL[kind], 'from-coach'];
 
-/** /plans/6f9619ff-8b86-... → /plans/:id. Long hex or numeric runs become :id too. */
+/** Segments after these are secrets or tokens (a join code lets anyone join a team): never public. */
+const TOKEN_AFTER = new Set(['join', 's', 'p', 'unsubscribe', 'invite', 'auth', 'login', 'reset']);
+
+/** /plans/6f9619ff-8b86-... → /plans/:id, /join/ABCD1234 → /join/:token. Anything after ? or #, and odd characters, are dropped. */
 export function publicPath(path: string): string {
-  return path
-    .split('?')[0]
-    .split('/')
-    .map((s) => (/^[0-9a-f]{8}-[0-9a-f-]{20,}$/i.test(s) || /^\d{4,}$/.test(s) || /^[0-9a-f]{16,}$/i.test(s) ? ':id' : s))
+  const segs = path.split(/[?#]/)[0].replace(/[`\r\n\s]/g, '').split('/');
+  return segs
+    .map((s, i) => {
+      if (i > 0 && TOKEN_AFTER.has(segs[i - 1].toLowerCase()) && s) return ':token';
+      return /^[0-9a-f]{8}-[0-9a-f-]{20,}$/i.test(s) || /^\d{4,}$/.test(s) || /^[0-9a-f]{16,}$/i.test(s) ? ':id' : s;
+    })
     .join('/')
     .slice(0, 120);
 }
@@ -52,6 +57,10 @@ export async function createIssue(title: string, body: string, labels: string[])
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json', 'User-Agent': 'firstpass' },
     body: JSON.stringify({ title, body, labels }),
+    // A hang after GitHub accepted the ticket would invite a duplicate, so give up and say to look first.
+    signal: AbortSignal.timeout(10_000),
+  }).catch((e: unknown) => {
+    throw new Error(e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError') ? 'github-timeout' : 'github-network');
   });
   if (!res.ok) throw new Error(`github-${res.status}`);
   const json = (await res.json()) as { number?: unknown };

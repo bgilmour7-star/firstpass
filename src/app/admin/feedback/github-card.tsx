@@ -53,7 +53,7 @@ export function GithubCard({ id, issue, repo, configured, initialTitle }: { id: 
         <label className={ck}><input type="checkbox" checked={device} onChange={(e) => setDevice(e.target.checked)} className="size-5 accent-rink-100" />Phone and build</label>
         <label className={ck}><input type="checkbox" checked={words} onChange={(e) => setWords(e.target.checked)} className="size-5 accent-rink-100" />Her exact words</label>
       </fieldset>
-      <p className="text-[13px] leading-[18px] text-ink-200">This repo is public. The ticket never gets her name, team, email or picture, and her words only if ticked.</p>
+      <p className="text-[13px] leading-[18px] text-ink-200">This repo is public. The ticket never gets her name, team, email or picture, and her words only if ticked. What you type in the title and the box goes up exactly as written, so leave out names, emails and phone numbers.</p>
       <button type="button" onClick={create} disabled={pending || title.trim().length < 5} className="min-h-11 rounded-full bg-ink-100 px-6 text-sm font-semibold text-surface-100 disabled:opacity-40">
         {pending ? 'Creating…' : 'Create GitHub issue'}
       </button>

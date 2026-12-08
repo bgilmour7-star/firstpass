@@ -43,11 +43,13 @@ export async function createFeedbackIssue(raw: unknown): Promise<{ ok: true; iss
     const m = e instanceof Error ? e.message : '';
     if (m === 'github-not-configured') return { ok: false, error: 'GitHub isn’t connected yet. Add GITHUB_TOKEN in Vercel.' };
     logError('[feedback] github issue failed:', m);
+    if (m === 'github-timeout') return { ok: false, error: 'GitHub didn’t answer. Check GitHub for a new ticket before you try again.' };
     return { ok: false, error: m === 'github-401' || m === 'github-403' ? 'GitHub refused the token. Check that it can write issues.' : 'GitHub didn’t take that. Try again in a minute.' };
   }
   // The ticket exists now: if remembering its number fails, say so rather than inviting a second ticket.
   try {
-    await store.setGithubIssue(id, issue);
+    // false: another tab or a retry attached a ticket first, so this one is a duplicate Brett should close.
+    if (!(await store.setGithubIssue(id, issue))) return { ok: false, error: `This item already has a ticket. #${issue} was made by mistake: close it on GitHub.` };
   } catch (e) {
     logError('[feedback] saving issue number failed:', e instanceof Error ? e.message : '');
     return { ok: false, error: `Ticket #${issue} was created, but saving its number failed. Don’t press again; note #${issue}.` };
