@@ -5,9 +5,11 @@ import { randomUUID } from 'node:crypto';
 import { DAILY_LIMIT, nextResolvedAt, type Feedback, type FeedbackInput, type Status } from './schema';
 import type { FeedbackStore } from './store';
 import type { MailEntry } from './schema';
+import type { Triage } from './triage';
 
 // Local mode: feedback lives in .local/feedback.json.
 const FILE = join(process.cwd(), '.local', 'feedback.json');
+const TRIAGE_FILE = join(process.cwd(), '.local', 'feedback-triage.json');
 const MAIL_FILE = join(process.cwd(), '.local', 'feedback-mail.json');
 
 async function read(): Promise<Feedback[]> {
@@ -91,6 +93,14 @@ export class LocalFeedbackStore implements FeedbackStore {
     all.push({ feedbackId: id, entry: { id: randomUUID(), kind, via, subject: subject.slice(0, 200), createdAt: new Date().toISOString() } });
     await fs.mkdir(join(process.cwd(), '.local'), { recursive: true });
     await fs.writeFile(MAIL_FILE, JSON.stringify(all, null, 2));
+  }
+  async triage(id: string): Promise<Triage | null> {
+    try {
+      const all = JSON.parse(await fs.readFile(TRIAGE_FILE, 'utf8')) as Record<string, Triage>;
+      return all[id] ?? null;
+    } catch {
+      return null;
+    }
   }
   async mail(id: string) {
     return (await readMail()).filter((m) => m.feedbackId === id).map((m) => m.entry);

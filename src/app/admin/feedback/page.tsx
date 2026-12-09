@@ -74,6 +74,7 @@ export default async function FeedbackInboxPage({ searchParams }: { searchParams
                       <span className="font-mono">{shortDay(i.createdAt)}</span>
                     </span>
                     <span className={`break-words text-[15px] leading-6 ${i.status === 'new' ? 'font-semibold' : ''}`}>{titleOf(i.body)}</span>
+                    {i.themes.length > 0 && <span className="flex flex-wrap gap-1.5 text-[13px] text-ink-200">{i.themes.slice(0, 2).map((t) => <span key={t} className="rounded-full border border-border-200 px-2.5">{t}</span>)}</span>}
                     <span className="break-words text-[13px] text-ink-200">{[coach, i.teamName, i.pagePath, i.device].filter(Boolean).join(' · ')}</span>
                   </div>
                   <div className="flex items-start gap-3 md:flex-col md:items-end">

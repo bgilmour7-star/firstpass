@@ -13,6 +13,7 @@
     "drills": "tsx scripts/drills.ts",
     "skills": "tsx scripts/skills.ts",
     "research": "tsx scripts/research.ts",
+    "feedback": "tsx scripts/feedback.ts",
     "ds:sync": "node scripts/sync-design-system.mjs",
     "seed:sql": "node scripts/seed-sql.mjs",
     "email:templates": "tsx scripts/email-templates.ts"

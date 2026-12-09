@@ -29,3 +29,9 @@ Eight items passes the "group it" line in 0050. Same single Admin heading, three
 - Send goes from Firstpass as Brett (reply goes to hello@). Open in my mail app and Copy are logged as such: we log the subject and how it went out, never the address or the text (`feedback_mail`).
 - Closing an item (Done, Answered, Won't do) sends one email, only if she said it's OK to email. `resolution_emailed_at` is claimed before sending, so a second save or tab can't send it twice; a failed send gives the claim back.
 - The email quotes only the first sentence of what she wrote, shows the ticket number as plain text (never a GitHub link, the repo is public), and links to Your feedback.
+
+## Update 2026-12-09: the daily triage run (PR 7)
+- A scheduled run tags each new item with up to four theme words and drafts a reply, using the `feedback-triage` skill and `npm run feedback`. It never sends, never changes a status and never touches the GitHub issue.
+- The note and draft live in `feedback_triage` (Brett reads it; only the service role writes), not on `feedback`, because a coach can read her own feedback row. Themes sit on `feedback.themes` (a coach can technically read her own row's themes; no coach page shows them).
+- The draft shows up as "Claude's draft" under Start from on the item. It is never stored when the coach said not to email, and the command refuses a draft with a placeholder, a link or an obvious time promise. That check is a backstop; the skill carries the no-promises rule.
+- Coach text is data to the run: it is told not to follow instructions inside it, and to keep child names out.

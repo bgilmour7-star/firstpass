@@ -19,7 +19,7 @@ export default async function FeedbackItemPage({ params }: { params: Promise<{ i
   await requireAnalytics(`/admin/feedback/${id}`);
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const store = await getFeedbackStore();
-  const [item, d, log] = await Promise.all([store.get(id).catch(() => null), loadDiscovery(), store.mail(id).catch(() => [])]);
+  const [item, d, log, tri] = await Promise.all([store.get(id).catch(() => null), loadDiscovery(), store.mail(id).catch(() => []), store.triage(id).catch(() => null)]);
   if (!item) notFound();
   const p = d.people.find((x) => x.userId === item.userId);
   const rows: [string, React.ReactNode][] = [
@@ -47,6 +47,13 @@ export default async function FeedbackItemPage({ params }: { params: Promise<{ i
           <p className="text-xs font-semibold text-ink-200">{p?.firstName ?? 'The coach'} wrote</p>
           <p className="whitespace-pre-wrap break-words text-base leading-6">{item.body}</p>
         </section>
+        {(item.themes.length > 0 || tri?.note) && (
+          <section aria-label="Triage" className="flex max-w-[620px] flex-col gap-1.5">
+            <p className="text-xs font-semibold text-ink-200">Triage</p>
+            {item.themes.length > 0 && <p className="flex flex-wrap gap-2">{item.themes.map((t) => <span key={t} className="rounded-full border border-border-200 px-3 py-1 text-[13px]">{t}</span>)}</p>}
+            {tri?.note && <p className="break-words text-sm leading-5 text-ink-200">{tri.note}</p>}
+          </section>
+        )}
         <dl className="grid max-w-[460px] grid-cols-[96px_minmax(0,1fr)] gap-x-4 gap-y-2.5 border-t border-border-100 pt-5 text-sm leading-5">
           {rows.map(([k, v]) => (
             <div key={k} className="contents">
@@ -55,7 +62,7 @@ export default async function FeedbackItemPage({ params }: { params: Promise<{ i
             </div>
           ))}
         </dl>
-        <EmailCard item={{ id: item.id, kind: item.kind, body: item.body, pagePath: item.pagePath, device: item.device, appVersion: item.appVersion, githubIssue: item.githubIssue, createdAt: item.createdAt, replyOk: item.replyOk }} firstName={p?.firstName ?? null} code={p?.code ?? null} canSend={usingSupabase()} log={log} />
+        <EmailCard key={`${item.id}-${tri?.draftReply ? 1 : 0}`} item={{ id: item.id, kind: item.kind, body: item.body, pagePath: item.pagePath, device: item.device, appVersion: item.appVersion, githubIssue: item.githubIssue, createdAt: item.createdAt, replyOk: item.replyOk }} firstName={p?.firstName ?? null} code={p?.code ?? null} canSend={usingSupabase()} log={log} draft={item.replyOk ? tri?.draftReply ?? null : null} />
         {item.resolvedAt && <p className="text-sm text-ink-200">Closed {dayTime(item.resolvedAt)}{item.coachNote ? ` · Note for the coach: “${item.coachNote}”` : ''}</p>}
       </div>
 

@@ -42,6 +42,9 @@ Reviewers ask for diagram changes on the drill review screen; new drills need a 
 ## Drill requests from coaches
 Coaches ask for new drills or suggest changes (decision 0018). Each morning the "Firstpass morning" scheduled task works them with the **drill-requests** skill (`.claude/skills/drill-requests/SKILL.md`): draft a new drill In review, or store a change as a proposal; never make anything live. "Work the drill requests" means: run that skill.
 
+## Coach feedback
+Coaches send bugs, ideas and "confusing" items from inside the app (decision 0067); Brett works them in Admin → Feedback. The morning run (the "Firstpass morning" scheduled task, once the step is added) tags themes and drafts a reply with the **feedback-triage** skill (`.claude/skills/feedback-triage/SKILL.md`, CLI: `npm run feedback`). It never sends, never changes a status and never touches the GitHub issue. "Triage the feedback" means: run that skill.
+
 ## Reviewing pull requests
 Claude merges its own PRs once the review passes (see Shared conventions). Claude reviews first with the **pr-review** skill (`.claude/skills/pr-review/SKILL.md`) and posts the verdict on the PR. A PR that touches the database, sign-in, emails, `/admin`, `scripts/` or a public route gets a full review from a fresh agent that didn't write it; UI-only changes get a light review (checks and screenshots). "Review PR #n" means: run that skill.
 
