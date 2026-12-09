@@ -78,7 +78,7 @@ export async function mailAppLink(raw: unknown): Promise<{ ok: true; url: string
   if (!contact) return { ok: false, error: 'No address to open here. Use Copy.' };
   await store.logMail(item.id, 'reply', 'mail-app', p.data.subject).catch(() => undefined);
   revalidatePath(`/admin/feedback/${item.id}`);
-  return { ok: true, url: `mailto:${contact.email.replace(/[?&#%\s]/g, encodeURIComponent)}?subject=${encodeURIComponent(p.data.subject)}&body=${encodeURIComponent(p.data.body)}` };
+  return { ok: true, url: `mailto:${contact.email.replace(/[?&#%\s,;]/g, encodeURIComponent)}?subject=${encodeURIComponent(p.data.subject)}&body=${encodeURIComponent(p.data.body)}` };
 }
 
 export async function logFeedbackCopy(raw: unknown): Promise<Plain> {
