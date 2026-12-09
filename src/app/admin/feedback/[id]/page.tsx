@@ -62,7 +62,7 @@ export default async function FeedbackItemPage({ params }: { params: Promise<{ i
             </div>
           ))}
         </dl>
-        <EmailCard item={{ id: item.id, kind: item.kind, body: item.body, pagePath: item.pagePath, device: item.device, appVersion: item.appVersion, githubIssue: item.githubIssue, createdAt: item.createdAt, replyOk: item.replyOk }} firstName={p?.firstName ?? null} code={p?.code ?? null} canSend={usingSupabase()} log={log} draft={item.replyOk ? tri?.draftReply ?? null : null} />
+        <EmailCard key={`${item.id}-${tri?.draftReply ? 1 : 0}`} item={{ id: item.id, kind: item.kind, body: item.body, pagePath: item.pagePath, device: item.device, appVersion: item.appVersion, githubIssue: item.githubIssue, createdAt: item.createdAt, replyOk: item.replyOk }} firstName={p?.firstName ?? null} code={p?.code ?? null} canSend={usingSupabase()} log={log} draft={item.replyOk ? tri?.draftReply ?? null : null} />
         {item.resolvedAt && <p className="text-sm text-ink-200">Closed {dayTime(item.resolvedAt)}{item.coachNote ? ` · Note for the coach: “${item.coachNote}”` : ''}</p>}
       </div>
 

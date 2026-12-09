@@ -60,12 +60,14 @@ export function EmailCard({ item, firstName, code, canSend, log, draft }: { item
           {TEMPLATES.map((t) => <button key={t} type="button" aria-pressed={tpl === t} onClick={() => pickTemplate(t)} className={chip(tpl === t)}>{TEMPLATE_LABEL[t]}</button>)}
         </div>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <p className="text-xs font-semibold text-ink-200">Add</p>
-        <div role="group" aria-label="Add" className="flex flex-wrap gap-2">
-          {ADDONS.filter((a) => a !== 'ticket' || item.githubIssue).map((a) => <button key={a} type="button" aria-pressed={adds.includes(a)} onClick={() => toggle(a)} className={chip(adds.includes(a))}>{ADDON_LABEL[a]}</button>)}
+      {tpl !== 'claude' && (
+        <div className="flex flex-col gap-1.5">
+          <p className="text-xs font-semibold text-ink-200">Add</p>
+          <div role="group" aria-label="Add" className="flex flex-wrap gap-2">
+            {ADDONS.filter((a) => a !== 'ticket' || item.githubIssue).map((a) => <button key={a} type="button" aria-pressed={adds.includes(a)} onClick={() => toggle(a)} className={chip(adds.includes(a))}>{ADDON_LABEL[a]}</button>)}
+          </div>
         </div>
-      </div>
+      )}
       <div className="flex flex-col gap-1.5">
         <label htmlFor="fb-subject" className="text-xs font-semibold text-ink-200">Subject</label>
         <input id="fb-subject" value={subject} maxLength={200} onChange={(e) => setEdited((c) => ({ ...c, subject: e.target.value }))} className="min-h-11 w-full rounded-md border border-border-200 bg-surface-100 px-3 text-sm" />

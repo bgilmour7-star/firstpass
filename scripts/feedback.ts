@@ -34,7 +34,13 @@ function loadEnv() {
 function flags(args: string[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (let i = 0; i < args.length; i++) {
-    if (args[i].startsWith('--')) out[args[i].slice(2)] = args[i + 1] ?? '';
+    if (!args[i].startsWith('--')) throw new Error(`Unexpected "${args[i]}". Put each value after its flag, in quotes.`);
+    const name = args[i].slice(2);
+    if (!['themes', 'note', 'draft'].includes(name)) throw new Error(`Unknown flag --${name}.`);
+    const v = args[i + 1];
+    if (v === undefined || v.startsWith('--')) throw new Error(`--${name} needs a value. A value can't start with "--".`);
+    out[name] = v;
+    i++;
   }
   return out;
 }

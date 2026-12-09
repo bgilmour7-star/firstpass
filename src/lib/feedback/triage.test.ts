@@ -26,6 +26,12 @@ describe('draftProblems', () => {
   it('flags placeholders, dates and links', () => {
     expect(draftProblems('Hi [name], fixed by Friday. See https://x.y')).toEqual(['has a placeholder left in it', 'promises a date', 'has a link']);
   });
+  it('catches other ways of promising a time', () => {
+    for (const t of ['Fixed this week.', 'It will be in the next release.', 'Soon, I hope.', 'Done within a few days.', 'Back tomorrow.']) expect(draftProblems(t), t).toContain('promises a date');
+  });
+  it('does not flag a past date', () => {
+    expect(draftProblems('Thanks for your note on Monday.')).toEqual([]);
+  });
   it('lets a plain reply through', () => {
     expect(draftProblems('Hi Dana,\n\nThanks for flagging this. I’m looking into it.\n\nBrett')).toEqual([]);
   });

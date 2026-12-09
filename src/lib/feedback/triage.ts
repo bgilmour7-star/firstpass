@@ -17,7 +17,7 @@ export function cleanThemes(raw: readonly string[]): string[] {
 
 export const triageInput = z.object({
   id: z.string().uuid(),
-  themes: z.array(z.string()).max(8).transform(cleanThemes),
+  themes: z.array(z.string()).max(30).transform(cleanThemes),
   note: z.string().trim().max(300).nullish().transform((s) => s || null),
   draft: z.string().trim().max(2000).nullish().transform((s) => s || null),
 });
@@ -29,7 +29,7 @@ export type Triage = { note: string | null; draftReply: string | null; triagedAt
 export function draftProblems(draft: string): string[] {
   const p: string[] = [];
   if (/\[[^\]]{1,40}\]|\{[^}]{1,40}\}|<[^>]{1,40}>|TODO|XXX/.test(draft)) p.push('has a placeholder left in it');
-  if (/\b(by|before|on) (monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week|the weekend)\b/i.test(draft)) p.push('promises a date');
+  if (/\b(by|before) (monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|the weekend|end of (the )?(day|week))\b|\b(this|next) (week|release|sprint|update)\b|\b(soon|tonight|tomorrow|shortly)\b|\b(in|within) (a few|the next|\d+) (days?|hours?|weeks?)\b/i.test(draft)) p.push('promises a date');
   if (/https?:\/\//i.test(draft)) p.push('has a link');
   return p;
 }
