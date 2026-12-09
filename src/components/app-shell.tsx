@@ -327,7 +327,8 @@ function Nav({
         )
       )}
 
-      <nav aria-label="Main" className="flex flex-col gap-0.5">
+      {/* The menu scrolls on short screens; Team settings, Send feedback and the account row stay pinned below it. */}
+      <nav aria-label="Main" className="-mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-1">
         {items.map((i) => link(i.href, i.label, i.icon, 'sub' in i ? i.sub : undefined))}
         {isAdmin && (
           <>
@@ -355,8 +356,6 @@ function Nav({
           </>
         )}
       </nav>
-
-      <div className="flex-1" />
 
       {/* Team settings sit at the bottom of the rail, above the account (design decision 2026-11-16). */}
       {activeTeamId && <nav aria-label="Team">{link('/team/settings', 'Team settings', <Icon d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7.6 7.6 0 0 1-2 1.2l-.3 2h-3.9l-.3-2a7.6 7.6 0 0 1-2-1.2l-1.9.7-2-3.4 1.6-1.2a7.7 7.7 0 0 1 0-3l-1.6-1.2 2-3.4 1.9.7a7.6 7.6 0 0 1 2-1.2l.3-2h3.9l.3 2a7.6 7.6 0 0 1 2 1.2l1.9-.7 2 3.4-1.6 1.2a7.7 7.7 0 0 1 0 3Z" />)}</nav>}
