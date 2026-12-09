@@ -8,6 +8,7 @@ import { signOut } from '@/app/auth/actions';
 import { switchTeam } from '@/app/(coach)/team/actions';
 import { AppWorker } from './pwa';
 import { FeedbackSheet } from './feedback-sheet';
+import { FEEDBACK_EVENT, type FeedbackPreset } from '@/lib/feedback/open';
 import { NAV_COOKIE } from '@/lib/nav';
 import type { NavPractice } from '@/lib/nav-practice';
 import { levelSetFor } from '@/lib/progress/levels';
@@ -49,6 +50,16 @@ export function AppShell({ email, isAdmin, local, teamName, teams, activeTeamId,
   const [peek, setPeek] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [feedback, setFeedback] = useState(false);
+  // A button elsewhere in the app can open the sheet with a kind and a starter line (openFeedback).
+  const [preset, setPreset] = useState<FeedbackPreset | undefined>(undefined);
+  useEffect(() => {
+    const on = (e: Event) => {
+      setPreset((e as CustomEvent<FeedbackPreset>).detail);
+      setFeedback(true);
+    };
+    window.addEventListener(FEEDBACK_EVENT, on);
+    return () => window.removeEventListener(FEEDBACK_EVENT, on);
+  }, []);
   const enter = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const leave = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const expanded = !collapsed || peek;
@@ -133,7 +144,7 @@ export function AppShell({ email, isAdmin, local, teamName, teams, activeTeamId,
         {children}
         <AppWorker />
       </main>
-      {feedback && <FeedbackSheet path={path} onClose={() => setFeedback(false)} />}
+      {feedback && <FeedbackSheet path={path} preset={preset} onClose={() => { setFeedback(false); setPreset(undefined); }} />}
     </div>
     </Pending.Provider>
   );

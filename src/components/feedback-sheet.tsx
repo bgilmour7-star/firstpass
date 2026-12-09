@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { Drawer } from './drawer';
 import { sendFeedback } from '@/app/(coach)/feedback/actions';
+import type { FeedbackPreset } from '@/lib/feedback/open';
 import { BODY_MAX, KINDS, KIND_LABEL, KIND_PROMPT, describeDevice, type Kind } from '@/lib/feedback/schema';
 
 // Send feedback (decision 0067): one sheet from the account menu. Three kinds, one text box, and a line
@@ -14,9 +15,9 @@ const KIND_ICON: Record<Kind, string> = {
   confusing: 'M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1 1-1.1 1.8M12 16.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',
 };
 
-export function FeedbackSheet({ path, onClose }: { path: string; onClose: () => void }) {
-  const [kind, setKind] = useState<Kind>('broken');
-  const [body, setBody] = useState('');
+export function FeedbackSheet({ path, onClose, preset }: { path: string; onClose: () => void; preset?: FeedbackPreset }) {
+  const [kind, setKind] = useState<Kind>(preset?.kind ?? 'broken');
+  const [body, setBody] = useState((preset?.body ?? '').slice(0, BODY_MAX));
   const [replyOk, setReplyOk] = useState(true);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);

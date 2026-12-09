@@ -49,6 +49,7 @@ export const A = {
   up: a16('M8 13V3M4 7l4-4 4 4'),
   down: a16('M8 3v10M4 9l4 4 4-4'),
   more: a16('M3.5 8h.01M8 8h.01M12.5 8h.01', 2.6),
+  report: a16('M8 5v3.5M8 11h.01M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12Z'),
   swap: a16('M3 5.5h9.5L10 3M13 10.5H3.5L6 13'),
   levels: a16('M3.5 13v-3M8 13V7M12.5 13V3'),
   duplicate: a16('M5.5 5.5h7.5v7.5H5.5zM3 10.5V3h7.5'),

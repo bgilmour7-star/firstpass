@@ -10,6 +10,7 @@ import { levelCount, levelOf } from '@/lib/drills/schema';
 import { addMinutes, blockLevels, blockMinutes, clock, coachesToday, groupLabels, levelMinutes, rotationToday, todayUnits, unusedZones, zoneFor, ZONES, type Block, type Practice, type Team, type Unit } from '@/lib/plans/schema';
 import { currentIndex, practicePhase, upNextIndex, whenLabel, type Phase } from '@/lib/today/phase';
 import { Icon, ShareControl } from '../plans/[id]/parts';
+import { openFeedback } from '@/lib/feedback/open';
 import { FormatLabel } from '@/components/drill-format';
 import { rowCard } from '@/components/ui/row-card';
 import type { RinkDiagramProps } from '../../../../design-system/index';
@@ -291,6 +292,9 @@ export function TodayView({
       <div className={`mx-auto flex w-full flex-col gap-5 ${phase === 'before' ? 'max-w-6xl' : 'max-w-xl'}`}>
         {header}
         {body}
+        <button type="button" onClick={() => openFeedback({ kind: 'broken', body: 'On the rink-side screen: ' })} className="mx-auto inline-flex min-h-11 items-center text-sm text-ink-200 underline hover:text-ink-100">
+          Something not working? Tell Brett
+        </button>
         {open && (
           <DrillDrawer
             groupNames={groupLabels(team)}

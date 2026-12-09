@@ -49,6 +49,7 @@ import type { RinkDiagramProps } from '../../../../../design-system/index';
 import { DrillDrawer, OpenDrill, useOpenDrill } from '@/components/drill-drawer';
 import { A, ActionButton, AttendanceDialog, FeedbackLine, Icon, input, LibraryDrawer, Menu, PanelSec, ShareControl, useDismiss, type DrawerFilter, type DrawerSlot, type MenuItem, type QuickActivity } from './parts';
 import type { DrillFeedback } from '@/lib/plans/feedback';
+import { openFeedback } from '@/lib/feedback/open';
 import type { Favorite } from '@/lib/app/store';
 import { rowCard } from '@/components/ui/row-card';
 import { Stepper } from '@/components/ui/stepper';
@@ -470,6 +471,7 @@ export function Builder({
     if (i > 0) items.push({ label: 'Move to the start', icon: A.start, run: () => move(i, 0) });
     if (i < blocks.length - 1) items.push({ label: 'Move to the end', icon: A.end, run: () => move(i, blocks.length - 1) });
     if (d) items.push({ label: 'Open details', icon: A.details, run: () => setViewing(d.id) });
+    items.push({ label: 'Something’s wrong here', icon: A.report, run: () => openFeedback({ kind: 'broken', body: `On “${name(b)}”: ` }) });
     if (!inPill) items.push({ label: 'Remove', icon: A.remove, danger: true, sep: true, run: () => remove(b) });
     return items;
   };
@@ -633,6 +635,14 @@ export function Builder({
   const saved = (
     <span aria-live="polite" className={saveState === 'error' ? 'text-flag-100' : saveState === 'saved' ? 'text-good-100' : ''}>
       {saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved' : `Not saved: ${saveError}`}
+      {saveState === 'error' && (
+        <>
+          {' '}
+          <button type="button" onClick={() => openFeedback({ kind: 'broken', body: `My plan didn’t save (${saveError}). ` })} className="font-semibold underline">
+            Report this
+          </button>
+        </>
+      )}
     </span>
   );
   // What kind of practice this is (decision 0059). Changeable on any plan, so a plan can become a scrimmage when the ice does.
