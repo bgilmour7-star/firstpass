@@ -52,6 +52,8 @@ export type Feedback = {
   githubIssue: number | null;
   createdAt: string;
   resolvedAt: string | null;
+  /** When the one automatic closing email went out. Null if it hasn't, or she said not to email. */
+  resolutionEmailedAt: string | null;
 };
 
 /** The state in plain words, as the coach sees it (never colour alone: the word always shows). */
@@ -123,3 +125,16 @@ export const issueInput = z.object({
   includeWords: z.boolean(),
 });
 export type IssueInput = z.infer<typeof issueInput>;
+
+export const MAIL_KINDS = ['reply', 'resolution'] as const;
+export const MAIL_VIA = ['firstpass', 'mail-app', 'copy'] as const;
+export type MailEntry = { id: string; kind: (typeof MAIL_KINDS)[number]; via: (typeof MAIL_VIA)[number]; subject: string; createdAt: string };
+
+/** What Brett writes to a coach from an item. Plain text; the email wraps it. */
+export const replyInput = z.object({
+  id: z.string().uuid(),
+  subject: z.string().trim().min(1, 'Add a subject.').max(200).regex(/^[^\r\n]+$/, 'Keep the subject on one line.'),
+  body: z.string().trim().min(1, 'Write a message.').max(5000, 'Keep it under 5000 characters.'),
+});
+export type ReplyInput = z.infer<typeof replyInput>;
+export const mailLogInput = z.object({ id: z.string().uuid(), via: z.enum(['mail-app', 'copy']), subject: z.string().trim().min(1).max(200).regex(/^[^\r\n]+$/) });

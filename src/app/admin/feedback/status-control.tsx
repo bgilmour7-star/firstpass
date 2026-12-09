@@ -9,14 +9,29 @@ export function StatusControl({ id, status, note }: { id: string; status: Status
   const [pick, setPick] = useState<Status>(status);
   const [text, setText] = useState(note ?? '');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // After a closing email that failed or had no address, Save stays on so Brett can try the email again.
+  const [retry, setRetry] = useState(false);
   const [pending, start] = useTransition();
-  const changed = pick !== status || (isFinal(pick) && text.trim() !== (note ?? ''));
+  const changed = pick !== status || (isFinal(pick) && text.trim() !== (note ?? '')) || (retry && isFinal(pick));
 
   const save = () =>
     start(async () => {
       setMsg(null);
       const r = await setFeedbackStatus({ id, status: pick, note: isFinal(pick) ? text.trim() || null : null });
-      setMsg(r.ok ? { ok: true, text: 'Saved.' } : { ok: false, text: r.error });
+      setRetry(r.ok && (r.email === 'failed' || r.email === 'no-address'));
+      setMsg(
+        r.ok
+          ? {
+              ok: r.email !== 'failed' && r.email !== 'no-address',
+              text:
+                r.email === 'sent' ? 'Saved. The coach was emailed.'
+                : r.email === 'failed' ? 'Saved, but the email didn’t go out. Press Save to try again.'
+                : r.email === 'no-address' ? 'Saved, but there’s no address to email yet. Press Save to try again once it’s set up.'
+                : r.email === 'off' ? 'Saved. She asked not to be emailed.'
+                : 'Saved.',
+            }
+          : { ok: false, text: r.error },
+      );
     });
 
   return (
@@ -36,7 +51,7 @@ export function StatusControl({ id, status, note }: { id: string; status: Status
           <input id="fb-note" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} className="min-h-11 w-full rounded-md border border-border-200 bg-surface-100 px-3 text-sm" />
         </div>
       )}
-      <p className="text-[13px] leading-[18px] text-ink-200">Done, Answered and Won’t do close the item. Closing doesn’t email the coach yet.</p>
+      <p className="text-[13px] leading-[18px] text-ink-200">Done, Answered and Won’t do close the item and email the coach once, if she said that’s OK. New, Triaged and Planned send nothing.</p>
       <div className="flex items-center gap-3">
         <button type="button" onClick={save} disabled={!changed || pending} className="min-h-11 rounded-full bg-ink-100 px-6 text-sm font-semibold text-surface-100 disabled:opacity-40">
           {pending ? 'Saving…' : 'Save'}

@@ -3,19 +3,28 @@
 import { revalidatePath } from 'next/cache';
 import { requireAnalytics } from '@/lib/auth';
 import { getFeedbackStore } from '@/lib/feedback/store';
-import { issueInput, statusUpdate } from '@/lib/feedback/schema';
+import { issueInput, mailLogInput, replyInput, statusUpdate } from '@/lib/feedback/schema';
+import { SITE, FROM_BRETT, sendEmail } from '@/lib/email/layout';
+import { feedbackReplyEmail } from '@/lib/email/feedback-emails';
+import { sendClosingEmail, type ClosingResult } from '@/lib/feedback/resolution';
 import { buildIssueBody, createIssue, labelsFor } from '@/lib/feedback/github';
 import { logError } from '@/lib/errors';
+import type { Feedback } from '@/lib/feedback/schema';
 
-// Brett sets where an item stands (decision 0067). RLS lets only can_see_analytics() update.
-export async function setFeedbackStatus(raw: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
+// Brett sets where an item stands (decision 0067). RLS lets only can_see_analytics() update. Closing an item (Done,
+// Answered, Won't do) emails the coach once, and only if she said that's OK.
+export type StatusResult = { ok: true; email: ClosingResult } | { ok: false; error: string };
+
+export async function setFeedbackStatus(raw: unknown): Promise<StatusResult> {
   await requireAnalytics('/admin/feedback');
   const parsed = statusUpdate.safeParse(raw);
   if (!parsed.success) return { ok: false, error: 'Pick a status and keep the note under 1000 characters.' };
   const { id, status, note } = parsed.data;
+  let item: Feedback | null;
+  const store = await getFeedbackStore();
   try {
-    const store = await getFeedbackStore();
-    if (!(await store.get(id))) return { ok: false, error: 'That item is gone.' };
+    item = await store.get(id);
+    if (!item) return { ok: false, error: 'That item is gone.' };
     await store.setStatus(id, status, note || null);
   } catch (e) {
     logError('[feedback] status failed:', e instanceof Error ? e.message : '');
@@ -23,6 +32,66 @@ export async function setFeedbackStatus(raw: unknown): Promise<{ ok: true } | { 
   }
   revalidatePath('/admin/feedback');
   revalidatePath(`/admin/feedback/${id}`);
+  // The status is saved. If the email step throws, say so rather than "couldn't save".
+  let email: ClosingResult = 'none';
+  try {
+    email = await sendClosingEmail(store, { ...item, status, coachNote: note || null }, { sendMail: (to, mail, key) => sendEmail(to, mail, 'feedback-resolved', key), site: SITE });
+  } catch (e) {
+    logError('[feedback] closing email failed:', e instanceof Error ? e.message : '');
+    email = 'failed';
+  }
+  return { ok: true, email };
+}
+
+type Plain = { ok: true } | { ok: false; error: string };
+
+// Brett writes to the coach from the item. Sent from Firstpass (reply goes to Brett), logged on the item.
+export async function sendFeedbackReply(raw: unknown): Promise<Plain> {
+  await requireAnalytics('/admin/feedback');
+  const p = replyInput.safeParse(raw);
+  if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? 'Check the message and try again.' };
+  const store = await getFeedbackStore();
+  const item = await store.get(p.data.id).catch(() => null);
+  if (!item) return { ok: false, error: 'That item is gone.' };
+  if (!item.replyOk) return { ok: false, error: 'This coach asked not to be emailed about it.' };
+  const contact = await store.contact(item.id).catch(() => null);
+  if (!contact) return { ok: false, error: 'No address to send to here. Use Copy and send it yourself.' };
+  const mail = feedbackReplyEmail({ firstName: contact.firstName, subject: p.data.subject, text: p.data.body });
+  // No idempotency key: two different messages to the same coach are both wanted.
+  if (!(await sendEmail(contact.email, mail, 'feedback-reply', { from: FROM_BRETT, headers: { 'Reply-To': 'hello@firstpass.coach' } }))) return { ok: false, error: 'The email didn’t go out. Try again in a minute.' };
+  await store.logMail(item.id, 'reply', 'firstpass', p.data.subject).catch((e) => logError('[feedback] mail log failed:', e instanceof Error ? e.message : ''));
+  revalidatePath(`/admin/feedback/${item.id}`);
+  return { ok: true };
+}
+
+// "Open in my mail app": the address is looked up here, only when he asks, so it isn't in the page. Logged as sent
+// from his own mail app (we can't see whether he pressed Send there).
+export async function mailAppLink(raw: unknown): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  await requireAnalytics('/admin/feedback');
+  const p = replyInput.safeParse(raw);
+  if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? 'Check the message and try again.' };
+  const store = await getFeedbackStore();
+  const item = await store.get(p.data.id).catch(() => null);
+  if (!item) return { ok: false, error: 'That item is gone.' };
+  if (!item.replyOk) return { ok: false, error: 'This coach asked not to be emailed about it.' };
+  const contact = await store.contact(item.id).catch(() => null);
+  if (!contact) return { ok: false, error: 'No address to open here. Use Copy.' };
+  await store.logMail(item.id, 'reply', 'mail-app', p.data.subject).catch(() => undefined);
+  revalidatePath(`/admin/feedback/${item.id}`);
+  return { ok: true, url: `mailto:${contact.email.replace(/[?&#%\s,;]/g, encodeURIComponent)}?subject=${encodeURIComponent(p.data.subject)}&body=${encodeURIComponent(p.data.body)}` };
+}
+
+export async function logFeedbackCopy(raw: unknown): Promise<Plain> {
+  await requireAnalytics('/admin/feedback');
+  const p = mailLogInput.safeParse(raw);
+  if (!p.success) return { ok: false, error: 'Nothing to log.' };
+  try {
+    await (await getFeedbackStore()).logMail(p.data.id, 'reply', p.data.via, p.data.subject);
+  } catch (e) {
+    logError('[feedback] mail log failed:', e instanceof Error ? e.message : '');
+    return { ok: false, error: 'Copied, but I couldn’t log it.' };
+  }
+  revalidatePath(`/admin/feedback/${p.data.id}`);
   return { ok: true };
 }
 
