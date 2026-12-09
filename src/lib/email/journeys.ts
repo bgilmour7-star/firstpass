@@ -15,12 +15,13 @@ import { coachJoinedEmail, headCoachEmail, inviteEmail } from './account-emails'
 import { checkinEmail } from './checkin-email';
 import { coachFirstPracticeEmail, coachNudgeEmail, signupNudgeEmail, signupWelcomeEmail, type DiscoveryInput } from './discovery-emails';
 import { draftReadyEmail, outcomeEmail } from './request-emails';
+import { feedbackReplyEmail, resolutionEmail } from './feedback-emails';
 import { progressReminderEmail, progressReportEmail, progressScoringEmail, type ProgressReportInput } from './progress-emails';
 import { SUPABASE_TEMPLATES, type SupabaseTemplate } from './supabase-templates';
 import { waitlistAlertEmail } from './waitlist-emails';
 import { BROADCAST_SAMPLE, broadcastEmail } from './broadcast-email';
 
-export type Section = 'signup' | 'updates' | 'leads' | 'coach' | 'practice' | 'progress' | 'requests' | 'sign-in';
+export type Section = 'signup' | 'updates' | 'leads' | 'coach' | 'practice' | 'progress' | 'requests' | 'feedback' | 'sign-in';
 
 export const SECTIONS: { id: Section; title: string; note?: string }[] = [
   { id: 'signup', title: 'Creates an account', note: 'Everyone who signs up, invited coaches included (decision 0034). Accounts made before this journey started aren’t emailed.' },
@@ -28,6 +29,7 @@ export const SECTIONS: { id: Section; title: string; note?: string }[] = [
   { id: 'practice', title: 'Every practice', note: 'One email, no reminder. A coach who skips it is asked again when they open the next practice.' },
   { id: 'progress', title: 'Every month: team progress', note: 'Starts after the first practice of the month. The report only goes to coaches who have scored.' },
   { id: 'requests', title: 'Drill requests' },
+  { id: 'feedback', title: 'Coach feedback', note: 'From Send feedback in the app (decision 0067). You write the first one from Admin → Feedback; Firstpass sends the second once, when you close an item.' },
   { id: 'updates', title: 'Updates you send', note: 'Written and sent from Admin → Send, to all coaches or a segment. Their own opt-out: coaches can stop updates and keep practice emails.' },
   { id: 'leads', title: 'Association leads', note: 'From “Run an association?” on firstpass.coach. You reply yourself, and track them on Conversions → Associations.' },
   { id: 'sign-in', title: 'Signing in', note: 'Not a journey: each one is sent on its own when someone asks.' },
@@ -186,6 +188,20 @@ export const REGISTRY: Entry[] = [
     trigger: 'An admin accepts or declines the request', condition: 'Always', audience: 'person', to: 'The coach who asked', from: FIRSTPASS,
     file: 'src/lib/email/request-emails.ts', fn: 'outcomeEmail', sentBy: 'app', tag: 'drill-request-outcome',
     preview: () => outcomeEmail({ kind: 'new', accepted: true, name: 'Kara', drillName: 'Sharks and Minnows', reason: null, description: 'A tag game where the weaker skaters get a head start.', url: `${SITE}/drills/sample` }),
+  },
+
+  // Coach feedback (decision 0067)
+  {
+    id: 'feedback.reply', section: 'feedback', journey: 'feedback', step: 'reply', name: 'Your message to a coach', when: 'When you press Send',
+    trigger: 'You email a coach from an item in Admin → Feedback', condition: 'The coach said it’s OK to email about it', audience: 'person', to: 'The coach who sent the feedback', from: BRETT,
+    file: 'src/lib/email/feedback-emails.ts', fn: 'feedbackReplyEmail', sentBy: 'app', tag: 'feedback-reply',
+    preview: () => feedbackReplyEmail({ firstName: 'Dana', subject: 'Thanks, looking into it', text: 'Hi Dana,\n\nThanks for flagging this. I can see it on a practice plan and I’m looking into it now.\n\nBrett' }),
+  },
+  {
+    id: 'feedback.resolved', section: 'feedback', journey: 'feedback', step: 'resolved', name: 'We closed your feedback', when: 'When you set Done, Answered or Won’t do',
+    trigger: 'You close an item', condition: 'Once per item; only if the coach said it’s OK to email', audience: 'person', to: 'The coach who sent the feedback', from: FIRSTPASS,
+    file: 'src/lib/email/feedback-emails.ts', fn: 'resolutionEmail', sentBy: 'app', tag: 'feedback-resolved',
+    preview: () => resolutionEmail({ firstName: 'Dana', status: 'done', kind: 'broken', body: 'Swap keeps showing the same three drills, even after I clear the filters.', sentOn: 'Dec 8', note: 'It was a filter that stuck. Thanks for the detail on which practice.', ticket: 212, url: `${SITE}/feedback` }),
   },
 
   // Updates you send (decision 0035)

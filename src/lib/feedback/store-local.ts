@@ -4,9 +4,11 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { DAILY_LIMIT, nextResolvedAt, type Feedback, type FeedbackInput, type Status } from './schema';
 import type { FeedbackStore } from './store';
+import type { MailEntry } from './schema';
 
 // Local mode: feedback lives in .local/feedback.json.
 const FILE = join(process.cwd(), '.local', 'feedback.json');
+const MAIL_FILE = join(process.cwd(), '.local', 'feedback-mail.json');
 
 async function read(): Promise<Feedback[]> {
   try {
@@ -42,6 +44,7 @@ export class LocalFeedbackStore implements FeedbackStore {
       githubIssue: null,
       createdAt: new Date().toISOString(),
       resolvedAt: null,
+      resolutionEmailedAt: null,
     };
     await write([f, ...all]);
     return f;
@@ -68,5 +71,36 @@ export class LocalFeedbackStore implements FeedbackStore {
   }
   async newCount() {
     return (await read()).filter((f) => f.status === 'new').length;
+  }
+  // Local mode has no accounts, so no address to email: Send is off and Copy still works.
+  async contact() {
+    return null;
+  }
+  async claimResolutionEmail(id: string) {
+    const all = await read();
+    const f = all.find((x) => x.id === id);
+    if (!f || f.resolutionEmailedAt) return false;
+    await write(all.map((x) => (x.id === id ? { ...x, resolutionEmailedAt: new Date().toISOString() } : x)));
+    return true;
+  }
+  async releaseResolutionEmail(id: string) {
+    await write((await read()).map((x) => (x.id === id ? { ...x, resolutionEmailedAt: null } : x)));
+  }
+  async logMail(id: string, kind: MailEntry['kind'], via: MailEntry['via'], subject: string) {
+    const all = await readMail();
+    all.push({ feedbackId: id, entry: { id: randomUUID(), kind, via, subject: subject.slice(0, 200), createdAt: new Date().toISOString() } });
+    await fs.mkdir(join(process.cwd(), '.local'), { recursive: true });
+    await fs.writeFile(MAIL_FILE, JSON.stringify(all, null, 2));
+  }
+  async mail(id: string) {
+    return (await readMail()).filter((m) => m.feedbackId === id).map((m) => m.entry);
+  }
+}
+
+async function readMail(): Promise<{ feedbackId: string; entry: MailEntry }[]> {
+  try {
+    return JSON.parse(await fs.readFile(MAIL_FILE, 'utf8')) as { feedbackId: string; entry: MailEntry }[];
+  } catch {
+    return [];
   }
 }

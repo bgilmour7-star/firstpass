@@ -23,3 +23,9 @@ Eight items passes the "group it" line in 0050. Same single Admin heading, three
 - New table needs RLS; screenshots (a later PR) go in a private Storage bucket read through signed URLs by admins only.
 - `GITHUB_TOKEN` (issues scope, this repo) is a Vercel env var Brett adds: a `needs-brett` step.
 - Rejected: a third-party widget (Sentry, Canny): it would send coach pages and screenshots outside Canada (decision data rule) and can't carry the team context.
+
+## Update 2026-12-09: how the emails work (PR 4)
+- The coach's address is never on the feedback row or the page. Send and Open in my mail app look it up on the server (`feedback_coach_contact`, can_see_analytics() only) when Brett presses them. Admin shows her as first name and research code.
+- Send goes from Firstpass as Brett (reply goes to hello@). Open in my mail app and Copy are logged as such: we log the subject and how it went out, never the address or the text (`feedback_mail`).
+- Closing an item (Done, Answered, Won't do) sends one email, only if she said it's OK to email. `resolution_emailed_at` is claimed before sending, so a second save or tab can't send it twice; a failed send gives the claim back.
+- The email quotes only the first sentence of what she wrote, shows the ticket number as plain text (never a GitHub link, the repo is public), and links to Your feedback.

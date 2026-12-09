@@ -39,7 +39,7 @@ describe('describeDevice', () => {
   });
 });
 
-const item = (o: Partial<Feedback> = {}): Feedback => ({ id: 'a', userId: 'u', teamId: null, teamName: null, kind: 'broken', body: 'x', pagePath: '/', device: '', appVersion: '', replyOk: true, status: 'new', coachNote: null, themes: [], githubIssue: null, createdAt: '2026-12-08T00:00:00Z', resolvedAt: null, ...o });
+const item = (o: Partial<Feedback> = {}): Feedback => ({ id: 'a', userId: 'u', teamId: null, teamName: null, kind: 'broken', body: 'x', pagePath: '/', device: '', appVersion: '', replyOk: true, status: 'new', coachNote: null, themes: [], githubIssue: null, createdAt: '2026-12-08T00:00:00Z', resolvedAt: null, resolutionEmailedAt: null, ...o });
 
 describe('inbox filters', () => {
   it('Needs reply is open items from coaches who said OK to email', () => {

@@ -2,6 +2,7 @@ import 'server-only';
 import { supabaseServer } from '../supabase/server';
 import { nextResolvedAt, type Feedback, type FeedbackInput, type Status } from './schema';
 import type { FeedbackStore } from './store';
+import type { MailEntry } from './schema';
 
 // Every query runs as the signed-in user: a coach reads her own rows, Brett all of them (RLS).
 
@@ -21,9 +22,10 @@ type Row = {
   github_issue: number | null;
   created_at: string;
   resolved_at: string | null;
+  resolution_emailed_at: string | null;
   teams?: { name: string } | null;
 };
-const COLS = 'id, user_id, team_id, kind, body, page_path, device, app_version, reply_ok, status, coach_note, themes, github_issue, created_at, resolved_at';
+const COLS = 'id, user_id, team_id, kind, body, page_path, device, app_version, reply_ok, status, coach_note, themes, github_issue, created_at, resolved_at, resolution_emailed_at';
 const ADMIN_COLS = `${COLS}, teams(name)`;
 
 const toFeedback = (r: Row): Feedback => ({
@@ -43,11 +45,16 @@ const toFeedback = (r: Row): Feedback => ({
   githubIssue: r.github_issue,
   createdAt: r.created_at,
   resolvedAt: r.resolved_at,
+  resolutionEmailedAt: r.resolution_emailed_at,
 });
 
 // Before the SQL has run, the table doesn't exist: lists are empty and sending explains it.
 const missing = (e: { code?: string; message?: string } | null) =>
   !!e && (e.code === '42P01' || e.code === 'PGRST205' || (/feedback/.test(e.message ?? '') && /does not exist|schema cache/.test(e.message ?? '')));
+
+// The email migration may not have run yet: no contact, no log, and the screen says so instead of failing.
+const missingFn = (e: { code?: string; message?: string } | null) => !!e && (e.code === 'PGRST202' || e.code === '42883' || /feedback_coach_contact/.test(e.message ?? ''));
+const missingMail = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || e.code === 'PGRST205' || /feedback_mail/.test(e.message ?? ''));
 
 export class SupabaseFeedbackStore implements FeedbackStore {
   async create(input: FeedbackInput, at: { userId: string; teamId: string | null; appVersion: string }) {
@@ -105,5 +112,31 @@ export class SupabaseFeedbackStore implements FeedbackStore {
     if (missing(error)) return 0;
     if (error) throw new Error(error.message);
     return count ?? 0;
+  }
+  async contact(id: string) {
+    const { data, error } = await (await supabaseServer()).rpc('feedback_coach_contact', { f: id });
+    if (missingFn(error)) return null;
+    if (error) throw new Error(error.message);
+    const r = (data as { email: string | null; first_name: string | null }[] | null)?.[0];
+    return r?.email ? { email: r.email, firstName: r.first_name } : null;
+  }
+  async claimResolutionEmail(id: string) {
+    // One closing email per item: only the call that finds resolution_emailed_at empty gets to send.
+    const { data, error } = await (await supabaseServer()).from('feedback').update({ resolution_emailed_at: new Date().toISOString() }).eq('id', id).is('resolution_emailed_at', null).select('id');
+    if (error) throw new Error(error.message);
+    return !!data?.length;
+  }
+  async releaseResolutionEmail(id: string) {
+    await (await supabaseServer()).from('feedback').update({ resolution_emailed_at: null }).eq('id', id);
+  }
+  async logMail(id: string, kind: MailEntry['kind'], via: MailEntry['via'], subject: string) {
+    const { error } = await (await supabaseServer()).from('feedback_mail').insert({ feedback_id: id, kind, via, subject: subject.slice(0, 200) });
+    if (error && !missingMail(error)) throw new Error(error.message);
+  }
+  async mail(id: string) {
+    const { data, error } = await (await supabaseServer()).from('feedback_mail').select('id, kind, via, subject, created_at').eq('feedback_id', id).order('created_at', { ascending: true });
+    if (missingMail(error)) return [];
+    if (error) throw new Error(error.message);
+    return ((data ?? []) as { id: string; kind: MailEntry['kind']; via: MailEntry['via']; subject: string; created_at: string }[]).map((r) => ({ id: r.id, kind: r.kind, via: r.via, subject: r.subject, createdAt: r.created_at }));
   }
 }

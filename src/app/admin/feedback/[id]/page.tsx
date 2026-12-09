@@ -7,6 +7,8 @@ import { loadDiscovery } from '../../research/load';
 import { KindTag, StatusTag, dayTime } from '../parts';
 import { StatusControl } from '../status-control';
 import { GithubCard } from '../github-card';
+import { EmailCard } from '../email-card';
+import { usingSupabase } from '@/lib/drills/store';
 import { REPO, defaultTitle, githubConfigured } from '@/lib/feedback/github';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +18,8 @@ export default async function FeedbackItemPage({ params }: { params: Promise<{ i
   const { id } = await params;
   await requireAnalytics(`/admin/feedback/${id}`);
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const [item, d] = await Promise.all([getFeedbackStore().then((s) => s.get(id)).catch(() => null), loadDiscovery()]);
+  const store = await getFeedbackStore();
+  const [item, d, log] = await Promise.all([store.get(id).catch(() => null), loadDiscovery(), store.mail(id).catch(() => [])]);
   if (!item) notFound();
   const p = d.people.find((x) => x.userId === item.userId);
   const rows: [string, React.ReactNode][] = [
@@ -52,6 +55,7 @@ export default async function FeedbackItemPage({ params }: { params: Promise<{ i
             </div>
           ))}
         </dl>
+        <EmailCard item={{ id: item.id, kind: item.kind, body: item.body, pagePath: item.pagePath, device: item.device, appVersion: item.appVersion, githubIssue: item.githubIssue, createdAt: item.createdAt, replyOk: item.replyOk }} firstName={p?.firstName ?? null} code={p?.code ?? null} canSend={usingSupabase()} log={log} />
         {item.resolvedAt && <p className="text-sm text-ink-200">Closed {dayTime(item.resolvedAt)}{item.coachNote ? ` · Note for the coach: “${item.coachNote}”` : ''}</p>}
       </div>
 

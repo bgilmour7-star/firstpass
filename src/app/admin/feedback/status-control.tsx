@@ -16,7 +16,11 @@ export function StatusControl({ id, status, note }: { id: string; status: Status
     start(async () => {
       setMsg(null);
       const r = await setFeedbackStatus({ id, status: pick, note: isFinal(pick) ? text.trim() || null : null });
-      setMsg(r.ok ? { ok: true, text: 'Saved.' } : { ok: false, text: r.error });
+      setMsg(
+        r.ok
+          ? { ok: true, text: r.email === 'sent' ? 'Saved. The coach was emailed.' : r.email === 'failed' ? 'Saved, but the email didn’t go out. Save again to retry.' : r.email === 'off' ? 'Saved. She asked not to be emailed.' : 'Saved.' }
+          : { ok: false, text: r.error },
+      );
     });
 
   return (
@@ -36,13 +40,13 @@ export function StatusControl({ id, status, note }: { id: string; status: Status
           <input id="fb-note" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} className="min-h-11 w-full rounded-md border border-border-200 bg-surface-100 px-3 text-sm" />
         </div>
       )}
-      <p className="text-[13px] leading-[18px] text-ink-200">Done, Answered and Won’t do close the item. Closing doesn’t email the coach yet.</p>
+      <p className="text-[13px] leading-[18px] text-ink-200">Done, Answered and Won’t do close the item and email the coach once, if she said that’s OK. New, Triaged and Planned send nothing.</p>
       <div className="flex items-center gap-3">
         <button type="button" onClick={save} disabled={!changed || pending} className="min-h-11 rounded-full bg-ink-100 px-6 text-sm font-semibold text-surface-100 disabled:opacity-40">
           {pending ? 'Saving…' : 'Save'}
         </button>
         {msg && (
-          <span role={msg.ok ? 'status' : 'alert'} className={`text-sm ${msg.ok ? 'text-good-text' : 'text-warn-text'}`}>
+          <span role={msg.ok ? 'status' : 'alert'} className={`text-sm ${msg.ok && !msg.text.includes('didn’t') ? 'text-good-text' : 'text-warn-text'}`}>
             {msg.text}
           </span>
         )}
