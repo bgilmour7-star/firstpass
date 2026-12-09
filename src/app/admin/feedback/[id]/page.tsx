@@ -19,7 +19,7 @@ export default async function FeedbackItemPage({ params }: { params: Promise<{ i
   await requireAnalytics(`/admin/feedback/${id}`);
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const store = await getFeedbackStore();
-  const [item, d, log, tri] = await Promise.all([store.get(id).catch(() => null), loadDiscovery(), store.mail(id).catch(() => []), store.triage(id).catch(() => null)]);
+  const [item, d, log, tri, shot] = await Promise.all([store.get(id).catch(() => null), loadDiscovery(), store.mail(id).catch(() => []), store.triage(id).catch(() => null), store.screenshotUrl(id).catch(() => null)]);
   if (!item) notFound();
   const p = d.people.find((x) => x.userId === item.userId);
   const rows: [string, React.ReactNode][] = [
@@ -52,6 +52,16 @@ export default async function FeedbackItemPage({ params }: { params: Promise<{ i
             <p className="text-xs font-semibold text-ink-200">Triage</p>
             {item.themes.length > 0 && <p className="flex flex-wrap gap-2">{item.themes.map((t) => <span key={t} className="rounded-full border border-border-200 px-3 py-1 text-[13px]">{t}</span>)}</p>}
             {tri?.note && <p className="break-words text-sm leading-5 text-ink-200">{tri.note}</p>}
+          </section>
+        )}
+        {shot && (
+          <section aria-label="Picture of her screen" className="flex max-w-[620px] flex-col gap-1.5">
+            <p className="text-xs font-semibold text-ink-200">Her screen when she sent it</p>
+            <a href={shot} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-border-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={shot} alt="What was on her screen when she sent this" className="w-full bg-surface-200" />
+            </a>
+            <p className="text-[13px] leading-[18px] text-ink-200">Private. The link works for ten minutes; reload the page for a new one.</p>
           </section>
         )}
         <dl className="grid max-w-[460px] grid-cols-[96px_minmax(0,1fr)] gap-x-4 gap-y-2.5 border-t border-border-100 pt-5 text-sm leading-5">

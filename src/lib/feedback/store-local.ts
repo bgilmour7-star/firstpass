@@ -9,6 +9,7 @@ import type { Triage } from './triage';
 
 // Local mode: feedback lives in .local/feedback.json.
 const FILE = join(process.cwd(), '.local', 'feedback.json');
+const SHOT_DIR = join(process.cwd(), '.local', 'feedback-screenshots');
 const TRIAGE_FILE = join(process.cwd(), '.local', 'feedback-triage.json');
 const MAIL_FILE = join(process.cwd(), '.local', 'feedback-mail.json');
 
@@ -93,6 +94,20 @@ export class LocalFeedbackStore implements FeedbackStore {
     all.push({ feedbackId: id, entry: { id: randomUUID(), kind, via, subject: subject.slice(0, 200), createdAt: new Date().toISOString() } });
     await fs.mkdir(join(process.cwd(), '.local'), { recursive: true });
     await fs.writeFile(MAIL_FILE, JSON.stringify(all, null, 2));
+  }
+  async attachScreenshot(id: string, _userId: string, bytes: Uint8Array) {
+    if (!/^[0-9a-f-]{36}$/.test(id)) return false;
+    await fs.mkdir(SHOT_DIR, { recursive: true });
+    await fs.writeFile(join(SHOT_DIR, `${id}.jpg`), bytes);
+    return true;
+  }
+  async screenshotUrl(id: string) {
+    if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+    try {
+      return `data:image/jpeg;base64,${(await fs.readFile(join(SHOT_DIR, `${id}.jpg`))).toString('base64')}`;
+    } catch {
+      return null;
+    }
   }
   async triage(id: string): Promise<Triage | null> {
     try {

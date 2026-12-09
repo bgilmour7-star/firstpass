@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { Drawer } from './drawer';
 import { sendFeedback } from '@/app/(coach)/feedback/actions';
+import { captureScreen } from '@/lib/feedback/capture';
 import type { FeedbackPreset } from '@/lib/feedback/open';
 import { BODY_MAX, KINDS, KIND_LABEL, KIND_PROMPT, describeDevice, type Kind } from '@/lib/feedback/schema';
 
@@ -21,7 +22,9 @@ export function FeedbackSheet({ path, onClose, preset }: { path: string; onClose
   const [kind, setKind] = useState<Kind>(preset?.kind ?? 'broken');
   const [body, setBody] = useState((preset?.body ?? '').slice(0, BODY_MAX));
   const [replyOk, setReplyOk] = useState(true);
+  const [withPicture, setWithPicture] = useState(false);
   const [sent, setSent] = useState(false);
+  const [pictureLost, setPictureLost] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -30,9 +33,13 @@ export function FeedbackSheet({ path, onClose, preset }: { path: string; onClose
       setError(null);
       const standalone = window.matchMedia('(display-mode: standalone)').matches;
       try {
-        const r = await sendFeedback({ kind, body, pagePath: path, device: describeDevice(navigator.userAgent, standalone), replyOk });
-        if (r.ok) setSent(true);
-        else setError(r.error);
+        // The picture is taken now, without this sheet in it. If it can't be taken, the feedback still goes.
+        const shot = withPicture ? await captureScreen() : null;
+        const r = await sendFeedback({ kind, body, pagePath: path, device: describeDevice(navigator.userAgent, standalone), replyOk }, shot ?? undefined);
+        if (r.ok) {
+          setPictureLost(withPicture && (!shot || !!r.pictureFailed));
+          setSent(true);
+        } else setError(r.error);
       } catch {
         // Most often the app was updated after this page loaded, so the old page calls an action that no longer
         // exists. Keep her words and say what to do, instead of letting the error take the whole page down.
@@ -45,6 +52,7 @@ export function FeedbackSheet({ path, onClose, preset }: { path: string; onClose
       <Drawer title="Sent. Thank you." onClose={onClose} footer={<button type="button" onClick={onClose} className="min-h-11 rounded-full bg-ink-100 px-6 text-sm font-semibold text-surface-100">Done</button>}>
         <p role="status" className="text-[15px] leading-6">
           Brett reads every one. {replyOk ? 'If it needs an answer, you’ll get an email.' : 'We won’t email you about this one.'} You can see it any time under Your feedback.
+          {pictureLost ? ' The picture of your screen didn’t go with it, but your message did.' : ''}
         </p>
       </Drawer>
     );
@@ -99,6 +107,14 @@ export function FeedbackSheet({ path, onClose, preset }: { path: string; onClose
         <p className="text-[13px] leading-5 text-ink-200">
           Sent with it: this page ({path}), your team, your phone or computer and the app version. Nothing else.
         </p>
+
+        <div className="flex flex-col gap-1">
+          <label className="flex min-h-11 items-center gap-3 text-sm">
+            <input type="checkbox" checked={withPicture} onChange={(e) => setWithPicture(e.target.checked)} className="size-5 accent-rink-100" />
+            Include a picture of this screen
+          </label>
+          <p className="pl-8 text-[13px] leading-5 text-ink-200">Taken when you press Send, without this sheet. Only Brett sees it. It shows what’s on the page, including your team name and anything typed there.</p>
+        </div>
 
         <label className="flex min-h-11 items-center gap-3 text-sm">
           <input type="checkbox" checked={replyOk} onChange={(e) => setReplyOk(e.target.checked)} className="size-5 accent-rink-100" />

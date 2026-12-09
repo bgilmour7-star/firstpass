@@ -4,6 +4,9 @@ import { nextResolvedAt, type Feedback, type FeedbackInput, type Status } from '
 import type { FeedbackStore } from './store';
 import type { MailEntry } from './schema';
 import type { Triage } from './triage';
+import { screenshotPath } from './screenshot';
+
+const BUCKET = 'feedback-screenshots';
 
 // Every query runs as the signed-in user: a coach reads her own rows, Brett all of them (RLS).
 
@@ -147,5 +150,25 @@ export class SupabaseFeedbackStore implements FeedbackStore {
     if (error) throw new Error(error.message);
     const r = data as { note: string | null; draft_reply: string | null; triaged_at: string } | null;
     return r ? { note: r.note, draftReply: r.draft_reply, triagedAt: r.triaged_at } : null;
+  }
+  async attachScreenshot(id: string, userId: string, bytes: Uint8Array) {
+    const db = await supabaseServer();
+    const path = screenshotPath(userId, id);
+    const up = await db.storage.from(BUCKET).upload(path, bytes, { contentType: 'image/jpeg', upsert: false });
+    if (up.error) return false;
+    const { data, error } = await db.rpc('feedback_attach_screenshot', { fid: id, p: path });
+    if (error || data !== true) {
+      // The file stays in her folder with no item pointing at it: a coach can't delete, so Brett clears it from the bucket.
+      return false;
+    }
+    return true;
+  }
+  async screenshotUrl(id: string) {
+    const db = await supabaseServer();
+    const { data, error } = await db.from('feedback').select('screenshot_path').eq('id', id).maybeSingle();
+    const path = (data as { screenshot_path: string | null } | null)?.screenshot_path;
+    if (error || !path) return null;
+    const signed = await db.storage.from(BUCKET).createSignedUrl(path, 600);
+    return signed.data?.signedUrl ?? null;
   }
 }
