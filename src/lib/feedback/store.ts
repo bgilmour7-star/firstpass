@@ -28,6 +28,10 @@ export interface FeedbackStore {
   mail(id: string): Promise<MailEntry[]>;
   /** Admin: the morning run's note and drafted reply for this item, if it has been through triage. */
   triage(id: string): Promise<Triage | null>;
+  /** A coach adds the picture of her screen to the item she just sent. False if it couldn't be saved; the item stays. */
+  attachScreenshot(id: string, userId: string, bytes: Uint8Array): Promise<boolean>;
+  /** Admin: a short-lived link (or, in local mode, an inline image) to the picture, or null if there isn't one. */
+  screenshotUrl(id: string): Promise<string | null>;
   newCount(): Promise<number>;
 }
 

@@ -296,7 +296,7 @@ Coaches send bugs, ideas and "this is confusing" from anywhere in the app; Brett
 - [x] Brett: add `GITHUB_TOKEN` in Vercel (fine-grained, Issues read and write, `firstpass` only) and redeploy (`needs-brett`, docs/setup.md step 7).
 - [x] PR 4 (#179): migration `20261212000000_feedback_email.sql` (Brett-only coach contact lookup, `feedback_mail` log with RLS). Email the coach from an item: start-from chips, add-ons, edit, Send from Firstpass / Open in my mail app / Copy, logged on the item. One closing email on Done, Answered or Won't do, only if she said OK, once per item; both registered in `journeys.ts`.
 - [x] PR 5 (#188): 'Report this' entry points: beside Not saved in the plan builder, 'Something's wrong here' in each drill's ⋯ menu, and a link on the rink-side screen. Opens Send feedback with the kind and a starter line filled in. No migration.
-- [ ] PR 6 (#180): optional screenshot (private bucket, signed URLs, a toggle in the sheet).
+- [x] PR 6 (#180): optional screenshot (private bucket, signed URLs, a toggle in the sheet).
 - [x] PR 7 (#193): the daily triage run (themes and a drafted reply, never sends or changes status). Adding it to the "Firstpass morning" scheduled task is the next step, once Brett has seen the skill.
 
 ## Later

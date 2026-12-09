@@ -44,6 +44,11 @@ export default function Privacy() {
           When you create an account, Brett emails you a short survey about how you plan practices, to decide what to build. We keep your answers, and if you’d like a call, the times that suit you and your phone number if you give one. Brett keeps notes from calls and chats, and only he sees them. A copy filed under a code, with your first name and team but never your email or phone number, is kept with Firstpass’s code so we can look across everyone’s answers. Your data stays in Canada. Every survey email has a link to stop them, and asking us to delete your information removes your answers and notes too.
         </p>
 
+        <h2 className={h2}>If you send feedback</h2>
+        <p className={p}>
+          When you send feedback from inside the app, we keep what you wrote, the page you were on, your team, your phone or computer and the app version. Only Brett sees it. If you tick “Include a picture of this screen”, we also keep a small picture of what was on your screen, in a private folder only Brett can open. Please keep kids’ names out of both. Your feedback and pictures stay in Canada, and asking us to delete your information removes them too.
+        </p>
+
         <h2 className={h2}>When you visit this site</h2>
         <p className={p}>We count visits without cookies. For each visit we keep the page, the time, the type of device (phone, tablet or computer), the city and province your connection appears to come from, and the site or link that sent you.</p>
         <p className={p}>To tell visitors apart within a day, we scramble your internet address and browser together with a code that changes every day. We don’t keep your internet address, and yesterday’s code is deleted, so the scrambled value can’t be traced back to you or followed from one day to the next.</p>
