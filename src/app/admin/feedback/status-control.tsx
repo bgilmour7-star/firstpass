@@ -9,16 +9,27 @@ export function StatusControl({ id, status, note }: { id: string; status: Status
   const [pick, setPick] = useState<Status>(status);
   const [text, setText] = useState(note ?? '');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // After a closing email that failed or had no address, Save stays on so Brett can try the email again.
+  const [retry, setRetry] = useState(false);
   const [pending, start] = useTransition();
-  const changed = pick !== status || (isFinal(pick) && text.trim() !== (note ?? ''));
+  const changed = pick !== status || (isFinal(pick) && text.trim() !== (note ?? '')) || (retry && isFinal(pick));
 
   const save = () =>
     start(async () => {
       setMsg(null);
       const r = await setFeedbackStatus({ id, status: pick, note: isFinal(pick) ? text.trim() || null : null });
+      setRetry(r.ok && (r.email === 'failed' || r.email === 'no-address'));
       setMsg(
         r.ok
-          ? { ok: true, text: r.email === 'sent' ? 'Saved. The coach was emailed.' : r.email === 'failed' ? 'Saved, but the email didn’t go out. Save again to retry.' : r.email === 'off' ? 'Saved. She asked not to be emailed.' : 'Saved.' }
+          ? {
+              ok: r.email !== 'failed' && r.email !== 'no-address',
+              text:
+                r.email === 'sent' ? 'Saved. The coach was emailed.'
+                : r.email === 'failed' ? 'Saved, but the email didn’t go out. Press Save to try again.'
+                : r.email === 'no-address' ? 'Saved, but there’s no address to email yet. Press Save to try again once it’s set up.'
+                : r.email === 'off' ? 'Saved. She asked not to be emailed.'
+                : 'Saved.',
+            }
           : { ok: false, text: r.error },
       );
     });
@@ -46,7 +57,7 @@ export function StatusControl({ id, status, note }: { id: string; status: Status
           {pending ? 'Saving…' : 'Save'}
         </button>
         {msg && (
-          <span role={msg.ok ? 'status' : 'alert'} className={`text-sm ${msg.ok && !msg.text.includes('didn’t') ? 'text-good-text' : 'text-warn-text'}`}>
+          <span role={msg.ok ? 'status' : 'alert'} className={`text-sm ${msg.ok ? 'text-good-text' : 'text-warn-text'}`}>
             {msg.text}
           </span>
         )}

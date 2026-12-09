@@ -2,18 +2,18 @@
 -- item is closed. Safe to run twice.
 
 -- The coach's email and first name, for Brett only. The address never sits on the feedback row (which a coach
--- can read) and is looked up when he presses Send or Open in my mail app.
+-- can read) and is looked up when he presses Send or Open in my mail app. Nothing for a coach who said not to email.
 create or replace function public.feedback_coach_contact(f uuid)
 returns table (email text, first_name text)
 language sql
 stable
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
   select u.email::text, nullif(u.raw_user_meta_data ->> 'first_name', '')
   from public.feedback fb
   join auth.users u on u.id = fb.user_id
-  where fb.id = f and public.can_see_analytics();
+  where fb.id = f and fb.reply_ok and public.can_see_analytics();
 $$;
 revoke all on function public.feedback_coach_contact(uuid) from public, anon;
 grant execute on function public.feedback_coach_contact(uuid) to authenticated;
