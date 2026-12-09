@@ -113,7 +113,7 @@ export function FeedbackSheet({ path, onClose, preset }: { path: string; onClose
             <input type="checkbox" checked={withPicture} onChange={(e) => setWithPicture(e.target.checked)} className="size-5 accent-rink-100" />
             Include a picture of this screen
           </label>
-          <p className="pl-8 text-[13px] leading-5 text-ink-200">Taken when you press Send, without this sheet. Only Brett sees it. It may show your plan and team name.</p>
+          <p className="pl-8 text-[13px] leading-5 text-ink-200">Taken when you press Send, without this sheet. Only Brett sees it. It shows what’s on the page, including your team name and anything typed there.</p>
         </div>
 
         <label className="flex min-h-11 items-center gap-3 text-sm">

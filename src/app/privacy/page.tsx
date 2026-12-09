@@ -46,7 +46,7 @@ export default function Privacy() {
 
         <h2 className={h2}>If you send feedback</h2>
         <p className={p}>
-          When you send feedback from inside the app, we keep what you wrote, the page you were on, your team, your phone or computer and the app version. Only Brett sees it. If you tick “Include a picture of this screen”, we also keep a small picture of what was on your screen, in a private folder only Brett can open. Please keep kids’ names out of both. Your feedback and pictures stay in Canada, and asking us to delete your information removes them too.
+          When you send feedback from inside the app, we keep what you wrote, the page you were on, your team, your phone or computer and the app version. Only Brett sees it. If you tick “Include a picture of this screen”, we also keep a small picture of what was on your screen, including anything typed on that page, in a private folder only Brett can open. Please keep kids’ names out of both. Your feedback and pictures stay in Canada, and asking us to delete your information removes them too (Brett removes a picture’s file by hand).
         </p>
 
         <h2 className={h2}>When you visit this site</h2>

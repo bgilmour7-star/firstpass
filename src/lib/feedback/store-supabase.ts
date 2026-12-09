@@ -158,7 +158,7 @@ export class SupabaseFeedbackStore implements FeedbackStore {
     if (up.error) return false;
     const { data, error } = await db.rpc('feedback_attach_screenshot', { fid: id, p: path });
     if (error || data !== true) {
-      // Don't leave a file nobody points to. (A coach can't delete; Brett's cleanup or the bucket owner can.)
+      // The file stays in her folder with no item pointing at it: a coach can't delete, so Brett clears it from the bucket.
       return false;
     }
     return true;

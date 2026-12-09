@@ -41,4 +41,8 @@ Eight items passes the "group it" line in 0050. Same single Admin heading, three
 - The feedback is saved first and the picture second, so a failed picture never loses her words; she's told if it didn't go.
 - Stored in the private bucket `feedback-screenshots` (JPEG only, 1.5 MB), as `<her user id>/<feedback id>.jpg`. She can add a file only under her own folder; only Brett can read or remove one. Brett's page asks for a ten-minute signed link on each load. `feedback_attach_screenshot` sets the path only for her own, picture-less item.
 - The server checks the bytes are a real JPEG under 1.2 MB before uploading. The privacy page now has a "If you send feedback" section.
-- Not done: deleting the file when a feedback row is deleted (an account deletion removes the row; the file stays until Brett removes it).
+- Not done, and known:
+  - Deleting the file when a feedback row is deleted (an account deletion removes the row; Brett removes the file from the bucket by hand).
+  - A signed-in coach can add extra JPEGs under her own folder that no item points to (the bucket caps each at 1.5 MB; she can't read or delete them). Fine for a small coach base; revisit if it ever matters.
+  - A picture can show anything on the page, including text typed in boxes other than email, phone and password. The sheet and privacy page say so.
+  - If the upload works and attaching it fails, the file is left unreferenced for Brett to clear.
