@@ -14,6 +14,8 @@ export interface FeedbackStore {
   get(id: string): Promise<Feedback | null>;
   /** Admin: set the status and the note for the coach. Done, Answered and Won't do stamp resolved_at; going back clears it. */
   setStatus(id: string, status: Status, note: string | null): Promise<void>;
+  /** Admin: remember the GitHub ticket number. A new item becomes Triaged. Returns false if it already had a ticket. */
+  setGithubIssue(id: string, issue: number): Promise<boolean>;
   newCount(): Promise<number>;
 }
 

@@ -91,6 +91,15 @@ export class SupabaseFeedbackStore implements FeedbackStore {
       .eq('id', id);
     if (error) throw new Error(error.message);
   }
+  async setGithubIssue(id: string, issue: number) {
+    const db = await supabaseServer();
+    // Only when it has no ticket yet, so a double click can't attach a second one.
+    const { data, error } = await db.from('feedback').update({ github_issue: issue }).eq('id', id).is('github_issue', null).select('id');
+    if (error) throw new Error(error.message);
+    if (!data?.length) return false;
+    await db.from('feedback').update({ status: 'triaged' }).eq('id', id).eq('status', 'new');
+    return true;
+  }
   async newCount() {
     const { count, error } = await (await supabaseServer()).from('feedback').select('id', { count: 'exact', head: true }).eq('status', 'new');
     if (missing(error)) return 0;
