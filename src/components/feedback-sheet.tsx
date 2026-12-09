@@ -15,6 +15,8 @@ const KIND_ICON: Record<Kind, string> = {
   confusing: 'M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1 1-1.1 1.8M12 16.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',
 };
 
+const UPDATED = 'Couldn’t send. The app may have just been updated. Copy what you wrote, reload this page, and send it again.';
+
 export function FeedbackSheet({ path, onClose, preset }: { path: string; onClose: () => void; preset?: FeedbackPreset }) {
   const [kind, setKind] = useState<Kind>(preset?.kind ?? 'broken');
   const [body, setBody] = useState((preset?.body ?? '').slice(0, BODY_MAX));
@@ -27,9 +29,15 @@ export function FeedbackSheet({ path, onClose, preset }: { path: string; onClose
     start(async () => {
       setError(null);
       const standalone = window.matchMedia('(display-mode: standalone)').matches;
-      const r = await sendFeedback({ kind, body, pagePath: path, device: describeDevice(navigator.userAgent, standalone), replyOk });
-      if (r.ok) setSent(true);
-      else setError(r.error);
+      try {
+        const r = await sendFeedback({ kind, body, pagePath: path, device: describeDevice(navigator.userAgent, standalone), replyOk });
+        if (r.ok) setSent(true);
+        else setError(r.error);
+      } catch {
+        // Most often the app was updated after this page loaded, so the old page calls an action that no longer
+        // exists. Keep her words and say what to do, instead of letting the error take the whole page down.
+        setError(UPDATED);
+      }
     });
 
   if (sent)
