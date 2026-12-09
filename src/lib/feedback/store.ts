@@ -1,6 +1,7 @@
 import 'server-only';
 import { usingSupabase } from '../drills/store';
 import type { Feedback, FeedbackInput, MailEntry, Status } from './schema';
+import type { Triage } from './triage';
 
 // The one seam for coach feedback (decision 0067). Supabase in production (RLS: a coach sees her own,
 // Brett sees all); a JSON file in local mode. Nothing else talks to storage directly.
@@ -25,6 +26,8 @@ export interface FeedbackStore {
   /** Admin: note that something went to the coach (subject and how, never the address or the text). */
   logMail(id: string, kind: MailEntry['kind'], via: MailEntry['via'], subject: string): Promise<void>;
   mail(id: string): Promise<MailEntry[]>;
+  /** Admin: the morning run's note and drafted reply for this item, if it has been through triage. */
+  triage(id: string): Promise<Triage | null>;
   newCount(): Promise<number>;
 }
 

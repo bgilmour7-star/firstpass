@@ -3,6 +3,7 @@ import { supabaseServer } from '../supabase/server';
 import { nextResolvedAt, type Feedback, type FeedbackInput, type Status } from './schema';
 import type { FeedbackStore } from './store';
 import type { MailEntry } from './schema';
+import type { Triage } from './triage';
 
 // Every query runs as the signed-in user: a coach reads her own rows, Brett all of them (RLS).
 
@@ -54,6 +55,7 @@ const missing = (e: { code?: string; message?: string } | null) =>
 
 // The email migration may not have run yet: no contact, no log, and the screen says so instead of failing.
 const missingFn = (e: { code?: string; message?: string } | null) => !!e && (e.code === 'PGRST202' || e.code === '42883' || /feedback_coach_contact/.test(e.message ?? ''));
+const missingTriage = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || e.code === 'PGRST205' || /feedback_triage/.test(e.message ?? ''));
 const missingMail = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || e.code === 'PGRST205' || /feedback_mail/.test(e.message ?? ''));
 
 export class SupabaseFeedbackStore implements FeedbackStore {
@@ -138,5 +140,12 @@ export class SupabaseFeedbackStore implements FeedbackStore {
     if (missingMail(error)) return [];
     if (error) throw new Error(error.message);
     return ((data ?? []) as { id: string; kind: MailEntry['kind']; via: MailEntry['via']; subject: string; created_at: string }[]).map((r) => ({ id: r.id, kind: r.kind, via: r.via, subject: r.subject, createdAt: r.created_at }));
+  }
+  async triage(id: string): Promise<Triage | null> {
+    const { data, error } = await (await supabaseServer()).from('feedback_triage').select('note, draft_reply, triaged_at').eq('feedback_id', id).maybeSingle();
+    if (missingTriage(error)) return null;
+    if (error) throw new Error(error.message);
+    const r = data as { note: string | null; draft_reply: string | null; triaged_at: string } | null;
+    return r ? { note: r.note, draftReply: r.draft_reply, triagedAt: r.triaged_at } : null;
   }
 }
