@@ -4,7 +4,8 @@ import { Rink } from '@/components/ds';
 import type { RinkDiagramProps } from '../../../../../design-system/index';
 import type { Drill } from '@/lib/drills/schema';
 import type { KeptSuggestion } from '@/lib/app/store';
-import type { Checkin, RateUnit } from '@/lib/plans/checkin';
+import { OVERALL_LABEL, type Checkin, type RateUnit } from '@/lib/plans/checkin';
+import { skillById, topicById } from '@/lib/skills/library';
 import type { Block } from '@/lib/plans/schema';
 import type { Suggestion } from '@/lib/plans/suggest';
 import { PanelSec } from './parts';
@@ -73,7 +74,7 @@ export function SuggestionBox({ s, day, drill, onApply, onPick, onKeep }: { s: S
     <div role="note" id={`sg-${s.blockId}`} className="flex scroll-mt-28 flex-col gap-2.5 rounded-lg border-[1.5px] border-dashed border-whistle-100 bg-surface-200 px-3.5 pb-3.5 pt-3">
       <span className="flex items-center gap-1.5 text-xs font-medium text-ink-200">
         <span className="text-whistle-100">{flag}</span>
-        {s.source === 'goal' ? 'From your season goals' : `From ${day ?? 'the last'}’s check-in · ${s.by.join(', ')}`}
+        {s.source === 'goal' ? 'From your season goals' : s.source === 'scrimmage' ? `From ${day ?? 'the last'}’s scrimmage · ${s.by.join(', ')}` : `From ${day ?? 'the last'}’s check-in · ${s.by.join(', ')}`}
       </span>
       <p className="text-sm">
         <b className="font-semibold">{s.title}</b> <span className="text-ink-200">{s.detail}</span>
@@ -231,6 +232,34 @@ export function GoalsPanel({ goals, shares }: { goals: GoalSteer; shares: Record
       <a href="/progress" className="w-fit text-[13px] text-rink-100 hover:underline">
         See progress
       </a>
+    </PanelSec>
+  );
+}
+
+/**
+ * The margin after a scrimmage: what each coach said (a scrimmage has no drills to mark, so it's how it went,
+ * what they asked to work on next and a note). Only check-ins with no drill marks show here.
+ */
+export function ScrimmageRecap({ day, checkins }: { day: string | null; checkins: Checkin[] }) {
+  const rows = checkins.filter((c) => !c.marks.length && (c.overall || c.note || c.focus));
+  if (!rows.length) return null;
+  return (
+    <PanelSec title={day ? `${day}’s scrimmage` : 'Last scrimmage'}>
+      <ul className="flex flex-col gap-2.5 text-[13px] leading-[18px]">
+        {rows.map((c) => {
+          const ask = c.focus ? (c.focus.skill ? skillById.get(c.focus.skill)?.name : topicById.get(c.focus.topic)?.name) : null;
+          return (
+            <li key={c.userId} className="flex flex-col">
+              <span>
+                <b className="font-semibold">{c.editor}</b>
+                {c.overall && <span className="text-ink-200"> · {OVERALL_LABEL[c.overall][0]}</span>}
+                {ask && <span className="text-ink-200"> · wants {ask.charAt(0).toLowerCase() + ask.slice(1)} next</span>}
+              </span>
+              {c.note && <span className="text-ink-200">{c.note}</span>}
+            </li>
+          );
+        })}
+      </ul>
     </PanelSec>
   );
 }
