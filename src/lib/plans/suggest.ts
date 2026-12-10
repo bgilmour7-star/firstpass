@@ -3,6 +3,7 @@ import { effectiveSkips, type Checkin, type RateUnit } from './checkin';
 import type { DrillFeedback } from './feedback';
 import { activeGroups, blockLevels, groupLabel, practiceFocus, type Block, type Team } from './schema';
 import { mainSkill } from './variety';
+import { skillById, topicById } from '../skills/library';
 
 // Suggestions on the next plan from the latest check-in (decision 0022). Rules, no AI: the same
 // answers always give the same suggestion, and each one says why. A suggestion is a proposal on the
@@ -18,6 +19,8 @@ import { mainSkill } from './variety';
 //   Got tired from a drill         put a water break before it
 //   Big hit                        never suggested away; listed as staying
 //   A planned drill was skipped    swap it in for a block of the same kind (once: skipped twice in a row isn't offered)
+//   They asked for a skill group    swap ONE skill drill for a known drill whose Main is that group or skill
+//   (after a scrimmage check-in)    (a scrimmage has no drills to rate, so this is its only suggestion)
 //   A season goal is behind        swap ONE drill in a skill that's over its share for a known drill
 //                                  whose Main is the goal's skill (decision 0030, after the rest)
 //
@@ -47,7 +50,7 @@ export type Suggestion = {
   /** One line for the margin: "Ski Racer · add Level 2". */
   short: string;
   /** Where it comes from: the last check-in (default) or the team's season goals. */
-  source?: 'checkin' | 'goal';
+  source?: 'checkin' | 'goal' | 'scrimmage';
 };
 
 export type SuggestInput = {
@@ -297,6 +300,12 @@ export function suggestions(i: SuggestInput): SuggestResult {
     }
   }
 
+  // --- What the coaches asked to work on next, at a check-in with no drills to rate (a scrimmage).
+  if (out.length < MAX_SUGGESTIONS) {
+    const f = focusSwap(i, taken, marks);
+    if (f) out.push(f);
+  }
+
   // --- A season goal behind this month's target: one swap toward it, if there's room (decision 0030).
   if (out.length < MAX_SUGGESTIONS && i.goals?.length && i.targets) {
     const g = goalSwap(i, taken, marks);
@@ -371,4 +380,52 @@ function goalSwap(i: SuggestInput, taken: Set<string>, marks: Map<string, { hit:
     }
   }
   return null;
+}
+
+/**
+ * The scrimmage rule: the latest check-in that named a skill group (and maybe one skill) gives one swap.
+ * The skill block with the most minutes (never a Big hit, never one already teaching it) swaps for a drill
+ * whose Main is that skill, else that group: same kind and part, within 2 minutes, not flagged, the kids'
+ * known drills first. Nothing fits: the box still shows, with a button to choose from the drills for it.
+ */
+function focusSwap(i: SuggestInput, taken: Set<string>, marks: Map<string, { hit: Set<string>; flop: Set<string> }>): Suggestion | null {
+  const asked = i.checkins.filter((c) => c.focus && topicById.has(c.focus.topic)).sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+  const f = asked[0]?.focus;
+  if (!f) return null;
+  const skill = f.skill && skillById.get(f.skill)?.topic === f.topic ? f.skill : null;
+  const label = (skill ? skillById.get(skill)?.name : topicById.get(f.topic)?.name) ?? '';
+  const by = [...new Set(asked.filter((c) => c.focus!.topic === f.topic && (c.focus!.skill ?? null) === (f.skill ?? null)).map((c) => c.editor))];
+  const main = (d: Drill) => (skill ? d.skills.some((x) => x.skill === skill && x.level === 2) : d.topics.some((x) => x.topic === f.topic && x.level === 2));
+  const inPlan = new Set(i.blocks.flatMap((b) => (b.kind === 'activity' ? [] : b.kind === 'rotation' ? [b.drillId ?? ''] : [b.drillId])));
+  const spots = i.blocks
+    .flatMap((b) => {
+      if (b.kind !== 'drill' || taken.has(b.id)) return [];
+      const d = i.byId.get(b.drillId);
+      if (!d || d.part !== 'skill' || main(d) || i.feedback[d.id]?.loved || marks.get(d.id)?.hit.size) return [];
+      return [{ b, d }];
+    })
+    .sort((x, y) => y.b.minutes - x.b.minutes);
+  for (const { b, d: cur } of spots) {
+    const ok = (i.pool ?? [...i.byId.values()]).filter((d) => !inPlan.has(d.id) && d.groupModel === cur.groupModel && d.part === cur.part && Math.abs(d.minutes - b.minutes) <= 2 && !i.feedback[d.id]?.warn && main(d));
+    const score = (d: Drill) => (i.known.has(d.id) ? 0 : 10) + (i.feedback[d.id]?.loved ? 0 : 5) + Math.abs(d.minutes - b.minutes);
+    const pick = ok.sort((x, y) => score(x) - score(y) || x.funName.localeCompare(y.funName))[0];
+    if (!pick) continue;
+    return {
+      key: `focus:${skill ?? f.topic}:${cur.id}`,
+      blockId: b.id,
+      kind: 'swap',
+      source: 'scrimmage',
+      by,
+      title: `You asked to work on ${label.charAt(0).toLowerCase()}${label.slice(1)}.`,
+      detail: `Try a drill for it in place of ${cur.funName}:`,
+      drillId: pick.id,
+      fits: [`${label} is its Main skill`, ...(i.feedback[pick.id]?.loved ? ['A Big hit before'] : i.known.has(pick.id) ? ['The kids know it'] : [])],
+      short: `${cur.funName} · swap for ${label.charAt(0).toLowerCase()}${label.slice(1)}`,
+    };
+  }
+  // Nothing fits as a swap: still say what they asked for, on the biggest skill block, and let them choose.
+  const at = spots[0];
+  if (!at) return null;
+  const lower = `${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+  return { key: `focus:${skill ?? f.topic}:${at.d.id}`, blockId: at.b.id, kind: 'swap', source: 'scrimmage', by, title: `You asked to work on ${lower}.`, detail: `Nothing for it fits ${at.d.funName}’s slot as is. Look at drills tagged for ${lower}.`, short: `${at.d.funName} · find ${lower} drills` };
 }

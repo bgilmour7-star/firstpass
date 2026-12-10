@@ -56,7 +56,7 @@ import { Stepper } from '@/components/ui/stepper';
 import { varietyWarnings, type VarietyRule, type VarietyWarning } from '@/lib/plans/variety';
 import { partForSlot } from '@/lib/plans/drawer';
 import { planShares, suggestions, type Suggestion } from '@/lib/plans/suggest';
-import { AppliedNote, CheckinPanel, GoalsPanel, PhoneLine, SuggestionBox, type Applied, type SuggestContext } from './suggestions';
+import { AppliedNote, CheckinPanel, GoalsPanel, PhoneLine, ScrimmageRecap, SuggestionBox, type Applied, type SuggestContext } from './suggestions';
 
 // The plan builder (decision 0004). A sticky plan bar keeps the key actions in reach on long plans
 // (a bottom bar on phones); blocks can be added at any gap and changed to another kind in place;
@@ -248,7 +248,7 @@ export function Builder({
       x.kind === 'add-level' ? `Added Level ${x.level}` : x.kind === 'drop-level' ? `Turned off Level ${x.level}` : x.kind === 'water-before' ? 'Added a water break before it' : x.kind === 'game-before' ? `Added ${byId.get(x.drillId!)?.funName ?? 'a game'} before it` : `Swapped in for ${oldName}`;
     const next = applySuggestion(blocks, x, byId, startAt);
     const added = next.find((y) => !blocks.some((o) => o.id === y.id))?.id;
-    setApplied((prev) => [...prev, { key: x.key, blockId: x.blockId, done, why: x.title.replace(/\.$/, ''), from: x.source === 'goal' ? 'from your season goals' : `from ${suggest?.day ?? 'the last'}’s check-in`, before: b, added, short: x.kind === 'swap' ? `${byId.get(x.drillId!)?.funName ?? oldName} · swapped in` : x.short }]);
+    setApplied((prev) => [...prev, { key: x.key, blockId: x.blockId, done, why: x.title.replace(/\.$/, ''), from: x.source === 'goal' ? 'from your season goals' : x.source === 'scrimmage' ? `from ${suggest?.day ?? 'the last'}’s scrimmage` : `from ${suggest?.day ?? 'the last'}’s check-in`, before: b, added, short: x.kind === 'swap' ? `${byId.get(x.drillId!)?.funName ?? oldName} · swapped in` : x.short }]);
     setBlocks(() => next);
     if (x.source === 'goal') void goalSuggestionTaken(plan.id, x.key).catch(() => undefined);
   }
@@ -935,6 +935,7 @@ export function Builder({
             })()}
           />
           {suggest?.goals && <GoalsPanel goals={suggest.goals} shares={planShares(blocks, byId, gc)} />}
+          {suggest && <ScrimmageRecap day={suggest.day} checkins={suggest.checkins} />}
           {suggest && <CheckinPanel day={suggest.day} open={[...openSug].sort((x, y) => blocks.findIndex((b) => b.id === x.blockId) - blocks.findIndex((b) => b.id === y.blockId))} applied={applied} kept={keptSug} stays={sug.stays} />}
           <PanelSec className="hidden lg:flex" title="Who's here today" right={`${units.reduce((n, u) => n + u.skaters, 0)} skaters · ${coachesToday(team, plan.attendance)} coach${coachesToday(team, plan.attendance) === 1 ? '' : 'es'}`}>
             <ul className="flex flex-col gap-3">
