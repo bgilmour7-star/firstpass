@@ -220,3 +220,37 @@ describe('the season goal rule (decision 0030)', () => {
     });
   });
 });
+
+describe('the scrimmage focus rule', () => {
+  const passing = 'tp_d3tzfp';
+  const asked = (focus: Checkin['focus'], over: Partial<Checkin> = {}) => checkin('Brett', { marks: [], focus, savedAt: '2026-10-17T20:00', ...over });
+  const mainOf = (d: Drill | undefined, t: string) => !!d?.topics.some((x) => x.topic === t && x.level === 2);
+
+  it('swaps one skill drill for a known drill whose Main is the group they asked for', () => {
+    const r = run([asked({ topic: passing, skill: null })], { units: [] });
+    expect(r.list).toHaveLength(1);
+    const s = r.list[0];
+    expect(s).toMatchObject({ kind: 'swap', source: 'scrimmage', by: ['Brett'] });
+    expect(s.title).toMatch(/passing/i);
+    expect(mainOf(byId.get(s.drillId!), passing)).toBe(true);
+    expect(thursday.some((b) => b.kind === 'drill' && b.drillId === s.drillId)).toBe(false);
+    expect(['s2', 'n2']).toContain(s.blockId);
+  });
+
+  it('gives nothing when no check-in named a focus, and leaves a block that already teaches it', () => {
+    expect(run([asked(null)], { units: [] }).list).toHaveLength(0);
+    const s = run([asked({ topic: passing, skill: null })], { units: [], blocks: [drill('p', 'u9-swap-and-pass')] }).list[0];
+    expect(s?.blockId).not.toBe('p');
+  });
+
+  it('still shows the box, with no drill named, when nothing fits the slot', () => {
+    const s = run([asked({ topic: passing, skill: null })], { units: [], pool: [] }).list[0];
+    expect(s).toMatchObject({ kind: 'swap', source: 'scrimmage' });
+    expect(s.drillId).toBeUndefined();
+  });
+
+  it('never replaces a Big hit', () => {
+    const r = run([asked({ topic: passing, skill: null })], { units: [], feedback: { 'ski-racer': fb({ loved: true }), 'snake-in-the-forest': fb({ loved: true }) } });
+    expect(r.list).toHaveLength(0);
+  });
+});
