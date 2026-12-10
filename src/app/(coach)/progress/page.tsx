@@ -8,7 +8,9 @@ import { getAppStore } from '@/lib/app/store';
 import { getProgressStore } from '@/lib/progress/store';
 import { goalsView, type GoalView } from '@/lib/progress/goals-view';
 import { nextMonth, STATUS_WORDS } from '@/lib/progress/pace';
-import { GAP_FLAG, monthName, total, type AttributeReport } from '@/lib/progress/report';
+import { GAP_FLAG, monthName, type AttributeReport } from '@/lib/progress/report';
+import { ratingCounts, sum } from '@/lib/progress/levelbar';
+import { LevelBar, LevelLegend } from '@/components/level-bar';
 import { teamPractices } from '@/lib/app/read';
 
 export const dynamic = 'force-dynamic';
@@ -121,12 +123,20 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
               </section>
             )}
             <h2 className={showGoals ? 'font-display text-lg font-bold' : 'sr-only'}>All seven</h2>
-            <ul className="flex flex-col">
+            <div>
+              <LevelLegend>{byRatings ? 'Skill groups at each level, 1 to 5' : 'Skaters at each level, 1 to 5'}</LevelLegend>
+            </div>
+            <ul className="-mt-3 flex flex-col">
               {report.attributes.map((a) => (
                 <Row key={a.attribute} a={a} youId={coach.id} />
               ))}
             </ul>
-            <p className="text-xs text-ink-200">{byRatings ? 'A skill’s score is the team’s average rating, 1 to 5. A skill is the average of its skill groups.' : 'Score is the team’s average level. Bars show how many skaters are at each level, averaged across coaches.'}</p>
+            <p className="text-xs text-ink-200">
+              {byRatings
+                ? 'A skill’s score is the team’s average rating, 1 to 5: the average of its skill groups. Each bar counts how many skill groups sit at each level, and the tick marks the average.'
+                : 'Score is the team’s average level. Each bar counts how many skaters are at each level, averaged across coaches, and the tick marks the average.'}
+              {byRatings && state.rounds.length > 1 && report.attributes.every((a) => a.change == null) ? ' Change shows from the next month: this is the first one scored by skill group.' : ''}
+            </p>
           </>
         )
       )}
@@ -135,18 +145,17 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
 }
 
 function Row({ a, youId }: { a: AttributeReport; youId: string }) {
-  const n = total(a.spread);
   const rated = a.method === 'ratings';
+  const counts = rated ? ratingCounts(a.groups ?? []) : a.spread;
+  const n = sum(counts);
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-t border-border-100 py-4 sm:grid-cols-[160px_minmax(0,1fr)_auto] sm:items-center">
+    <li className="grid grid-cols-[minmax(0,1fr)_88px] gap-x-4 gap-y-2 border-t border-border-100 py-4 sm:grid-cols-[160px_minmax(0,1fr)_88px] sm:items-center">
       <span className="font-display text-base font-bold">{a.attribute}</span>
       <span className="order-3 col-span-2 sm:order-none sm:col-span-1">
-        {rated ? (
-          a.score != null ? (
-            <>
-              <span className="block h-2 overflow-hidden rounded-full bg-surface-300" role="img" aria-label={`Average rating ${a.score.toFixed(1)} out of 5`}>
-                <span className="block h-full rounded-full bg-rink-100" style={{ width: `${(a.score / 5) * 100}%` }} />
-              </span>
+        {n > 0 ? (
+          <>
+            <LevelBar counts={counts} score={a.score} noun={rated ? 'Skill groups' : 'Skaters'} />
+            {rated && (
               <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-200">
                 {a.groups?.map((g) => (
                   <span key={g.id}>
@@ -154,20 +163,8 @@ function Row({ a, youId }: { a: AttributeReport; youId: string }) {
                   </span>
                 ))}
               </span>
-            </>
-          ) : (
-            <span className="text-sm text-ink-200">Not scored</span>
-          )
-        ) : n > 0 ? (
-          <span className="flex h-6 overflow-hidden rounded-md" role="img" aria-label={`Skaters at levels 1 to 5: ${a.spread.join(', ')}`}>
-            {a.spread.map((k, i) =>
-              k > 0 ? (
-                <span key={i} style={{ flexGrow: k }} className={`grid place-items-center font-mono text-[11px] ${['bg-surface-300', 'bg-rink-100/20', 'bg-rink-100/45', 'bg-rink-100/80 text-surface-100', 'bg-rink-200 text-surface-100'][i]} border-r border-surface-100 last:border-r-0`}>
-                  {k}
-                </span>
-              ) : null,
             )}
-          </span>
+          </>
         ) : (
           <span className="text-sm text-ink-200">Not scored</span>
         )}
@@ -178,7 +175,7 @@ function Row({ a, youId }: { a: AttributeReport; youId: string }) {
           </span>
         )}
       </span>
-      <span className="flex items-baseline gap-2 justify-self-end">
+      <span className="flex flex-wrap items-baseline justify-end gap-x-2">
         <b className="font-mono text-2xl font-medium">{a.score?.toFixed(1) ?? '–'}</b>
         {a.change != null && <span className={`font-mono text-xs ${a.change > 0 ? 'text-good-text' : a.change < 0 ? 'text-warn-text' : 'text-ink-200'}`}>{a.change > 0 ? `+${a.change.toFixed(1)}` : a.change < 0 ? a.change.toFixed(1) : 'same'}</span>}
       </span>

@@ -9,7 +9,8 @@ import { ATTRIBUTES, type Attribute } from './levels';
 import { expectedAt, goalTarget, pace, STATUS_WORDS, type Goal, type Status } from './pace';
 import { canSeeReport, monthName, round1, teamReport, type CoachScore, type Round, type TeamReport } from './report';
 
-export type SeasonMonth = { roundId: string; month: string; label: string; opened: string; coaches: number; report: TeamReport };
+/** How a month was scored: skaters at each level (counts) or skill groups rated 1 to 5 (decision 0063). */
+export type SeasonMonth = { roundId: string; month: string; label: string; opened: string; coaches: number; method: 'skaters' | 'groups'; report: TeamReport };
 
 export type SeasonGoal = {
   goal: Goal;
@@ -45,7 +46,7 @@ export function season(rounds: Round[], scores: CoachScore[], userId: string, go
   const months: SeasonMonth[] = seen.map((r, i) => {
     const prev = i > 0 ? teamReport(seen[i - 1], scores) : null;
     const report = teamReport(r, scores, prev);
-    return { roundId: r.id, month: r.month, label: short(r.month), opened: r.openedAt, coaches: report.coaches.length, report };
+    return { roundId: r.id, month: r.month, label: short(r.month), opened: r.openedAt, coaches: report.coaches.length, method: report.attributes.some((a) => a.method === 'ratings') ? 'groups' : 'skaters', report };
   });
   const scoreIn = (m: SeasonMonth, a: Attribute) => m.report.attributes.find((x) => x.attribute === a)?.score ?? null;
 
