@@ -8,6 +8,7 @@ import { season, type SeasonGoal } from '@/lib/progress/season';
 import { monthName } from '@/lib/progress/report';
 import { ProgressTabs } from '../tabs';
 import { teamPractices } from '@/lib/app/read';
+import { LevelLegend, LevelTrend } from '@/components/level-bar';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,6 +35,8 @@ export default async function SeasonPage() {
   const s = season(state.rounds, state.scores, coach.id, goals, practices, new Map(drills.map((d) => [d.id, d])), today, team.groups.filter((g) => !g.off).length || 3);
   const n = s.months.length;
   const cols = `minmax(110px,150px) repeat(${Math.max(n, 1)},minmax(44px,1fr))`;
+  // Scoring switched from skaters to skill groups part way through: say so, since the two aren't strictly like for like.
+  const switched = s.months.some((m) => m.method === 'skaters') ? s.months.find((m, i) => m.method === 'groups' && s.months.slice(0, i).some((p) => p.method === 'skaters')) : undefined;
   const link = (m: string) => (m === state.current?.month ? '/progress' : `/progress?month=${m}`);
 
   return (
@@ -67,38 +70,53 @@ export default async function SeasonPage() {
         )}
 
         {n > 0 && (
-          <section aria-labelledby="all" className="flex flex-col">
-            <Heading id="all" title="Progress scores, every month" note="Select a month to open its report" />
-            <div className="overflow-x-auto">
-              <div className="grid min-w-[560px]" style={{ gridTemplateColumns: `${cols} 72px 72px` }}>
-                <span className="border-b border-border-100 py-2 font-mono text-xs text-ink-200">Skill</span>
-                {s.months.map((m) => (
-                  <Link key={m.roundId} href={link(m.month)} className="grid min-h-11 place-items-center border-b border-border-100 font-mono text-xs text-rink-100 hover:underline">
-                    {m.label}
-                  </Link>
-                ))}
-                <span className="border-b border-border-100 py-2 text-center font-mono text-xs text-ink-200">Season</span>
-                <span className="border-b border-border-100 py-2 text-center font-mono text-xs text-ink-200">Ice time</span>
-                {s.rows.map((r) => (
-                  <Row key={r.attribute}>
-                    <span className="border-b border-border-100 py-2.5 text-sm font-medium">
-                      {r.attribute}
-                      {r.goal && <span className="ml-1.5 rounded border border-border-100 px-1.5 py-px text-[11px] font-normal text-ink-200">Goal</span>}
-                    </span>
-                    {r.scores.map((x, i) => (
-                      <span key={i} className={`border-b border-border-100 py-2.5 text-center font-mono text-sm ${i === n - 1 ? 'font-medium' : ''}`}>
-                        {x?.toFixed(1) ?? '–'}
+          <section aria-labelledby="all" className="flex flex-col gap-4">
+            <Heading id="all" title="Progress scores, every month" note="One dot a month, the latest filled" />
+            <nav aria-label="Open a month’s report" className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[13px] text-ink-200">Open a report</span>
+              {s.months.map((m) => (
+                <Link key={m.roundId} href={link(m.month)} className="min-h-11 rounded-full border border-border-100 px-4 py-2.5 text-sm hover:bg-surface-300">
+                  {m.label}
+                </Link>
+              ))}
+            </nav>
+            {switched && (
+              <p className="rounded-[10px] bg-surface-200 px-4 py-3 text-[13px]">
+                <b className="font-semibold">Scoring changed in {monthName(switched.month)}.</b> <span className="text-ink-200">Before that coaches sorted skaters into levels; from then they rate skill groups. It’s the same 1 to 5 scale, but compare across the change with care.</span>
+              </p>
+            )}
+            <div>
+              <LevelLegend>Level 1 to 5</LevelLegend>
+              <ul className="flex flex-col">
+                {s.rows.map((r) => {
+                  const scored = r.scores.flatMap((x, i) => (x == null ? [] : [{ x, i }]));
+                  const first = scored[0];
+                  const last = scored[scored.length - 1];
+                  return (
+                    <li key={r.attribute} className="grid grid-cols-[minmax(0,1fr)_88px] gap-x-4 gap-y-2 border-t border-border-100 py-4 sm:grid-cols-[160px_minmax(0,1fr)_88px] sm:items-center">
+                      <span className="font-display text-base font-bold">
+                        {r.attribute}
+                        {r.goal && <span className="ml-1.5 rounded border border-border-100 px-1.5 py-px font-body text-[11px] font-normal text-ink-200">Goal</span>}
                       </span>
-                    ))}
-                    <span className={`border-b border-border-100 py-2.5 text-center font-mono text-sm ${r.change == null ? 'text-ink-200' : r.change > 0 ? 'text-good-text' : r.change < 0 ? 'text-warn-text' : 'text-ink-200'}`}>
-                      {r.change == null ? '–' : r.change > 0 ? `+${r.change.toFixed(1)}` : r.change.toFixed(1)}
-                    </span>
-                    <span className="border-b border-border-100 py-2.5 text-center font-mono text-sm text-ink-200">{r.share == null ? '–' : `${r.share}%`}</span>
-                  </Row>
-                ))}
-              </div>
+                      <span className="order-3 col-span-2 sm:order-none sm:col-span-1">
+                        {scored.length > 0 ? <LevelTrend scores={r.scores} label={`${r.attribute} by month: ${scored.map((p) => `${s.months[p.i].label} ${p.x.toFixed(1)}`).join(', ')}`} /> : <span className="text-sm text-ink-200">Not scored</span>}
+                        {scored.length > 0 && (
+                          <span className="mt-1.5 block font-mono text-[13px] text-ink-200">
+                            {first.i === last.i ? `${s.months[first.i].label} ${first.x.toFixed(1)}` : `${s.months[first.i].label} ${first.x.toFixed(1)} → ${s.months[last.i].label} ${last.x.toFixed(1)}`}
+                            {r.share != null && ` · Ice time ${r.share}%`}
+                          </span>
+                        )}
+                      </span>
+                      <span className="flex flex-wrap items-baseline justify-end gap-x-2">
+                        <b className="font-mono text-2xl font-medium">{last ? last.x.toFixed(1) : '–'}</b>
+                        {r.change != null && <span className={`font-mono text-xs ${r.change > 0 ? 'text-good-text' : r.change < 0 ? 'text-warn-text' : 'text-ink-200'}`}>{r.change > 0 ? `+${r.change.toFixed(1)}` : r.change < 0 ? r.change.toFixed(1) : 'same'}</span>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-            <p className="mt-2.5 text-xs text-ink-200">Ice time is each skill’s share of drill minutes since the first report: Main counts in full, Some at half.</p>
+            <p className="text-xs text-ink-200">The score on the right is the latest month, and the change since the first. Ice time is each skill’s share of drill minutes since the first report: Main counts in full, Some at half.</p>
           </section>
         )}
 
