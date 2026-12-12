@@ -67,6 +67,7 @@ Design: canvas "Key screens" and "Plan next practice".
 - [x] **3.15 Read-first planner (decision 0024, 2026-10-20):** plans open to read; tap a drill for its diagram with Play, cue, history, How to run it, minutes, Swap and icon actions; Everyone rotates / Split by skill / Whole group in plain words; one Add for every kind of drill plus quick activities; one message per drill.
 
 ## Milestone 4 — Rink-side and sharing
+- [x] **The printout is a one-page run sheet** (#202, decision 0068): every block on page 1, with a thumbnail, gear and who starts where. From coach feedback.
 - [x] Phone Today view: timeline, current block open with countdown (whistle countdown during stations), who is where now, "Start the clock now" for late starts.
 - [x] Parent link: random 32-character token, revocable, expires after 30 days, no sign-in; parents see fun names, plain names and focus only (`supabase/migrations/20261014010000_parent_links.sql`).
 - [x] Printout: letter pages, black and white, print diagrams, rotation table with whistle times.
