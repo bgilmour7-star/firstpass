@@ -12,6 +12,7 @@ import type { ProgressRow } from '@/lib/home/progress-view';
 import { Mark } from './mark';
 import { HeroRink } from './hero-rink';
 import { StickyHeader } from './sticky-header';
+import { buttonClass } from '@/components/ui/button-style';
 
 // The public landing page (decision 0019; canvas "Firstpass Landing Page"). One promise, "Show up
 // ready", proved with the product: real drills from the library drawn by RinkDiagram, and crops of
@@ -223,7 +224,7 @@ export function Landing() {
                 No drill hunting the night before. Firstpass builds each U5–U9 practice for your ice time: every group busy, every drill at the right level, and the whole plan on your phone at the rink.
               </p>
               <div className="flex flex-col items-start gap-3 pt-2">
-                <StartLink id="hero-cta" className="inline-flex min-h-[52px] items-center rounded-full bg-rink-100 px-[30px] text-[17px] font-medium text-surface-100 hover:bg-rink-200" />
+                <StartLink id="hero-cta" className={buttonClass({ size: 'lg' })} />
                 <p className="text-[15px] text-ink-200">Free for every team this season. Sign up with Google or your email.</p>
               </div>
             </div>
@@ -498,7 +499,7 @@ export function Landing() {
               <div className="flex flex-col gap-4 rounded-2xl bg-surface-100 p-[clamp(24px,3vw,36px)] text-ink-100 shadow-[0_12px_32px_rgba(4,30,40,0.25)]">
                 <h3 className="font-display text-[28px] font-bold leading-tight tracking-[-0.01em]">Your first practice, ready in minutes.</h3>
                 <p className="text-[15px] leading-[22px] text-ink-200">Tell us your age group, ice times and skill groups. Firstpass builds the first plan, and you change what you like.</p>
-                <StartLink className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-rink-100 px-[30px] text-[17px] font-medium text-surface-100 hover:bg-rink-200" />
+                <StartLink className={buttonClass({ size: 'lg' })} />
                 <p className="text-center text-sm text-ink-200">Free for every team this season. Sign up with Google or your email.</p>
               </div>
               <AssociationForm />
