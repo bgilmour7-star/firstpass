@@ -44,3 +44,6 @@ decision record, in the same PR.
 - Tokens only? Touch targets 44px? Both themes? `loading.tsx`?
 - Is the decision record updated if a one-way choice was made?
 - Does the PR body match the diff, with the SQL if there is any?
+
+## Audit
+`npm run ui:audit` counts hand-written filled buttons, bare `<button>` elements and hand-written tabs outside `src/components/ui/`, by section. Each migration PR quotes the section's before and after numbers. Baseline (2026-12-13): 71 files, 69 filled-button class strings, 312 bare buttons (many are legitimate chips, toggles and drawer controls, reviewed per section rather than all replaced).

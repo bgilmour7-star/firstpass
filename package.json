@@ -15,6 +15,7 @@
     "research": "tsx scripts/research.ts",
     "feedback": "tsx scripts/feedback.ts",
     "ds:sync": "node scripts/sync-design-system.mjs",
+    "ui:audit": "tsx scripts/ui-audit.ts",
     "seed:sql": "node scripts/seed-sql.mjs",
     "email:templates": "tsx scripts/email-templates.ts"
   },
