@@ -15,3 +15,6 @@ The editor refused a goal at or below the team's current score. A goal of 3.0 wh
 ## Database
 `set_progress_goal_score` loses its "target above baseline" check (migration `20261216000000_goal_at_or_below_score.sql`,
 safe to run twice). The 1.0 to 5.0 range, the 0.5 steps, the date and the head-coach checks stay.
+
+## Update (goals sheet, #225)
+Goals are now set together in a sheet over the Goals overview: every skill in one list, one season-end date for all of them, one save (`saveGoals`). The earlier per-goal dates are no longer shown; saving moves every goal on the sheet to the one date.
