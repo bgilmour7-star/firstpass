@@ -475,6 +475,16 @@ export function scrimmageBlocks(minutes: number): Block[] {
   return blocks;
 }
 
+/** A game plan: a warm-up, the game itself, a wrap-up. Never a copy of the last practice or game, and no small-game block. */
+export function gameBlocks(minutes: number): Block[] {
+  const blocks: Block[] = [{ ...newActivity('free_skate', 10), title: 'Warm-up' } as Block];
+  const wrap = { ...newActivity('huddle', 5), title: 'Wrap-up & shout-outs' } as Block;
+  const left = minutes - totalMinutes(blocks) - wrap.minutes;
+  if (left > 0) blocks.push({ ...newActivity('scrimmage', left), title: 'Game' } as Block);
+  blocks.push(wrap);
+  return blocks;
+}
+
 /** A sensible first plan when there's nothing to copy. */
 export function starterBlocks(minutes: number): Block[] {
   const blocks: Block[] = [{ ...newActivity('free_skate', 5), note: 'Greet every kid by name.' } as Block, newRotation(8), newActivity('water', 3)];
