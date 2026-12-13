@@ -301,5 +301,11 @@ Coaches send bugs, ideas and "this is confusing" from anywhere in the app; Brett
 - [x] PR 6 (#180): optional screenshot (private bucket, signed URLs, a toggle in the sheet).
 - [x] PR 7 (#193): the daily triage run (themes and a drafted reply, never sends or changes status). Adding it to the "Firstpass morning" scheduled task is the next step, once Brett has seen the skill.
 
+## Milestone 17 — Video links (decision 0069, 2026-12-12)
+Videos on drills, then on Request a drill, then the "I" copy sweep. Plan: Practice Plan project doc "Firstpass video links build plan".
+- [x] PR 1: `videos` on the drill document, Watch section and library badge, admin Videos section on drill review, thumbnails through `next/image`, privacy line, decision 0069. No migration.
+- [ ] PR 2: migration for `drill_requests.links`; Request a drill takes several links; after-send state with Request another; "n of 5 open"; admin request page shows them; update the drill-requests skill. No transcript is stored.
+- [ ] PR 3: "I" instead of "Claude" in coach-facing copy; neutral wording in admin; decision 0070.
+
 ## Later
 Stripe billing (second team) #130, parent feedback #131, association admin #132, progression chains across weeks #133, TeamSnap/SportNinja APIs #134.

@@ -155,6 +155,7 @@ export default async function Library({
                       <span className="font-mono text-ink-200">
                         {d.minutes} min
                       </span>
+                      {d.videos.length > 0 && <span className="font-semibold text-ink-200">Video</span>}
                     </span>
                     <span className="mt-auto pt-1">
                       <Rink spec={d.diagram} title={d.funName} detail="thumb" />

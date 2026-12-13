@@ -2,6 +2,9 @@ import type { NextConfig } from 'next';
 import { HTML_LIMITED_BOTS } from './src/lib/site/bots';
 
 const nextConfig: NextConfig = {
+  // Video thumbnails (decision 0069): the server fetches YouTube's image and serves it from our own address,
+  // so a coach's browser never talks to Google until they tap play. Only a video id's thumbnail is allowed.
+  images: { remotePatterns: [{ protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/*/hqdefault.jpg' }] },
   // Admin → Send uploads email images (up to 2 MB, decision 0035) through a server action; the default limit is 1 MB.
   experimental: { serverActions: { bodySizeLimit: '3mb' } },
   // AI crawlers don't run JavaScript, so they get the title, description and canonical in <head> (decision 0047).

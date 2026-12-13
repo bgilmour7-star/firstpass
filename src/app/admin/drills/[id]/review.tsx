@@ -9,6 +9,8 @@ import { DiagramFlag, StatusPill } from '@/components/status';
 import { AGE_GROUPS, BLOCK_FOR, FOCUS_ATTRIBUTES, levelCount, levelOf, startLevelFor, type AgeGroup, GROUPS, MAX_LEVELS, firstSentenceOf, fromZones, shapeLabel, nextStatuses, PART_LABEL, PARTS, EFFORTS, EFFORT_LABEL, FORMATS, FORMAT_LABEL, type DiagramRequest, type Drill, type Status } from '@/lib/drills/schema';
 import type { DrillDetail } from '@/lib/drills/store';
 import { sameDrill } from '@/lib/drills/same';
+import { VideoTile } from '@/components/video-tile';
+import { MAX_VIDEOS, parseVideoUrl } from '@/lib/videos';
 import { areaOf, library, skillById, topicById } from '@/lib/skills/library';
 import { tagProblems } from '@/lib/skills/tags';
 import type { DrillRequest } from '@/lib/requests/schema';
@@ -325,6 +327,10 @@ export function DrillReview({ detail, asked = null }: { detail: DrillDetail; ask
             }}
           />
 
+          <Section title="Videos" hint="Coaches see these on the drill, and only when there are some. Opens in a new tab.">
+            <VideosEditor videos={draft.videos} onChange={(v) => set('videos', v)} error={errors.videos} />
+          </Section>
+
           <Section title="Source">
             <p className="text-sm">
               {draft.source.url ? (
@@ -524,6 +530,79 @@ function AgeGroups({ drill, error, onChange }: { drill: Drill; error?: string; o
 }
 
 const input = 'w-full rounded-md border border-border-100 bg-surface-100 px-3 py-2 text-[15px] leading-6 placeholder:text-ink-200/70 focus-visible:border-rink-100';
+
+/** Add, caption, reorder and remove a drill's video links. Saved with the rest of the draft. */
+function VideosEditor({ videos, onChange, error }: { videos: Drill['videos']; onChange: (v: Drill['videos']) => void; error?: string }) {
+  const [url, setUrl] = useState('');
+  const [caption, setCaption] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  function add() {
+    const p = parseVideoUrl(url);
+    if (!p) return setProblem('Paste a full link, starting with https://');
+    if (videos.some((v) => v.url === p.url)) return setProblem('That video is already on the drill.');
+    if (videos.length >= MAX_VIDEOS) return setProblem(`Up to ${MAX_VIDEOS} videos.`);
+    onChange([...videos, { url: p.url, provider: p.provider, ...(p.videoId ? { videoId: p.videoId } : {}), ...(caption.trim() ? { caption: caption.trim() } : {}) }]);
+    setUrl('');
+    setCaption('');
+    setProblem(null);
+  }
+  const swap = (i: number, j: number) => {
+    const next = [...videos];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+  const btn = 'min-h-9 rounded-full border border-border-100 px-3 text-sm font-medium hover:border-ink-200 disabled:opacity-40';
+  return (
+    <div className="flex flex-col gap-4">
+      {videos.length === 0 && <p className="text-sm text-ink-200">No videos yet.</p>}
+      <ul className="flex flex-col gap-4">
+        {videos.map((v, i) => (
+          <li key={v.url} className="grid gap-3 sm:grid-cols-[200px_minmax(0,1fr)]">
+            <VideoTile video={{ ...v, caption: v.caption || undefined }} />
+            <div className="flex min-w-0 flex-col gap-2">
+              <Field label="Caption">
+                <input className={input} maxLength={60} value={v.caption ?? ''} placeholder="Watch the video" onChange={(e) => onChange(videos.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)))} />
+              </Field>
+              <p className="break-all text-xs text-ink-200">{v.url}</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={btn} disabled={i === 0} onClick={() => swap(i, i - 1)} aria-label={`Move video ${i + 1} up`}>
+                  Move up
+                </button>
+                <button type="button" className={btn} disabled={i === videos.length - 1} onClick={() => swap(i, i + 1)} aria-label={`Move video ${i + 1} down`}>
+                  Move down
+                </button>
+                <button type="button" className={btn} onClick={() => onChange(videos.filter((_, j) => j !== i))} aria-label={`Remove video ${i + 1}`}>
+                  Remove
+                </button>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {videos.length < MAX_VIDEOS && (
+        <div className="flex flex-col gap-2 rounded-md border border-border-100 p-3">
+          <Field label="Video link">
+            <input type="url" inputMode="url" className={input} maxLength={500} value={url} placeholder="https://www.youtube.com/watch?v=…" onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), add())} />
+          </Field>
+          <Field label="Caption (optional)">
+            <input className={input} maxLength={60} value={caption} placeholder="Watch the stopping lesson" onChange={(e) => setCaption(e.target.value)} />
+          </Field>
+          <div className="flex items-center gap-3">
+            <button type="button" className={btn} onClick={add} disabled={!url.trim()}>
+              Add video
+            </button>
+            <span className="text-xs text-ink-200">Save the drill to keep it.</span>
+          </div>
+        </div>
+      )}
+      {(problem || error) && (
+        <p role="alert" className="text-sm text-flag-100">
+          {problem ?? error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
