@@ -72,7 +72,7 @@ export function Profile({ name: initialName, email, local, emailState }: { name:
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-[15px] font-semibold">Email</h2>
           {!local && !editingEmail && (
-            <button type="button" onClick={() => setEditingEmail(true)} className="min-h-11 text-sm font-medium text-rink-100 hover:underline">
+            <button type="button" onClick={() => setEditingEmail(true)} className={buttonClass({ kind: 'text' })}>
               Change
             </button>
           )}
@@ -102,7 +102,7 @@ export function Profile({ name: initialName, email, local, emailState }: { name:
                 Send link
               </button>
             </div>
-            <button type="button" onClick={() => setEditingEmail(false)} className="min-h-11 self-start text-sm text-ink-200 hover:text-ink-100">
+            <button type="button" onClick={() => setEditingEmail(false)} className={`${buttonClass({ kind: 'quiet' })} self-start`}>
               Cancel
             </button>
           </form>

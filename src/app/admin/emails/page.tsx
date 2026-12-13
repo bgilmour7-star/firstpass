@@ -5,6 +5,7 @@ import { REGISTRY, SECTIONS, entry as findEntry, type Entry } from '@/lib/email/
 import type { SendStats } from '@/lib/discovery/schema';
 import { TestSend } from './test-send';
 import { EmailDrawer } from './email-drawer';
+import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
@@ -109,7 +110,7 @@ function Preview({ e, stat, to }: { e: Entry; stat?: SendStats[number]; to: stri
       }
     >
       <div className="flex flex-col gap-4">
-        <a href={`/admin/emails/preview/${encodeURIComponent(e.id)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center self-start text-sm text-rink-100 hover:underline">
+        <a href={`/admin/emails/preview/${encodeURIComponent(e.id)}`} target="_blank" rel="noreferrer" className={`${buttonClass({ kind: 'text', size: 'compact' })} self-start`}>
           Open full size
         </a>
       <dl className="grid grid-cols-[92px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px]">

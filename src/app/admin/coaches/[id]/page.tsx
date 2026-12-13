@@ -10,6 +10,7 @@ import { Themes } from '../../research/controls';
 import { NoteForm } from './note-form';
 import { InternalSwitch } from './internal-switch';
 import { getConversionsStore } from '@/lib/conversions/store';
+import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
@@ -76,7 +77,7 @@ export default async function CoachPage({ params }: { params: Promise<{ id: stri
     <div className="grid gap-x-10 gap-y-8 pb-16 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="flex min-w-0 flex-col gap-6">
         <div className="flex flex-col gap-1.5">
-          <Link href="/admin/conversions" className="inline-flex min-h-11 items-center text-[13px] text-rink-100 hover:underline">
+          <Link href="/admin/conversions" className={buttonClass({ kind: 'text' })}>
             ← Conversions
           </Link>
           <h1 className="break-words text-[32px] font-extrabold leading-9 tracking-[-0.02em]">

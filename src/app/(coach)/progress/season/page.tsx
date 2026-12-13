@@ -88,9 +88,9 @@ export default async function SeasonPage() {
             <nav aria-label="Open a month’s report" className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 text-[13px] text-ink-200">Open a report</span>
               {s.months.map((m) => (
-                <Link key={m.roundId} href={link(m.month)} className="min-h-11 rounded-full border border-border-100 px-4 py-2.5 text-sm hover:bg-surface-300">
+                <LinkButton key={m.roundId} href={link(m.month)} kind="secondary" size="compact">
                   {m.label}
-                </Link>
+                </LinkButton>
               ))}
             </nav>
             {switched && (

@@ -351,7 +351,7 @@ export function LibraryDrawer({
                   ['huddle', 'Huddle · 3 min'],
                 ] as const
               ).map(([k, label]) => (
-                <button key={k} type="button" onClick={() => onActivity(k)} className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-border-100 px-3 text-[13px] hover:bg-surface-200">
+                <button key={k} type="button" onClick={() => onActivity(k)} className={`${buttonClass({ kind: 'secondary', size: 'compact' })} shrink-0`}>
                   {label}
                 </button>
               ))}
@@ -515,7 +515,7 @@ export function ShareControl({ practiceId, initial, compact, labelled }: { pract
           Share
         </button>
       ) : (
-        <button type="button" aria-expanded={open} aria-label="Share" title="Share this plan" onClick={toggle} className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border-100 px-3.5 text-sm font-medium hover:bg-surface-200">
+        <button type="button" aria-expanded={open} aria-label="Share" title="Share this plan" onClick={toggle} className={buttonClass({ kind: 'secondary', size: 'compact' })}>
           {Icon.share(16)} <span className={labelled ? '' : 'hidden lg:inline'}>Share</span>
         </button>
       )}
@@ -676,13 +676,13 @@ export function AttendanceDialog({
           )}
           <div className="flex items-center justify-between gap-2">
             {value ? (
-              <button type="button" onClick={() => onApply(null, 'update')} className="min-h-11 rounded-full px-3 text-sm text-ink-200 hover:bg-surface-200">
+              <button type="button" onClick={() => onApply(null, 'update')} className={buttonClass({ kind: 'quiet' })}>
                 Back to usual
               </button>
             ) : (
               <span />
             )}
-            <button type="button" onClick={onClose} className="min-h-11 rounded-full px-4 text-sm text-ink-200 hover:bg-surface-200">
+            <button type="button" onClick={onClose} className={buttonClass({ kind: 'quiet' })}>
               Cancel
             </button>
           </div>

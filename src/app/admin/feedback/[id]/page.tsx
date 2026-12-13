@@ -10,6 +10,7 @@ import { GithubCard } from '../github-card';
 import { EmailCard } from '../email-card';
 import { usingSupabase } from '@/lib/drills/store';
 import { REPO, defaultTitle, githubConfigured } from '@/lib/feedback/github';
+import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,7 @@ export default async function FeedbackItemPage({ params }: { params: Promise<{ i
     <div className="grid items-start gap-x-10 gap-y-8 pb-16 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <Link href="/admin/feedback" className="inline-flex min-h-11 items-center text-[13px] text-rink-100 hover:underline">← Feedback</Link>
+          <Link href="/admin/feedback" className={buttonClass({ kind: 'text' })}>← Feedback</Link>
           <div className="flex flex-wrap items-center gap-4">
             <KindTag kind={item.kind} />
             <StatusTag status={item.status} />

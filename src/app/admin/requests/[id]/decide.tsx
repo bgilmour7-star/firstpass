@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { askClaudeAgain, decideChange, declineRequest } from '../../drills/actions';
 import { FEEDBACK_MAX } from '@/lib/requests/schema';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 type Mode = 'idle' | 'declining' | 'asking';
 
@@ -47,7 +48,7 @@ export function Decide({ requestId, kind, canAccept, canAsk, requester }: { requ
             <button type="button" disabled={pending} onClick={() => decide(false)} className="min-h-11 rounded-full bg-ink-100 px-5 text-sm font-semibold text-surface-100 hover:opacity-90 disabled:opacity-60">
               Decline and tell {requester}
             </button>
-            <button type="button" onClick={() => setMode('idle')} className="min-h-11 rounded-full px-5 text-sm text-ink-200 hover:bg-surface-200">
+            <button type="button" onClick={() => setMode('idle')} className={buttonClass({ kind: 'quiet' })}>
               Cancel
             </button>
           </div>
@@ -70,7 +71,7 @@ export function Decide({ requestId, kind, canAccept, canAsk, requester }: { requ
             <Button disabled={pending || note.trim().length < 3} onClick={ask}>
               Send back
             </Button>
-            <button type="button" onClick={() => setMode('idle')} className="min-h-11 rounded-full px-5 text-sm text-ink-200 hover:bg-surface-200">
+            <button type="button" onClick={() => setMode('idle')} className={buttonClass({ kind: 'quiet' })}>
               Cancel
             </button>
           </div>

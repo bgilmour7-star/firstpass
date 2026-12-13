@@ -14,6 +14,7 @@ import { Coaches } from './coaches';
 import { Segmented } from '@/components/ui/segmented';
 import { Stepper } from '@/components/ui/stepper';
 import { Drawer, FocusPicker, GearEditor, GroupsEditor, ICE_OPTIONS, field, gearLine, primary, quiet, shownGroups, tiers } from './ui';
+import { buttonClass } from '@/components/ui/button-style';
 
 type Section = 'name' | 'ice' | 'season' | 'groups' | 'gear' | 'planning';
 const ICE_WORD = { half: 'Half ice', full: 'Full ice', varies: 'Ice changes' } as const;
@@ -35,7 +36,7 @@ function SettingsRow({ s, title, action = 'Edit', isHead, onEdit, children }: Ro
           {title}
         </h2>
         {isHead && s && (
-          <button type="button" onClick={() => onEdit(s)} aria-label={`${action} ${title.toLowerCase()}`} className="min-h-11 px-1 text-sm font-medium text-rink-100 hover:underline">
+          <button type="button" onClick={() => onEdit(s)} aria-label={`${action} ${title.toLowerCase()}`} className={buttonClass({ kind: 'text' })}>
             {action}
           </button>
         )}
@@ -74,7 +75,7 @@ export function TeamSettings(p: {
 
   return (
     <div className="mx-auto flex w-full max-w-[720px] flex-col pb-10 pt-2">
-      <Link href="/team" className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-medium text-rink-100 hover:underline">
+      <Link href="/team" className={`${buttonClass({ kind: 'text' })} w-fit whitespace-normal!`}>
         <span aria-hidden="true">‹</span> {team.name}
       </Link>
       <h1 className="font-display text-[30px] font-extrabold leading-9">Team settings</h1>
@@ -272,7 +273,7 @@ function SeasonEditor({ team, season, today, onChange }: { team: Team; season: S
           {typed ? (
             <>
               <span>{calendar ? `Your calendar says ${dayLabel(calendar, today)}.` : 'Set by you.'}</span>
-              <button type="button" onClick={() => onChange({ ...team, [key]: null })} className="min-h-11 font-medium text-rink-100 hover:underline">
+              <button type="button" onClick={() => onChange({ ...team, [key]: null })} className={buttonClass({ kind: 'text' })}>
                 {calendar ? 'Use the calendar' : 'Clear'}
               </button>
             </>

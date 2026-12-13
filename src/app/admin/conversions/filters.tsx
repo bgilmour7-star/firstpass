@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { buttonClass } from '@/components/ui/button-style';
 
 // Filter pills for Admin → Conversions (mock “Accounts-filtered”). A pill shows its name and a count badge, never the chosen
 // values; the applied row under the pills names them. The popover is a checkbox list (a radio list when `single`), with a
@@ -102,7 +103,7 @@ export function FilterPill({ label, param, options, selected, base, current, sin
             <div className="flex items-center justify-between gap-2 border-t border-border-100 pt-2">
               <span className="px-3 text-[13px] text-ink-200">{pick.length} selected</span>
               <span className="flex gap-1">
-                <button type="button" onClick={() => go([])} className="min-h-11 rounded-lg px-3 text-sm text-ink-200 hover:text-ink-100">Clear</button>
+                <button type="button" onClick={() => go([])} className={buttonClass({ kind: 'quiet' })}>Clear</button>
                 <button type="button" onClick={() => go(pick)} className="min-h-11 rounded-full bg-ink-100 px-4 text-sm font-medium text-surface-100">Apply</button>
               </span>
             </div>

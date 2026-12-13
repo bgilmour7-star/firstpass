@@ -5,6 +5,7 @@ import { useFormStatus } from 'react-dom';
 import { createPractice } from './actions';
 import { PRACTICE_TYPES, PRACTICE_TYPE_LABEL, type PracticeType } from '@/lib/plans/practice-type';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 // "Add a practice" (decision 0017): for a schedule built by hand, with or without a calendar feed.
 // The date and start are filled in with a guess (a week after the last plan, else the coming
@@ -59,7 +60,7 @@ export function AddPractice({ date, startTime, hint, copies, defaultType = 'skil
               <p className="text-xs text-ink-200">{copies ? 'It copies your last practice of this type.' : ''}</p>
             </fieldset>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-full px-5 text-sm font-medium text-ink-200 hover:bg-surface-200">
+              <button type="button" onClick={() => setOpen(false)} className={buttonClass({ kind: 'quiet' })}>
                 Cancel
               </button>
               <Submit />

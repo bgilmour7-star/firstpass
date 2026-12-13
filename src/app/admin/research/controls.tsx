@@ -31,7 +31,7 @@ export function ResponseActions({ id, wantsCall, callStatus, giftCard, cardDate 
             Mark booked
           </button>
         ) : (
-          <button type="button" disabled={pending} className="inline-flex min-h-10 items-center gap-1.5 text-[13px] text-ink-200 hover:text-ink-100" onClick={() => (setCall('to_book'), run(() => setCallStatus(id, 'to_book'), () => setCall(call)))} title="Undo">
+          <button type="button" disabled={pending} className={buttonClass({ kind: 'quiet', size: 'compact' })} onClick={() => (setCall('to_book'), run(() => setCallStatus(id, 'to_book'), () => setCall(call)))} title="Undo">
             <Check /> Call {call === 'done' ? 'done' : 'booked'}
           </button>
         ))}
@@ -40,7 +40,7 @@ export function ResponseActions({ id, wantsCall, callStatus, giftCard, cardDate 
           Card sent
         </button>
       ) : card === 'sent' ? (
-        <button type="button" disabled={pending} className="inline-flex min-h-10 items-center gap-1.5 text-[13px] text-ink-200 hover:text-ink-100" onClick={() => (setCard('owed'), run(() => setGiftCard(id, 'owed'), () => setCard('sent')))} title="Undo">
+        <button type="button" disabled={pending} className={buttonClass({ kind: 'quiet', size: 'compact' })} onClick={() => (setCard('owed'), run(() => setGiftCard(id, 'owed'), () => setCard('sent')))} title="Undo">
           <Check /> Card sent{cardDate ? ` ${cardDate}` : ''}
         </button>
       ) : null}
@@ -105,7 +105,7 @@ export function Themes({ kind, id, themes, known }: { kind: 'response' | 'note';
       <Button type="submit" disabled={pending}>
         Save
       </Button>
-      <button type="button" onClick={() => setEditing(false)} className="min-h-10 px-2 text-[13px] text-ink-200 hover:text-ink-100">
+      <button type="button" onClick={() => setEditing(false)} className={buttonClass({ kind: 'quiet', size: 'compact' })}>
         Cancel
       </button>
       {error && (

@@ -185,7 +185,7 @@ export function DrillReview({ detail, asked = null }: { detail: DrillDetail; ask
               <button type="button" disabled={pending} onClick={() => move('archived', archiveWhy)} className="min-h-11 rounded-full bg-ink-100 px-5 text-sm font-semibold text-surface-100 disabled:opacity-[var(--opacity-disabled)]">
                 Archive drill
               </button>
-              <button type="button" onClick={() => setArchiving(false)} className="min-h-11 rounded-full px-4 text-sm text-ink-200 hover:text-ink-100">
+              <button type="button" onClick={() => setArchiving(false)} className={buttonClass({ kind: 'quiet' })}>
                 Cancel
               </button>
             </div>
@@ -961,7 +961,7 @@ function DiagramChanges({
                     ) : (
                       <span className="text-xs text-ink-200">Not redrawn yet.</span>
                     )}
-                    <button type="button" disabled={pending} onClick={() => onClose(r.id, 'withdraw')} className="min-h-10 rounded-full px-3 text-sm text-ink-200 hover:bg-surface-200 hover:text-ink-100 disabled:opacity-[var(--opacity-disabled)]">
+                    <button type="button" disabled={pending} onClick={() => onClose(r.id, 'withdraw')} className={buttonClass({ kind: 'quiet', size: 'compact' })}>
                       Withdraw request
                     </button>
                   </span>

@@ -23,6 +23,9 @@ scattered across `min-h-9` to `h-[52px]`, and `bg-ink-100` used as a second prim
 - Disabled drops opacity (`--opacity-disabled`). Focus uses the design-system ring.
 - **Icons:** optional, left of the label, decoration only (`aria-hidden`). The words always carry the meaning. Icon-only controls are a separate component with an `aria-label`.
 
+## Update (2026-12-13, later): quiet and compact
+The leftovers after the migrations were real roles, so they are now variants, not one-offs: **quiet** (grey text, no border, for the dismiss beside a primary: "Keep as is", "Not yet") and a **compact** size (40px, 13px type) for toolbars and dense rows where 44px breaks the layout (the plan bar, chip rows). Compact is never used for the one main action of a screen, and a control that only exists on a phone stays 44px.
+
 ## Rollout
 Primitives and registry first, then one PR per section of the app replaces the raw class strings (plan: "Firstpass design system alignment plan"), then a check fails on a raw filled-blue button outside `ui/`.
 

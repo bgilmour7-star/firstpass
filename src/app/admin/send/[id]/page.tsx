@@ -8,6 +8,7 @@ import { broadcastEmail, emailLinks } from '@/lib/email/broadcast-email';
 import { After } from './after';
 import { Compose } from './compose';
 import { CarryOn } from './carry-on';
+import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,7 @@ export default async function EmailPage({ params }: { params: Promise<{ id: stri
   const b = await store.get(id);
   if (!b) notFound();
   const back = (
-    <Link href="/admin/send" className="inline-flex min-h-11 items-center self-start text-sm text-rink-100 hover:underline">
+    <Link href="/admin/send" className={`${buttonClass({ kind: 'text' })} self-start`}>
       ← All emails
     </Link>
   );

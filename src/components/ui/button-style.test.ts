@@ -8,8 +8,22 @@ describe('buttonClass (decision 0072)', () => {
     expect(c).toContain('min-h-11');
     expect(c).toContain('rounded-full');
   });
-  it('is never smaller than 44px, in either size', () => {
+  it('md and lg are never smaller than 44px', () => {
     for (const size of ['md', 'lg'] as const) expect(buttonClass({ size })).toMatch(/min-h-(11|12)/);
+  });
+  it('compact is 40px, for toolbars only', () => expect(buttonClass({ size: 'compact' })).toContain('min-h-10'));
+  it('text is underlined and keeps its own padding at every size', () => {
+    for (const size of ['compact', 'md', 'lg'] as const) {
+      const c = buttonClass({ kind: 'text', size });
+      expect(c).toContain('underline');
+      expect(c).not.toMatch(/px-3\.5|px-5|px-7/);
+    }
+  });
+  it('quiet is grey text with no border or fill until hover', () => {
+    const c = buttonClass({ kind: 'quiet' });
+    expect(c).toContain('text-ink-200');
+    expect(c).not.toContain('border ');
+    expect(c).not.toMatch(/(^| )bg-/);
   });
   it('lg is 48px', () => expect(buttonClass({ size: 'lg' })).toContain('min-h-12'));
   it('destructive is outlined in the warning colour, never filled', () => {
@@ -23,6 +37,6 @@ describe('buttonClass (decision 0072)', () => {
   });
   it('block stretches to the container', () => expect(buttonClass({ block: true })).toContain('w-full'));
   it('every kind dims when disabled', () => {
-    for (const kind of ['primary', 'secondary', 'accent', 'text', 'destructive'] as const) expect(buttonClass({ kind })).toContain('disabled:opacity-');
+    for (const kind of ['primary', 'secondary', 'accent', 'text', 'quiet', 'destructive'] as const) expect(buttonClass({ kind })).toContain('disabled:opacity-');
   });
 });
