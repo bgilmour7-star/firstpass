@@ -18,3 +18,5 @@ safe to run twice). The 1.0 to 5.0 range, the 0.5 steps, the date and the head-c
 
 ## Update (goals sheet, #225)
 Goals are now set together in a sheet over the Goals overview: every skill in one list, one season-end date for all of them, one save (`saveGoals`). The earlier per-goal dates are no longer shown; saving moves every goal on the sheet to the one date.
+
+Saving sends every goal on the sheet with the one date, so each is set again from the newest report (its starting score and pace line restart there) and a retry after a failure is safe. Browser Back closes the sheet without asking; Cancel, Close, Escape and the backdrop ask when there are unsaved changes.

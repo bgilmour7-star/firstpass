@@ -45,7 +45,9 @@ export function GoalsSheet({
   const [pending, start] = useTransition();
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
 
-  const changed = ATTRIBUTES.filter((a) => (draft[a] ?? null) !== (saved[a] ?? null));
+  // Opening from "Add a goal" seeds a draft, so "changed" is measured from what the sheet opened with.
+  const [initial] = useState(draft);
+  const changed = ATTRIBUTES.filter((a) => (draft[a] ?? null) !== (initial[a] ?? null));
   const dateChanged = existing.length > 0 && date !== existing[0].byDate;
   const dirty = changed.length > 0 || dateChanged;
   // Stable, so the drawer doesn't move focus back to Close each time a stepper changes the draft.
@@ -59,7 +61,8 @@ export function GoalsSheet({
     start(async () => {
       setError(null);
       if (date <= today) return setError('Pick an end date after today.');
-      const goals = ATTRIBUTES.flatMap((a) => (draft[a] != null && (draft[a] !== saved[a] || dateChanged) ? [{ attribute: a, targetScore: draft[a] as number }] : []));
+      // Every goal on the sheet goes with the one date, so a retry after a failure is safe and the dates never end up mixed.
+      const goals = ATTRIBUTES.flatMap((a) => (draft[a] != null ? [{ attribute: a, targetScore: draft[a] as number }] : []));
       const remove = ATTRIBUTES.filter((a) => draft[a] == null && saved[a] != null);
       const r = await saveGoals({ goals, byDate: date, remove });
       if (!r.ok) return setError(r.error);

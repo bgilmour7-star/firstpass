@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { requireTeam, requireUser } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
 import { ATTRIBUTES } from '@/lib/progress/levels';
+import { goalsInput } from '@/lib/progress/goals-input';
 import { getProgressStore } from '@/lib/progress/store';
 import { progressState } from '@/lib/progress/load';
 import { canSeeReport, teamReport } from '@/lib/progress/report';
@@ -104,15 +105,6 @@ export async function sendProgressReminder(roundId: string): Promise<{ ok: true 
   return { ok: true };
 }
 
-const goalsInput = z.object({
-  goals: z
-    .array(z.object({ attribute: z.enum(ATTRIBUTES), targetScore: z.number().min(1).max(5).refine((n) => n * 2 === Math.round(n * 2)) }))
-    .max(ATTRIBUTES.length)
-    .refine((xs) => new Set(xs.map((x) => x.attribute)).size === xs.length),
-  byDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  /** Areas whose goal to take off. */
-  remove: z.array(z.enum(ATTRIBUTES)).max(ATTRIBUTES.length),
-});
 const GOAL_MESSAGES: Record<string, string> = {
   'not-head-coach': 'Only the head coach sets season goals.',
   'no-report': 'Goals start from a finished progress report. Score this month first.',
@@ -131,6 +123,7 @@ export async function saveGoals(raw: unknown): Promise<{ ok: true } | { ok: fals
   if (!parsed.success) return { ok: false, error: 'Something didn’t add up. Try again.' };
   const { goals, byDate, remove } = parsed.data;
   let step = '';
+  const done: string[] = [];
   try {
     // The baseline is each area's score in the newest report this coach has finished, worked out here from the ratings.
     const state = await progressState(team, coach.id);
@@ -149,11 +142,12 @@ export async function saveGoals(raw: unknown): Promise<{ ok: true } | { ok: fals
       const baseline = report.attributes.find((a) => a.attribute === g.attribute)?.score;
       if (baseline == null) throw new Error('no-report');
       await store.setGoalScore(team.id, coach.id, { attribute: g.attribute, targetScore: g.targetScore, byDate, baselineRoundId: seen.id, baseline });
+      done.push(g.attribute);
     }
   } catch (e) {
     const key = e instanceof Error ? e.message : '';
     revalidatePath('/progress');
-    return { ok: false, error: `${step ? `${step}: ` : ''}${GOAL_MESSAGES[key] ?? 'Couldn’t save the goals.'}` };
+    return { ok: false, error: `${step ? `${step}: ` : ''}${GOAL_MESSAGES[key] ?? 'Couldn’t save the goals.'}${done.length ? ` Saved so far: ${done.join(', ')}. Save again to finish.` : ''}` };
   }
   revalidatePath('/progress');
   return { ok: true };
