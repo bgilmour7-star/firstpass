@@ -46,4 +46,6 @@ decision record, in the same PR.
 - Does the PR body match the diff, with the SQL if there is any?
 
 ## Audit
+`npm run check` runs `npm run ui:audit -- --check`, a ratchet: a file may not have more hand-written filled-button class strings than `scripts/ui-audit-baseline.json` allows (what is left is badges, a demo and the marketing CTAs). Never raise the baseline to get a PR through: use `Button`, `LinkButton` or `buttonClass`, or add a variant to `registry.ts`.
+
 `npm run ui:audit` counts hand-written filled buttons, bare `<button>` elements and hand-written tabs outside `src/components/ui/`, by section. Each migration PR quotes the section's before and after numbers. Baseline (2026-12-13): 71 files, 69 filled-button class strings, 312 bare buttons (many are legitimate chips, toggles and drawer controls, reviewed per section rather than all replaced).

@@ -1,0 +1,14 @@
+{
+  "app/(coach)/plans/[id]/builder.tsx": 1,
+  "app/(coach)/plans/page.tsx": 1,
+  "app/admin/analytics/progress-section.tsx": 1,
+  "app/admin/design-system/page.tsx": 1,
+  "app/admin/drills/[id]/review.tsx": 1,
+  "app/admin/drills/page.tsx": 1,
+  "components/app-shell.tsx": 1,
+  "components/content/content-frame.tsx": 2,
+  "components/drill-format.tsx": 1,
+  "components/landing/landing.tsx": 2,
+  "components/landing/sticky-header.tsx": 1,
+  "components/level-bar.tsx": 1
+}

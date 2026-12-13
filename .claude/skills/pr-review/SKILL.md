@@ -100,6 +100,7 @@ report problems you can point to; "consider adding tests" without a concrete gap
 - Copy: plain, short, no jargon, no exclamation-mark cheer. Anything that's Brett speaking (emails
   from "Brett at Firstpass", survey intro) is flagged for him to read, since he approves his own
   voice.
+- Controls come from `src/components/ui/` (decision 0072): no new hand-written button, tab or segmented class strings. `npm run check` runs `ui:audit --check`, which fails on a new filled-button string; also look for hand-written outline and text buttons and tabs, which it can't see, and ask for a variant in `registry.ts` rather than a one-off.
 - Design tokens only (`bg-surface-200`, `text-ink-200`...), no raw colours outside emails. Rinks
   only through the RinkDiagram module. Touch targets at least 44px on phones.
 
