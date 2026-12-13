@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { NOTE_KINDS, NOTE_KIND_LABEL, NO_KIDS, type NoteKind } from '@/lib/discovery/schema';
 import { addNote } from '../../research/actions';
+import { Button } from '@/components/ui/button';
 
 // Add a note (canvas A2): where it came from, then their words. Themes are tagged by the daily task.
 export function NoteForm({ personId }: { personId: string }) {
@@ -65,9 +66,9 @@ export function NoteForm({ personId }: { personId: string }) {
               Saved
             </span>
           )}
-          <button type="submit" disabled={pending || !body.trim()} className="min-h-10 rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]">
+          <Button type="submit" disabled={pending || !body.trim()}>
             {pending ? 'Saving…' : 'Save note'}
-          </button>
+          </Button>
         </span>
       </div>
       {error && (

@@ -5,6 +5,7 @@ import { Chip } from '@/components/ui/chip';
 import type { AgeGroup } from '@/lib/drills/schema';
 import { themeProblems, type ThemesDraft } from '@/lib/skills/themes';
 import { discardThemes, publishThemes, saveThemes } from './actions';
+import { Button } from '@/components/ui/button';
 
 export type SkillOption = { id: string; name: string; topic: string; area: string };
 
@@ -263,9 +264,9 @@ export function PhasesEditor({ age, initial, live, skills, usage, hasDraft }: { 
                   {pending ? 'Saving…' : 'Save draft'}
                 </button>
               )}
-              <button type="button" onClick={publish} disabled={pending || !changedFromLive} className="min-h-11 rounded-full bg-rink-100 px-6 text-sm font-medium text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]">
+              <Button onClick={publish} disabled={pending || !changedFromLive}>
                 {pending ? 'Working…' : 'Publish'}
-              </button>
+              </Button>
             </span>
           </div>
         </div>

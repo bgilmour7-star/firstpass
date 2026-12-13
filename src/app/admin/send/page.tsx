@@ -3,6 +3,7 @@ import { requireAnalytics } from '@/lib/auth';
 import { getBroadcastStore } from '@/lib/broadcasts/store';
 import { SEGMENT_LABEL, type Broadcast } from '@/lib/broadcasts/schema';
 import { newEmail } from './actions';
+import { Button } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,9 +31,9 @@ export default async function SendPage() {
         </div>
         {!missing && (
           <form action={newEmail}>
-            <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200">
+            <Button type="submit">
               New email
-            </button>
+            </Button>
           </form>
         )}
       </div>
