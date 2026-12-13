@@ -4,7 +4,7 @@ import { Rink } from '@/components/ds';
 import type { RinkDiagramProps } from '../../../../../design-system/index';
 import type { Drill } from '@/lib/drills/schema';
 import type { KeptSuggestion } from '@/lib/app/store';
-import type { Checkin, RateUnit } from '@/lib/plans/checkin';
+import { OVERALL_LABEL, type Checkin, type RateUnit } from '@/lib/plans/checkin';
 import type { Block } from '@/lib/plans/schema';
 import type { Suggestion } from '@/lib/plans/suggest';
 import { FocusTag, focusCallout, PanelSec } from './parts';
@@ -73,7 +73,7 @@ export function SuggestionBox({ s, day, drill, onApply, onPick, onKeep }: { s: S
     <div role="note" id={`sg-${s.blockId}`} className="flex scroll-mt-28 flex-col gap-2.5 rounded-lg border-[1.5px] border-dashed border-whistle-100 bg-surface-200 px-3.5 pb-3.5 pt-3">
       <span className="flex items-center gap-1.5 text-xs font-medium text-ink-200">
         <span className="text-whistle-100">{flag}</span>
-        {s.source === 'goal' ? 'From your season goals' : `From ${day ?? 'the last'}’s check-in · ${s.by.join(', ')}`}
+        {s.source === 'goal' ? 'From your season goals' : s.source === 'scrimmage' ? `From ${day ?? 'the last'}’s scrimmage · ${s.by.join(', ')}` : `From ${day ?? 'the last'}’s check-in · ${s.by.join(', ')}`}
       </span>
       <p className="text-sm">
         <b className="font-semibold">{s.title}</b> <span className="text-ink-200">{s.detail}</span>
@@ -258,6 +258,31 @@ export function FocusPanel({ label, from, covered, onFind }: { label: string; fr
           </>
         )}
       </div>
+    </PanelSec>
+  );
+}
+
+/**
+ * The margin after a scrimmage: how each coach said it went and their note (a scrimmage has no drills to mark).
+ * What they asked to work on next is the "Next practice" panel above, so it isn't repeated here.
+ * Only check-ins with no drill marks show here.
+ */
+export function ScrimmageRecap({ day, checkins }: { day: string | null; checkins: Checkin[] }) {
+  const rows = checkins.filter((c) => !c.marks.length && (c.overall || c.note));
+  if (!rows.length) return null;
+  return (
+    <PanelSec title={day ? `${day}’s scrimmage` : 'Last scrimmage'}>
+      <ul className="flex flex-col gap-2.5 text-[13px] leading-[18px]">
+        {rows.map((c) => (
+          <li key={c.userId} className="flex flex-col">
+            <span>
+              <b className="font-semibold">{c.editor}</b>
+              {c.overall && <span className="text-ink-200"> · {OVERALL_LABEL[c.overall][0]}</span>}
+            </span>
+            {c.note && <span className="text-ink-200">{c.note}</span>}
+          </li>
+        ))}
+      </ul>
     </PanelSec>
   );
 }
