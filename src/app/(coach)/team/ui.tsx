@@ -3,6 +3,7 @@
 import { FOCUS_ATTRIBUTES, GROUPS, type Group } from '@/lib/drills/schema';
 import { GEAR, type Team } from '@/lib/plans/schema';
 import { Stepper } from '@/components/ui/stepper';
+import { buttonClass } from '@/components/ui/button-style';
 
 export { Drawer } from '@/components/drawer';
 
@@ -10,7 +11,7 @@ export { Drawer } from '@/components/drawer';
 // way in both places.
 
 export const field = 'h-12 w-full rounded-[10px] border-[1.5px] border-border-200 bg-surface-100 px-3.5 text-[16px] placeholder:text-ink-200/70 focus:border-rink-100 focus:outline-none focus:ring-[3px] focus:ring-rink-100/25';
-export const primary = 'inline-flex h-12 items-center justify-center rounded-full bg-rink-100 px-7 text-[15px] font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]';
+export const primary = buttonClass({ size: 'lg' });
 export const quiet = 'inline-flex h-12 items-center justify-center rounded-full px-5 text-[15px] font-medium hover:bg-surface-200';
 export const NO_KIDS = 'No kids’ names, please.';
 

@@ -3,9 +3,10 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { changeEmail, saveName } from './actions';
+import { buttonClass } from '@/components/ui/button-style';
 
 const field = 'h-12 w-full min-w-0 rounded-[10px] border-[1.5px] border-border-200 bg-surface-100 px-3.5 text-base focus:border-rink-100 focus:outline-none focus:ring-[3px] focus:ring-rink-100/25';
-const save = 'inline-flex h-12 shrink-0 items-center justify-center rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]';
+const save = `${buttonClass({ size: 'lg' })} shrink-0`;
 
 export function Profile({ name: initialName, email, local, emailState }: { name: string; email: string; local: boolean; emailState: 'changed' | 'half' | null }) {
   const router = useRouter();

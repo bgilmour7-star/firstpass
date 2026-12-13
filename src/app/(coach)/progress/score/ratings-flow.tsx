@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { saveRatings } from '../actions';
+import { Button } from '@/components/ui/button';
 
 // Monthly skill group ratings (decision 0063): one group per step, one tap on a level from 1 to 5, saved as you go.
 // Last month's own rating and the all-coach average are shown for context; this month's other coaches never are.
@@ -147,14 +148,9 @@ export function RatingFlow(p: Props) {
           {error}
         </p>
       )}
-      <button
-        type="button"
-        onClick={go}
-        disabled={pending || cur === null}
-        className="mt-3 min-h-12 rounded-full bg-rink-100 px-5 text-base font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-50"
-      >
+      <Button size="lg" onClick={go} disabled={pending || cur === null} className="mt-3">
         {pending ? 'Saving…' : last ? 'Finish' : cur !== null && prev !== null && !changed ? `Same · next: ${next.name}` : `Next: ${next.name}`}
-      </button>
+      </Button>
       <p className="mt-2 text-center text-xs text-ink-200">One rating per skill group · {p.groups.length} in all · saved after each</p>
     </div>
   );

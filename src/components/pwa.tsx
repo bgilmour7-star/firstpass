@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { noteAppOpen } from '@/app/site-actions';
+import { Button } from '@/components/ui/button';
 
 // The installed app (decision 0021): registering the service worker, the "New version ready" notice,
 // the install card and Account section, the offline note on Today, and clearing the saved copy on the
@@ -113,9 +114,9 @@ export function AppWorker() {
     return (
       <div role="status" className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+84px)] z-[60] mx-auto flex max-w-sm items-center justify-between gap-3 rounded-full border border-border-100 bg-surface-100 py-1.5 pl-4 pr-1.5 text-sm shadow-[0_4px_12px_rgba(14,27,30,0.12)] lg:bottom-6 print:hidden">
         <span>New version ready</span>
-        <button type="button" onClick={reload} className="min-h-10 rounded-full bg-rink-100 px-4 font-medium text-surface-100 hover:bg-rink-200">
+        <Button onClick={reload}>
           Reload
-        </button>
+        </Button>
       </div>
     );
   return (
@@ -145,9 +146,9 @@ export function AppWorker() {
           </div>
         </div>
         <div className="flex flex-col gap-1">
-          <button type="button" onClick={reload} className="min-h-12 rounded-full bg-rink-100 px-5 text-base font-semibold text-surface-100 hover:bg-rink-200">
+          <Button size="lg" onClick={reload}>
             Reload now
-          </button>
+          </Button>
           <button type="button" onClick={() => setLater(true)} className="min-h-11 text-[15px] font-medium text-ink-200 hover:text-ink-100">
             Later
           </button>
@@ -242,9 +243,9 @@ export function InstallCard() {
         <Steps device={device} />
         <div className="flex items-center gap-2">
           {device === 'android-prompt' && (
-            <button type="button" onClick={() => install(() => setHidden(true))} className="min-h-11 rounded-full bg-rink-100 px-5 text-sm font-medium text-surface-100 hover:bg-rink-200">
+            <Button onClick={() => install(() => setHidden(true))}>
               Install
-            </button>
+            </Button>
           )}
           <button type="button" onClick={notNow} className="min-h-11 px-3 text-sm font-medium text-ink-200 hover:text-ink-100">
             Not now
@@ -272,9 +273,9 @@ export function InstallSection() {
           <p className="text-sm text-ink-200">Today’s plan opens in one tap, even with no signal at the rink.</p>
           <Steps device={device} />
           {device === 'android-prompt' && (
-            <button type="button" onClick={() => install(() => {})} className="min-h-11 self-start rounded-full bg-rink-100 px-5 text-sm font-medium text-surface-100 hover:bg-rink-200">
+            <Button onClick={() => install(() => {})} className="self-start">
               Install
-            </button>
+            </Button>
           )}
         </>
       )}

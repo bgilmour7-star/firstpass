@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { removeCalendar, saveCalendar, type CalendarCheck } from './actions';
+import { Button } from '@/components/ui/button';
 
 const input = 'w-full rounded-md border border-border-100 bg-surface-100 px-3 py-2 text-[15px] leading-6';
 const when = (date: string, time: string) => {
@@ -39,9 +40,9 @@ export function CalendarSettings({ initial, syncedAt, embedded = false }: { init
           Calendar link
         </label>
         <input id="calendar-url" className={`${input} font-mono text-sm`} placeholder="webcal://… or https://….ics" value={url} onChange={(e) => setUrl(e.target.value)} autoComplete="off" spellCheck={false} />
-        <button type="submit" disabled={pending || !url.trim()} className="min-h-11 shrink-0 rounded-full bg-rink-100 px-5 text-sm font-medium text-surface-100 hover:bg-rink-200 disabled:opacity-50">
+        <Button type="submit" disabled={pending || !url.trim()} className="shrink-0">
           {pending ? 'Reading…' : saved && saved === url ? 'Check again' : 'Save and check'}
-        </button>
+        </Button>
       </form>
       {check && !check.ok && (
         <p role="alert" className="text-sm text-flag-100">
