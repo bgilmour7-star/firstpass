@@ -17,3 +17,25 @@ export function recentFocus(practice: { date: string }, earlier: { id: string; d
   }
   return null;
 }
+
+/**
+ * Which drills already in the plan work on what the coaches asked for: the exact skill when they named one,
+ * otherwise anything tagged with the topic. Names come back in plan order, once each.
+ */
+export function focusCoverage(
+  focus: { topic: string; skill: string | null },
+  planDrillIds: string[],
+  byId: Map<string, { funName: string; topics?: { topic: string }[]; skills?: { skill: string }[] }>,
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const id of planDrillIds) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const d = byId.get(id);
+    if (!d) continue;
+    const hit = focus.skill ? (d.skills ?? []).some((x) => x.skill === focus.skill) : (d.topics ?? []).some((x) => x.topic === focus.topic) || (d.skills ?? []).some((x) => skillById.get(x.skill)?.topic === focus.topic);
+    if (hit) out.push(d.funName);
+  }
+  return out;
+}

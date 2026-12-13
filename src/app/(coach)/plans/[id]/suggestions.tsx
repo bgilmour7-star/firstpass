@@ -7,7 +7,7 @@ import type { KeptSuggestion } from '@/lib/app/store';
 import type { Checkin, RateUnit } from '@/lib/plans/checkin';
 import type { Block } from '@/lib/plans/schema';
 import type { Suggestion } from '@/lib/plans/suggest';
-import { PanelSec } from './parts';
+import { FocusTag, focusCallout, PanelSec } from './parts';
 
 // Suggestions from the check-in (decision 0022), as the planner shows them: a dashed box on the
 // block it's about (UX patterns: a warning lives on the item; suggest, never apply), a note with
@@ -231,6 +231,33 @@ export function GoalsPanel({ goals, shares }: { goals: GoalSteer; shares: Record
       <a href="/progress" className="w-fit text-[13px] text-rink-100 hover:underline">
         See progress
       </a>
+    </PanelSec>
+  );
+}
+
+/** The margin: what the coaches asked to work on at the last check-in, and whether this plan does (the scrimmage check-in asks). */
+export function FocusPanel({ label, from, covered, onFind }: { label: string; from: string; covered: string[]; onFind: () => void }) {
+  return (
+    <PanelSec title="Next practice" right={covered.length ? 'In this plan' : 'Not in this plan'} rightTone={covered.length ? 'text-good-100' : 'text-whistle-100'}>
+      <div className={`${focusCallout} text-[13px] leading-[18px]`}>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <FocusTag />
+          <b className="text-sm font-semibold">{label}</b>
+        </div>
+        <span className="text-ink-200">You asked for this after {from}.</span>
+        {covered.length ? (
+          <span className="text-ink-200">
+            In the plan: <b className="font-semibold text-ink-100">{covered.join(', ')}</b>
+          </span>
+        ) : (
+          <>
+            <span className="text-ink-200">No drill in this plan works on it.</span>
+            <button type="button" onClick={onFind} className="w-fit min-h-9 text-[13px] font-semibold text-rink-100 hover:underline">
+              Find a drill for it
+            </button>
+          </>
+        )}
+      </div>
     </PanelSec>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import type { PracticeFocus } from '@/lib/plans/recent-focus';
+import { focusCoverage, type PracticeFocus } from '@/lib/plans/recent-focus';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { Pips } from '@/components/ds';
@@ -56,7 +56,7 @@ import { Stepper } from '@/components/ui/stepper';
 import { varietyWarnings, type VarietyRule, type VarietyWarning } from '@/lib/plans/variety';
 import { partForSlot } from '@/lib/plans/drawer';
 import { planShares, suggestions, type Suggestion } from '@/lib/plans/suggest';
-import { AppliedNote, CheckinPanel, GoalsPanel, PhoneLine, SuggestionBox, type Applied, type SuggestContext } from './suggestions';
+import { AppliedNote, CheckinPanel, FocusPanel, GoalsPanel, PhoneLine, SuggestionBox, type Applied, type SuggestContext } from './suggestions';
 
 // The plan builder (decision 0004). A sticky plan bar keeps the key actions in reach on long plans
 // (a bottom bar on phones); blocks can be added at any gap and changed to another kind in place;
@@ -935,6 +935,7 @@ export function Builder({
             })()}
           />
           {suggest?.goals && <GoalsPanel goals={suggest.goals} shares={planShares(blocks, byId, gc)} />}
+          {askedFocus && <FocusPanel label={askedFocus.label} from={askedFocus.from} covered={focusCoverage(askedFocus, blocks.flatMap(drillIds), byId)} onFind={() => openAdd(addAt())} />}
           {suggest && <CheckinPanel day={suggest.day} open={[...openSug].sort((x, y) => blocks.findIndex((b) => b.id === x.blockId) - blocks.findIndex((b) => b.id === y.blockId))} applied={applied} kept={keptSug} stays={sug.stays} />}
           <PanelSec className="hidden lg:flex" title="Who's here today" right={`${units.reduce((n, u) => n + u.skaters, 0)} skaters · ${coachesToday(team, plan.attendance)} coach${coachesToday(team, plan.attendance) === 1 ? '' : 'es'}`}>
             <ul className="flex flex-col gap-3">
@@ -1525,9 +1526,14 @@ function TimeCard({
   onAddDrill: () => void;
   addAt: string;
 }) {
+  const [open, setOpen] = useState(false);
   const diff = used - total;
   const pct = Math.min(100, Math.round((used / total) * 100));
-  const btn = 'flex min-h-9 w-full items-center justify-center rounded-full border border-border-100 bg-surface-100 px-3 text-[13px] font-medium hover:bg-surface-200';
+  const pick = (fn: () => void) => {
+    setOpen(false);
+    fn();
+  };
+  const btn = 'flex min-h-11 w-full items-center justify-center rounded-full border border-border-100 bg-surface-100 px-3 text-[13px] font-medium hover:bg-surface-200';
   if (diff === 0 || (diff < 0 && dismissed))
     return (
       <section className="flex flex-col gap-2.5 pb-[18px]">
@@ -1553,6 +1559,7 @@ function TimeCard({
     .filter((b) => b.kind !== 'rotation' && b.minutes > 3)
     .sort((a, b) => b.minutes - a.minutes)
     .slice(0, 3);
+  const recs = short ? (grow && grow.kind !== 'activity' && grow.kind !== 'rotation' ? 1 : 0) + 1 : trims.length;
   return (
     <section role={short ? undefined : 'alert'} className={`mb-[18px] flex flex-col gap-2.5 rounded-[10px] border-[1.5px] bg-surface-100 px-3.5 py-3 ${short ? 'border-whistle-100' : 'border-flag-100'}`}>
       <div className="flex items-baseline justify-between">
@@ -1564,36 +1571,65 @@ function TimeCard({
       <span className="block h-1.5 overflow-hidden rounded-full bg-surface-300">
         <span className={`block h-1.5 ${short ? 'bg-whistle-100' : 'bg-flag-100'}`} style={{ width: `${pct}%` }} />
       </span>
-      <p className="text-[13px] leading-[18px] text-ink-200">
-        {short ? (adapted && gc < 3 ? `Adapted for ${gc} group${gc === 1 ? '' : 's'}, so the plan runs shorter. Use the time:` : 'Use the time:') : 'Trim:'}
-      </p>
-      <div className="flex flex-col gap-1.5">
-        {short ? (
-          <>
-            {grow && grow.kind !== 'activity' && grow.kind !== 'rotation' && (
-              <button type="button" className={btn} onClick={() => onSet(grow.id, Math.min(60, grow.minutes - diff))}>
-                {name(grow)} {grow.minutes} → {Math.min(60, grow.minutes - diff)} min
-              </button>
+      {recs > 0 && (
+        <button type="button" onClick={() => setOpen(true)} className="w-fit min-h-9 text-[13px] font-semibold text-rink-100 hover:underline">
+          {recs} recommendation{recs === 1 ? '' : 's'}
+        </button>
+      )}
+      {open && (
+        <TimeDrawer title={short ? `${-diff} min short` : `${diff} min over`} onClose={() => setOpen(false)}>
+          <p className="text-[13px] leading-[18px] text-ink-200">
+            {short ? (adapted && gc < 3 ? `Adapted for ${gc} group${gc === 1 ? '' : 's'}, so the plan runs shorter. Use the time:` : 'Use the time:') : 'Trim:'}
+          </p>
+          <div className="flex flex-col gap-2">
+            {short ? (
+              <>
+                {grow && grow.kind !== 'activity' && grow.kind !== 'rotation' && (
+                  <button type="button" className={btn} onClick={() => pick(() => onSet(grow.id, Math.min(60, grow.minutes - diff)))}>
+                    {name(grow)} {grow.minutes} → {Math.min(60, grow.minutes - diff)} min
+                  </button>
+                )}
+                <button type="button" className={btn} onClick={() => pick(onAddDrill)}>
+                  Add a drill at {clock(addAt)}
+                </button>
+                <button type="button" className={`${btn} text-ink-200`} onClick={() => pick(onDismiss)}>
+                  Leave it short
+                </button>
+              </>
+            ) : (
+              trims.map((b) => {
+                const cut = Math.min(diff, b.minutes - 3);
+                return (
+                  <button key={b.id} type="button" className={btn} onClick={() => pick(() => onSet(b.id, b.minutes - cut))}>
+                    {name(b)} {b.minutes} → {b.minutes - cut} min
+                  </button>
+                );
+              })
             )}
-            <button type="button" className={btn} onClick={onAddDrill}>
-              Add a drill at {clock(addAt)}
-            </button>
-            <button type="button" className={`${btn} text-ink-200`} onClick={onDismiss}>
-              Leave it short
-            </button>
-          </>
-        ) : (
-          trims.map((b) => {
-            const cut = Math.min(diff, b.minutes - 3);
-            return (
-              <button key={b.id} type="button" className={btn} onClick={() => onSet(b.id, b.minutes - cut)}>
-                {name(b)} {b.minutes} → {b.minutes - cut} min
-              </button>
-            );
-          })
-        )}
-      </div>
+          </div>
+        </TimeDrawer>
+      )}
     </section>
+  );
+}
+
+/** The time card's recommendations, in a side drawer so the margin stays short. */
+function TimeDrawer({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  const ref = useDismiss(true, onClose);
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-ink-100/40" role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={ref} className="flex h-full w-full max-w-sm flex-col gap-4 overflow-y-auto bg-surface-100 p-5 shadow-xl">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[17px] font-extrabold">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-200">
+            <svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 4l10 10M14 4L4 14" />
+            </svg>
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
   );
 }
 

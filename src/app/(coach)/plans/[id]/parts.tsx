@@ -192,6 +192,14 @@ export function Menu({ items, trigger = 'icon', size = 36, align = 'right' }: { 
   );
 }
 
+/** The coaches' asked-for focus (decision 0007): brand blue, as the Focus pips and fp-chip--emphasis use it. Outlined, never filled. */
+export function FocusTag() {
+  return <span className="inline-flex h-6 shrink-0 items-center rounded-full border border-rink-100 px-2.5 text-xs font-semibold text-rink-100">Focus</span>;
+}
+
+/** A quiet callout for the focus: a blue rule on a soft surface, so it reads as something asked for and not a warning. */
+export const focusCallout = 'flex flex-col gap-1.5 rounded-r-lg border-l-[3px] border-rink-100 bg-surface-200 px-3 py-2.5';
+
 export function PanelSec({ title, right, rightTone, className = 'flex', children }: { title: string; right?: string; rightTone?: string; className?: string; children: React.ReactNode }) {
   return (
     // A section of the panel margin (design system: Panel). A hairline between sections, never an ink rule,
@@ -323,9 +331,13 @@ export function LibraryDrawer({
             </button>
           </div>
           {focus && (
-            <p className="text-[13px] text-ink-200">
-              Focus from {focus.from}: <b className="font-semibold text-ink-100">{focus.label}</b>. Drills for it come first.
-            </p>
+            <div className={focusCallout}>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <FocusTag />
+                <b className="text-sm font-semibold text-ink-100">{focus.label}</b>
+              </div>
+              <p className="text-[13px] text-ink-200">You asked for this after {focus.from}. Drills for it come first.</p>
+            </div>
           )}
           {onActivity && (
             <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
