@@ -7,7 +7,7 @@ import { A, Menu } from '../plans/[id]/parts';
 import { setProgressScoring } from '../progress/actions';
 import { buttonClass } from '@/components/ui/button-style';
 
-const pill = 'inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm font-medium disabled:opacity-50';
+const pill = 'inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-medium disabled:opacity-50';
 
 const shown = (c: TeamCoach) => c.firstName ?? c.email;
 /** "joined today" / "joined 3 days ago" for a week after joining, so the head coach's email lands on something that matches. */
