@@ -1,16 +1,13 @@
 {
   "app/(coach)/plans/[id]/builder.tsx": {
     "filled": 1,
-    "outline": 1
+    "outline": 3
   },
   "app/(coach)/plans/[id]/parts.tsx": {
-    "outline": 2
+    "outline": 3
   },
   "app/(coach)/plans/page.tsx": {
     "filled": 1
-  },
-  "app/(coach)/progress/remind.tsx": {
-    "outline": 1
   },
   "app/(coach)/progress/season/page.tsx": {
     "outline": 1
@@ -23,8 +20,7 @@
     "outline": 1
   },
   "app/admin/drills/[id]/review.tsx": {
-    "filled": 1,
-    "outline": 1
+    "filled": 1
   },
   "app/admin/drills/page.tsx": {
     "filled": 1

@@ -187,7 +187,7 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
                 </button>
               </form>
             ) : (
-              <Link href="/plans" className={buttonClass({ kind: 'secondary', size: 'lg' })}>
+              <Link href="/plans" className={buttonClass({ kind: 'secondary', size: 'lg', block: true })}>
                 Back to plans
               </Link>
             )

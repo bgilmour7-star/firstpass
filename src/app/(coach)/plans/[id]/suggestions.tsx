@@ -54,7 +54,7 @@ const heart = (
   </svg>
 );
 
-const btn = 'min-h-9 rounded-full bg-ink-100 px-4 text-sm font-semibold text-surface-100 hover:opacity-90';
+const btn = buttonClass();
 const btn2 = buttonClass({ kind: 'secondary' });
 const quiet = 'min-h-9 px-2 text-sm text-ink-200 hover:text-ink-100';
 

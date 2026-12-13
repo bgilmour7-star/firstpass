@@ -791,7 +791,7 @@ function NoteBox({ drillId, onDone }: { drillId: string; onDone: () => void }) {
             } else setErr(r.error);
           })
         }
-        className="min-h-10 w-fit rounded-full border border-border-100 px-4 text-sm font-medium hover:bg-surface-200 disabled:opacity-[var(--opacity-disabled)]"
+        className={`${buttonClass({ kind: 'secondary' })} w-fit`}
       >
         Add note
       </button>

@@ -351,7 +351,7 @@ export function LibraryDrawer({
                   ['huddle', 'Huddle · 3 min'],
                 ] as const
               ).map(([k, label]) => (
-                <button key={k} type="button" onClick={() => onActivity(k)} className={`${buttonClass({ kind: 'secondary' })} shrink-0`}>
+                <button key={k} type="button" onClick={() => onActivity(k)} className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-border-100 px-3 text-[13px] hover:bg-surface-200">
                   {label}
                 </button>
               ))}
@@ -515,7 +515,7 @@ export function ShareControl({ practiceId, initial, compact, labelled }: { pract
           Share
         </button>
       ) : (
-        <button type="button" aria-expanded={open} aria-label="Share" title="Share this plan" onClick={toggle} className={buttonClass({ kind: 'secondary' })}>
+        <button type="button" aria-expanded={open} aria-label="Share" title="Share this plan" onClick={toggle} className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border-100 px-3.5 text-sm font-medium hover:bg-surface-200">
           {Icon.share(16)} <span className={labelled ? '' : 'hidden lg:inline'}>Share</span>
         </button>
       )}
@@ -549,7 +549,7 @@ export function ShareControl({ practiceId, initial, compact, labelled }: { pract
                       // The phone's own share sheet: straight into the team chat. Cancelling it is fine.
                       navigator.share({ title: 'Practice plan', text: 'Practice plan:', url }).catch(() => undefined);
                     }}
-                    className="min-h-11 rounded-full border border-border-200 bg-surface-100 px-3 text-sm font-medium hover:bg-surface-300"
+                    className={buttonClass({ kind: 'secondary' })}
                   >
                     Send to chat
                   </button>

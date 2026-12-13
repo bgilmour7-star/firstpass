@@ -710,7 +710,7 @@ export function Builder({
             <Link
               href={`/today?plan=${plan.id}`}
               aria-label="Rink-side" title="Rink-side"
-              className={buttonClass({ kind: 'secondary' })}
+              className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border-100 px-3.5 text-sm font-medium hover:bg-surface-200"
             >
               {Icon.rinkside(16)}
               <span className="hidden 2xl:inline">Rink-side</span>
@@ -718,7 +718,7 @@ export function Builder({
             <Link
               href={`/plans/${plan.id}/print`}
               aria-label="Print" title="Print"
-              className={buttonClass({ kind: 'secondary' })}
+              className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border-100 px-3.5 text-sm font-medium hover:bg-surface-200"
             >
               {Icon.print(16)}
               <span className="hidden 2xl:inline">Print</span>
@@ -1182,7 +1182,7 @@ function BlockBody({
           <b className="font-semibold text-whistle-100">{overNew.count} new drills today.</b> <span className="text-ink-200">Your usual is {overNew.limit}. Fine if it&apos;s on purpose.</span>
         </p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={onSwap} className="min-h-9 rounded-full bg-ink-100 px-4 text-sm font-semibold text-surface-100 hover:opacity-90">
+          <button type="button" onClick={onSwap} className={buttonClass()}>
             Swap
           </button>
           <button type="button" onClick={onKeepNew} className="min-h-9 px-2 text-sm text-ink-200 hover:text-ink-100">
@@ -1591,7 +1591,7 @@ function TimeCard({
                 <button type="button" className={btn} onClick={() => pick(onAddDrill)}>
                   Add a drill at {clock(addAt)}
                 </button>
-                <button type="button" className={`${btn} text-ink-200`} onClick={() => pick(onDismiss)}>
+                <button type="button" className={btn} onClick={() => pick(onDismiss)}>
                   Leave it short
                 </button>
               </>
@@ -1743,7 +1743,7 @@ function VarietyBox({ w, also, onSwap, onBreak, onKeep }: { w: VarietyWarning; a
         {also && <span className="text-ink-200"> {also}</span>}
       </p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={onSwap} className="min-h-9 rounded-full bg-ink-100 px-4 text-sm font-semibold text-surface-100 hover:opacity-90">
+        <button type="button" onClick={onSwap} className={buttonClass()}>
           Swap
         </button>
         {breakLabel && (
