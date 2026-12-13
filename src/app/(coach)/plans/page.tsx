@@ -12,7 +12,6 @@ import { ignoreIceTime, planIceTime } from './actions';
 import { AddPractice } from './add-practice';
 import { PRACTICE_TYPE_LABEL, typeFor } from '@/lib/plans/practice-type';
 import { DATE_WHY, nextPracticeDate } from '@/lib/plans/next-date';
-import { Button } from '@/components/ui/button';
 import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
@@ -182,8 +181,8 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
 
 function IceRow({ x }: { x: IceTime }) {
   const game = x.kind === 'game';
-  return (
-    <li className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-border-100 px-1 py-4 sm:grid-cols-[112px_92px_minmax(0,1fr)_auto] ${game ? 'text-ink-200' : ''}`}>
+  const body = (
+    <>
       <span className="flex flex-col">
         <b className="font-display text-[17px] font-bold">{day(x.date)}</b>
         <span className="whitespace-nowrap font-mono text-xs text-ink-200">
@@ -201,18 +200,29 @@ function IceRow({ x }: { x: IceTime }) {
           {x.movedFrom && <span className="font-semibold text-whistle-100"> · Moved from {x.movedFrom}</span>}
         </span>
       </span>
-      <span className="col-span-2 flex items-center gap-2 sm:col-span-1 sm:gap-1">
-        <form action={ignoreIceTime.bind(null, x.id, !x.ignored)}>
-          <button type="submit" className={`${buttonClass({ kind: 'quiet' })} sm:min-h-9`}>
-            {x.ignored ? 'Show again' : 'Not ours'}
-          </button>
+    </>
+  );
+  const grid = `grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-1 py-4 text-left sm:grid-cols-[112px_92px_minmax(0,1fr)_auto] ${game ? 'text-ink-200' : ''}`;
+  // A hidden ice time can't be planned by a tap: it only offers to come back.
+  if (x.ignored) {
+    return (
+      <li className={`border-t border-border-100 ${grid}`}>
+        {body}
+        <form action={ignoreIceTime.bind(null, x.id, false)} className="col-span-2 sm:col-span-1">
+          <button type="submit" className={`${buttonClass({ kind: 'secondary', size: 'compact' })}`}>Show again</button>
         </form>
-        <form action={planIceTime.bind(null, x.id)}>
-          <Button type="submit" kind={game ? 'secondary' : 'primary'}>
-            {game ? 'Plan anyway' : 'Plan it'}
-          </Button>
-        </form>
-      </span>
+      </li>
+    );
+  }
+  // The whole card plans it: date, time and length come from the calendar, and the plan opens (copied from the last one).
+  return (
+    <li className="border-t border-border-100">
+      <form action={planIceTime.bind(null, x.id)}>
+        <button type="submit" aria-label={`Plan ${day(x.date)} at ${clock(x.startTime)}`} className={`${grid} hover:bg-surface-200`}>
+          {body}
+          <span className="col-span-2 text-xs text-ink-200 sm:col-span-1 sm:text-right">Not planned yet · tap to plan</span>
+        </button>
+      </form>
     </li>
   );
 }
