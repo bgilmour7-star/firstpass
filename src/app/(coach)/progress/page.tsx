@@ -103,11 +103,11 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
             {remind}
             {showGoals && (
               <section id="goals" className="flex scroll-mt-20 flex-col gap-3">
-                <div className="flex items-baseline justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="font-display text-lg font-bold">Season goals</h2>
-                  {state.isHead && (
-                    <Link href="/progress/goals" className="min-h-11 content-center text-sm text-rink-100">
-                      {gv ? 'Change goals' : 'Set goals'}
+                  {gv && (
+                    <Link href="/progress/goals" className="inline-flex min-h-11 items-center rounded-full border border-border-200 px-5 text-sm font-medium hover:bg-surface-300">
+                      {state.isHead ? 'Change goals' : 'See all goals'}
                     </Link>
                   )}
                 </div>
@@ -118,7 +118,15 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-ink-200">Set a goal for each skill you want to grow this season. Plans lean toward the ones that fall behind.</p>
+                  <div className="flex flex-col gap-3 rounded-2xl border-[1.5px] border-dashed border-border-200 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
+                    <span className="flex flex-1 flex-col gap-1">
+                      <b className="text-[17px] font-semibold">Set a goal for each skill you want to grow.</b>
+                      <span className="text-sm text-ink-200">All seven on one screen, one save. Plans lean toward the goals that fall behind.</span>
+                    </span>
+                    <Link href="/progress/goals" className="inline-flex h-12 items-center justify-center self-start rounded-full bg-rink-100 px-7 text-[15px] font-semibold text-surface-100 hover:bg-rink-200 sm:self-auto">
+                      Set season goals
+                    </Link>
+                  </div>
                 )}
               </section>
             )}

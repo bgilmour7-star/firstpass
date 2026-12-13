@@ -11,6 +11,8 @@ export type ProgressRow = {
   now: number | null;
   /** Last round's score, when there was one. */
   before: number | null;
+  /** Earlier months' scores, oldest first, when the screen shows the whole run (the goals page). */
+  history?: number[];
   goal: { target: number; expected: number | null; status: Status | null; byDate: string } | null;
 };
 

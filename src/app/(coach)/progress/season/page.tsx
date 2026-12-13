@@ -223,7 +223,7 @@ function Heading({ id, title, note, action }: { id: string; title: string; note:
       <span className="flex items-baseline gap-4 text-[13px] text-ink-200">
         {note}
         {action && (
-          <Link href={action.href} className="min-h-11 content-center text-sm font-medium text-rink-100 hover:underline">
+          <Link href={action.href} className="inline-flex min-h-11 items-center rounded-full border border-border-200 px-5 text-sm font-medium text-ink-100 hover:bg-surface-300">
             {action.label}
           </Link>
         )}

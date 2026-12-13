@@ -211,19 +211,13 @@ function Progress({ v, isHead }: { v: HomeProgress; isHead: boolean }) {
       {v.scoringChanged && <p className="-mt-2 text-[13px] text-ink-200"><b className="font-semibold text-ink-100">Scoring changed in {v.scoringChanged}.</b> Coaches now rate skill groups instead of sorting skaters, so there’s no change since last month. It shows once two months are scored the same way.</p>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-surface-200 px-4 py-3">
         <span className="min-w-0 flex-[1_1_240px] text-sm">{v.round}</span>
-        {isHead ? (
-          <Link href="/progress/goals" className="min-h-11 content-center text-sm font-medium text-rink-100 hover:underline">
-            {v.hasGoals ? 'Change goals' : 'Set goals'}
+        {isHead || v.hasGoals ? (
+          <Link href="/progress/goals" className={v.hasGoals ? 'inline-flex min-h-11 items-center rounded-full border border-border-200 bg-surface-100 px-5 text-sm font-medium hover:bg-surface-300' : `${primary} h-11 px-5 text-sm`}>
+            {isHead ? (v.hasGoals ? 'Change goals' : 'Set season goals') : 'See goals'}
           </Link>
-        ) : (
-          v.hasGoals && (
-            <Link href="/progress#goals" className="min-h-11 content-center text-sm font-medium text-rink-100 hover:underline">
-              See goals
-            </Link>
-          )
-        )}
+        ) : null}
       </div>
-      {!v.hasGoals && isHead && <p className="-mt-2 text-[13px] text-ink-200">No season goals yet. Set one for each skill you want to grow, and plans lean toward the ones that fall behind.</p>}
+      {!v.hasGoals && isHead && <p className="-mt-2 text-[13px] text-ink-200">No season goals yet. Set one for each skill you want to grow, all on one screen, and plans lean toward the ones that fall behind.</p>}
     </section>
   );
 }
