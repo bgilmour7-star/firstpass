@@ -61,3 +61,12 @@ describe('scrimmage check-in email', () => {
     for (const type of ['skills', 'shared', null, undefined]) expect(checkinEmail({ ...base, type }).subject).toBe('How did Tuesday’s practice go?');
   });
 });
+
+describe('game check-in email', () => {
+  it('says game, with the scrimmage questions', () => {
+    const e = checkinEmail({ ...base, type: 'game' });
+    expect(e.subject).toBe('How did Tuesday’s game go?');
+    expect(e.text).toContain('One email per game.');
+    expect(e.text).toContain('what to work on next');
+  });
+});

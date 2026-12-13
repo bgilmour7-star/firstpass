@@ -69,6 +69,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
     last && lastCheckins.length && (Date.parse(practice.date) - Date.parse(last.date)) / 864e5 <= 14
       ? {
           last: { date: last.date, blocks: last.blocks },
+          lastIsGame: last.type === 'game',
           checkins: lastCheckins,
           units: rateUnits({ ...last, blocks: withStationDrills(last.blocks, byId) }, team, byId),
           runs,

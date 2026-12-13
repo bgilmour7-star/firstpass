@@ -122,7 +122,7 @@ export const practiceSchema = z.object({
   /** Who's here today. Null: the team's usual groups. */
   attendance: attendanceSchema.nullable().default(null),
   /** Skills, Scrimmage or Shared ice (decision 0059). Older plans are Skills. */
-  type: z.enum(['skills', 'scrimmage', 'shared']).default('skills'),
+  type: z.enum(['skills', 'scrimmage', 'game', 'shared']).default('skills'),
 });
 
 /**
@@ -472,6 +472,16 @@ export function scrimmageBlocks(minutes: number): Block[] {
   const left = minutes - totalMinutes(blocks) - 5;
   if (left > 0) blocks.push(newActivity('scrimmage', left) as Block);
   blocks.push({ ...newActivity('huddle', 5), title: 'Huddle & shout-outs' } as Block);
+  return blocks;
+}
+
+/** A game plan: a warm-up, the game itself, a wrap-up. Never a copy of the last practice or game, and no small-game block. */
+export function gameBlocks(minutes: number): Block[] {
+  const blocks: Block[] = [{ ...newActivity('free_skate', 10), title: 'Warm-up' } as Block];
+  const wrap = { ...newActivity('huddle', 5), title: 'Wrap-up & shout-outs' } as Block;
+  const left = minutes - totalMinutes(blocks) - wrap.minutes;
+  if (left > 0) blocks.push({ ...newActivity('scrimmage', left), title: 'Game' } as Block);
+  blocks.push(wrap);
   return blocks;
 }
 

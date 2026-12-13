@@ -13,7 +13,7 @@ export function recentFocus(practice: { date: string }, earlier: { id: string; d
     if (!c?.focus) continue;
     const day = new Date(`${p.date}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'long' });
     const skill = c.focus.skill && skillById.get(c.focus.skill)?.topic === c.focus.topic ? c.focus.skill : null;
-    return { topic: c.focus.topic, skill, label: (skill ? skillById.get(skill)?.name : topicById.get(c.focus.topic)?.name) ?? '', from: `${day}’s ${p.type === 'scrimmage' ? 'scrimmage' : 'practice'}` };
+    return { topic: c.focus.topic, skill, label: (skill ? skillById.get(skill)?.name : topicById.get(c.focus.topic)?.name) ?? '', from: `${day}’s ${p.type === 'game' ? 'game' : p.type === 'scrimmage' ? 'scrimmage' : 'practice'}` };
   }
   return null;
 }

@@ -1,9 +1,12 @@
 import type { Practice } from './schema';
 
 /** What kind of ice a practice is (decision 0059): a new plan copies from the last practice of the same type. */
-export const PRACTICE_TYPES = ['skills', 'scrimmage', 'shared'] as const;
+export const PRACTICE_TYPES = ['skills', 'scrimmage', 'game', 'shared'] as const;
 export type PracticeType = (typeof PRACTICE_TYPES)[number];
-export const PRACTICE_TYPE_LABEL: Record<PracticeType, string> = { skills: 'Skills', scrimmage: 'Scrimmage', shared: 'Shared ice' };
+export const PRACTICE_TYPE_LABEL: Record<PracticeType, string> = { skills: 'Skills', scrimmage: 'Scrimmage', game: 'Game', shared: 'Shared ice' };
+
+/** A scrimmage and a game have no drills to mark: they start from small-game blocks and check in with how it went. */
+export const isScrimmageLike = (t: PracticeType) => t === 'scrimmage' || t === 'game';
 
 const weekday = (date: string) => new Date(`${date}T12:00:00`).getDay();
 
