@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { copySource, typeFor } from './practice-type';
+import { PRACTICE_TYPES, copySource, isScrimmageLike, typeFor } from './practice-type';
 import { practiceSchema, scrimmageBlocks, totalMinutes } from './schema';
 
 // 2026-11-28 is a Saturday, 2026-11-29 a Sunday.
@@ -34,5 +34,16 @@ describe('practice type', () => {
     const blocks = scrimmageBlocks(60);
     expect(totalMinutes(blocks)).toBe(60);
     expect(blocks.some((b) => b.kind === 'activity' && b.activity === 'scrimmage' && b.minutes >= 40)).toBe(true);
+  });
+});
+
+describe('game type', () => {
+  it('is a type of its own, scrimmage-like, and copies only the last game', () => {
+    expect(PRACTICE_TYPES).toContain('game');
+    expect(isScrimmageLike('game')).toBe(true);
+    expect(isScrimmageLike('scrimmage')).toBe(true);
+    expect(isScrimmageLike('skills')).toBe(false);
+    const ps = [{ date: '2026-12-05', type: 'game' as const }, { date: '2026-12-12', type: 'skills' as const }];
+    expect(copySource(ps, '2026-12-19', 'game')?.date).toBe('2026-12-05');
   });
 });

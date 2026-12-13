@@ -8,7 +8,7 @@ import { getAppStore } from '@/lib/app/store';
 import { getProgressStore } from '@/lib/progress/store';
 import { practiceSchema, type Practice, type Team } from '@/lib/plans/schema';
 import { startPlan as startPlanFor } from '@/lib/plans/start-plan';
-import { PRACTICE_TYPES, type PracticeType } from '@/lib/plans/practice-type';
+import { PRACTICE_TYPES, isScrimmageLike, type PracticeType } from '@/lib/plans/practice-type';
 import { SESSION_MS, describeChange, type Snapshot } from '@/lib/plans/activity';
 import type { AppStore } from '@/lib/app/store';
 import { checkinInput, cleanMarks, practiceOver, rateUnits } from '@/lib/plans/checkin';
@@ -182,7 +182,7 @@ export async function saveCheckin(practiceId: string, input: unknown): Promise<{
   const units = rateUnits(p, team, byId);
   const c = parsed.data;
   // A scrimmage has no drills to mark: the check-in is how it went, what to work on next, and a note.
-  const scrimmage = p.type === 'scrimmage';
+  const scrimmage = isScrimmageLike(p.type);
   const lost = !scrimmage && (c.steam === 'bored' || c.steam === 'tired');
   const topicId = c.focus?.topic;
   const skillOk = !!c.focus?.skill && skillById.get(c.focus.skill)?.topic === topicId;

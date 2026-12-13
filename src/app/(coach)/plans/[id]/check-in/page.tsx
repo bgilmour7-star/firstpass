@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { isScrimmageLike } from '@/lib/plans/practice-type';
 import { notFound } from 'next/navigation';
 import { requireTeam } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
@@ -39,7 +40,7 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
   const others = here.filter((c) => c.userId !== coach.id);
   const skaters = todayUnits(team, p.attendance).reduce((n, u) => n + u.skaters, 0);
   const day = weekday(p.date);
-  const scrimmage = p.type === 'scrimmage';
+  const scrimmage = isScrimmageLike(p.type);
   const header = (
     <div className="flex flex-col gap-0.5">
       <span className="text-[13px] text-ink-200">

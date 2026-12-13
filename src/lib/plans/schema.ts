@@ -122,7 +122,7 @@ export const practiceSchema = z.object({
   /** Who's here today. Null: the team's usual groups. */
   attendance: attendanceSchema.nullable().default(null),
   /** Skills, Scrimmage or Shared ice (decision 0059). Older plans are Skills. */
-  type: z.enum(['skills', 'scrimmage', 'shared']).default('skills'),
+  type: z.enum(['skills', 'scrimmage', 'game', 'shared']).default('skills'),
 });
 
 /**

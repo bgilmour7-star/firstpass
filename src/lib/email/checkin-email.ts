@@ -43,7 +43,7 @@ export function listNames(names: string[]): string {
 
 
 export function checkinEmail(i: CheckinEmailInput): Email {
-  const scrimmage = i.type === 'scrimmage';
+  const scrimmage = i.type === 'scrimmage' || i.type === 'game';
   const subject = `How did ${weekday(i.practiceDate)}’s ${scrimmage ? 'scrimmage' : 'practice'} go?`;
   const lead = scrimmage ? 'About 20 seconds. Say how it went and what to work on next, and drills for it come first when you plan.' : `About 20 seconds. Your answers shape ${nextPlanPhrase(i.practiceDate, i.nextDate)}.`;
   const already = i.checkedIn.length
