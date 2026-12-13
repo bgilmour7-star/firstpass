@@ -15,7 +15,7 @@ const KIND: Record<ButtonKind, string> = {
   primary: 'bg-rink-100 text-surface-100 hover:bg-rink-200',
   secondary: 'border border-border-200 text-ink-100 hover:bg-surface-200',
   accent: 'bg-whistle-100 text-surface-100 hover:opacity-90',
-  quiet: 'px-2 font-medium text-ink-200 hover:bg-surface-200 hover:text-ink-100',
+  quiet: 'px-4 font-medium text-ink-200 hover:bg-surface-200 hover:text-ink-100',
   text: 'px-2 font-medium text-rink-100 underline underline-offset-2 hover:text-rink-200',
   destructive: 'border border-warn-text text-warn-text hover:bg-surface-200',
 };

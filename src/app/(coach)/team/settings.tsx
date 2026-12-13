@@ -75,7 +75,7 @@ export function TeamSettings(p: {
 
   return (
     <div className="mx-auto flex w-full max-w-[720px] flex-col pb-10 pt-2">
-      <Link href="/team" className={`${buttonClass({ kind: 'text' })} w-fit`}>
+      <Link href="/team" className={`${buttonClass({ kind: 'text' })} w-fit whitespace-normal!`}>
         <span aria-hidden="true">‹</span> {team.name}
       </Link>
       <h1 className="font-display text-[30px] font-extrabold leading-9">Team settings</h1>

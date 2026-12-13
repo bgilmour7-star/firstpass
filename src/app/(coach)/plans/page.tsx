@@ -203,7 +203,7 @@ function IceRow({ x }: { x: IceTime }) {
       </span>
       <span className="col-span-2 flex items-center gap-2 sm:col-span-1 sm:gap-1">
         <form action={ignoreIceTime.bind(null, x.id, !x.ignored)}>
-          <button type="submit" className={`${buttonClass({ kind: 'quiet', size: 'compact' })} sm:min-h-9`}>
+          <button type="submit" className={`${buttonClass({ kind: 'quiet' })} sm:min-h-9`}>
             {x.ignored ? 'Show again' : 'Not ours'}
           </button>
         </form>

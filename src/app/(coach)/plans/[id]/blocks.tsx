@@ -137,7 +137,7 @@ export function RotationCard({
                 <span className="text-xs text-ink-200">{isOff ? 'Not used today' : (z?.how ?? single?.plainName ?? '')}</span>
               </span>
               {isOff && lastActive && (
-                <button type="button" onClick={() => onUseInstead(lastActive)} className={buttonClass({ kind: 'text', size: 'compact' })}>
+                <button type="button" onClick={() => onUseInstead(lastActive)} className={`${buttonClass({ kind: 'text', size: 'compact' })} whitespace-normal!`}>
                   Use instead of {lastActive}
                 </button>
               )}
