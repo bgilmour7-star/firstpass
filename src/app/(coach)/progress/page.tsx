@@ -1,5 +1,6 @@
 import { asRun } from '@/lib/plans/checkin';
 import Link from 'next/link';
+import { LinkButton } from '@/components/ui/button';
 import { requireTeam } from '@/lib/auth';
 import { progressState, reportFor, visible } from '@/lib/progress/load';
 import { RemindButton } from './remind';
@@ -105,10 +106,16 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
               <section id="goals" className="flex scroll-mt-20 flex-col gap-3">
                 <div className="flex items-baseline justify-between gap-3">
                   <h2 className="font-display text-lg font-bold">Season goals</h2>
-                  {state.isHead && (
-                    <Link href="/progress/goals" className="min-h-11 content-center text-sm text-rink-100">
-                      {gv ? 'Change goals' : 'Set goals'}
-                    </Link>
+                  {state.isHead ? (
+                    <LinkButton href="/progress/goals?edit=1" kind={gv ? 'secondary' : 'primary'}>
+                      {gv ? 'Change goals' : 'Set season goals'}
+                    </LinkButton>
+                  ) : (
+                    gv && (
+                      <LinkButton href="/progress/goals" kind="secondary">
+                        See all goals
+                      </LinkButton>
+                    )
                   )}
                 </div>
                 {gv ? (
