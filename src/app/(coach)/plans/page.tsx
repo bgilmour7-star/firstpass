@@ -5,22 +5,19 @@ import { skippedRefs } from '@/lib/home/skips';
 import { getAppStore } from '@/lib/app/store';
 import { clock, drillIds, newDrillIds, todayUnits, totalMinutes } from '@/lib/plans/schema';
 import { syncCalendar } from '@/lib/calendar/sync';
-import { activityLine, initials } from '@/lib/plans/activity';
+import { activityLine, initials, planState } from '@/lib/plans/activity';
 import { practiceOver } from '@/lib/plans/checkin';
-import type { IceTime } from '@/lib/app/store';
-import { ignoreIceTime, planIceTime } from './actions';
 import { AddPractice } from './add-practice';
 import { PRACTICE_TYPE_LABEL, typeFor } from '@/lib/plans/practice-type';
 import { DATE_WHY, nextPracticeDate } from '@/lib/plans/next-date';
-import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
 const day = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
 
-export default async function Plans({ searchParams }: { searchParams: Promise<{ hidden?: string; all?: string }> }) {
+export default async function Plans({ searchParams }: { searchParams: Promise<{ all?: string }> }) {
   const { coach, team } = await requireTeam('/plans');
-  const { hidden, all } = await searchParams;
+  const { all } = await searchParams;
   const limit = all ? 200 : 10;
   const store = await getAppStore();
   // Read the team's calendar first (at most once an hour), so moved ice times move their plans. The
@@ -36,20 +33,12 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
   const upcoming = plans.filter((p) => p.date >= today).reverse();
   const past = plans.filter((p) => p.date < today);
-  const planIds = new Set(plans.map((p) => p.id));
-  // The Add a practice box is prefilled with a guess; ice times from the calendar have their own Plan it.
+  // The Add a practice box is prefilled with a guess; a calendar slot with the same date and time takes its length and half ice.
   const guess = nextPracticeDate(plans, [], today) as { date: string; startTime: string; why: 'week' | 'sat' };
   const iceFor = new Map(ice.filter((x) => x.practiceId).map((x) => [x.practiceId!, x]));
-  // Ice times still to plan: practices, then games and the rest further down; hidden ones on request.
-  const toPlan = ice.filter((x) => x.date >= today && !x.cancelled && !(x.practiceId && planIds.has(x.practiceId)) && x.kind !== 'other');
-  const shown = toPlan.filter((x) => (hidden ? x.ignored : !x.ignored));
-  const hiddenCount = toPlan.filter((x) => x.ignored).length;
-  type Coming = { kind: 'plan'; at: string; p: (typeof plans)[number] } | { kind: 'ice'; at: string; x: IceTime };
-  const coming: Coming[] = (
-    hidden
-      ? shown.map((x): Coming => ({ kind: 'ice', at: `${x.date} ${x.startTime}`, x }))
-      : [...upcoming.map((p): Coming => ({ kind: 'plan', at: `${p.date} ${p.startTime}`, p })), ...shown.map((x): Coming => ({ kind: 'ice', at: `${x.date} ${x.startTime}`, x }))]
-  ).sort((a, b) => a.at.localeCompare(b.at));
+  // Only plans are listed (decision 0074): a calendar slot with no plan yet stays out of sight. Practices plan themselves
+  // (decision 0046), and Add a practice starts one by hand.
+  const coming = upcoming;
 
   const row = (p: (typeof plans)[number]) => {
     const fresh = newDrillIds(p, plans);
@@ -58,6 +47,7 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
     const it = iceFor.get(p.id);
     const empty = p.blocks.filter((b) => b.kind !== 'activity' && !b.drillId).length;
     const act = activityLine(activity[p.id], coach.id);
+    const state = planState(activity[p.id]);
     // After the ice time: invite a check-in until you've done yours, then show how many coaches have.
     const over = practiceOver(p);
     const here = checkins.filter((c) => c.practiceId === p.id);
@@ -80,6 +70,9 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
           </span>
           <span className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-1 sm:items-end">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:justify-end">
+            {!over && p.status !== 'done' && (
+              <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${state === 'edited' ? 'border-rink-100 text-rink-100' : 'border-border-200 text-ink-200'}`}>{state === 'edited' ? 'Edited' : 'Draft'}</span>
+            )}
             {fresh.size > 0 && <span className="rounded-full border border-whistle-100 px-2 py-0.5 text-xs font-semibold text-whistle-100">{fresh.size} new</span>}
             {it?.cancelled && p.date >= today && <span className="text-xs font-semibold text-flag-100">Cancelled in the calendar</span>}
             {it?.movedFrom && !it.cancelled && <span className="text-xs font-semibold text-whistle-100">Moved from {it.movedFrom}</span>}
@@ -144,85 +137,30 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
           <Link href="/team" className="font-medium text-rink-100 hover:underline">
             Team
           </Link>{' '}
-          and your ice times show up here, ready to plan.
+          and each practice from your calendar gets a plan here.
         </p>
       )}
 
-      {/* One list in date and time order: planned practices and ice times still to plan, side by side. */}
+      {/* One list in date and time order: the practices that have a plan. */}
       <section className="flex flex-col gap-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-2xl font-extrabold leading-8 lg:text-[28px]">{hidden ? 'Hidden ice times' : 'Coming up'}</h2>
-          {(hiddenCount > 0 || hidden) && (
-            <Link href={hidden ? '/plans' : '/plans?hidden=1'} className="text-sm text-rink-100 hover:underline">
-              {hidden ? 'Back' : `${hiddenCount} hidden`}
-            </Link>
-          )}
-        </div>
+        <h2 className="text-2xl font-extrabold leading-8 lg:text-[28px]">Coming up</h2>
         {coming.length ? (
-          <ul className="grid">{coming.slice(0, limit).map((c) => (c.kind === 'plan' ? row(c.p) : <IceRow key={c.x.id} x={c.x} />))}</ul>
+          <ul className="grid">{coming.slice(0, limit).map(row)}</ul>
         ) : (
-          <p className="text-sm text-ink-200">{hidden ? 'Nothing hidden.' : 'Nothing coming up. Add a practice above.'}</p>
+          <p className="text-sm text-ink-200">Nothing coming up. Add a practice above.</p>
         )}
         {coming.length > limit && (
-          <Link href={hidden ? '/plans?hidden=1&all=1' : '/plans?all=1'} className="w-fit text-sm text-rink-100 hover:underline">
+          <Link href="/plans?all=1" className="w-fit text-sm text-rink-100 hover:underline">
             Show {coming.length - limit} more this season
           </Link>
         )}
       </section>
-      {!hidden && past.length > 0 && (
+      {past.length > 0 && (
         <section className="flex flex-col gap-4 border-t border-border-100 pt-8 lg:pt-10">
           <h2 className="text-2xl font-extrabold leading-8 lg:text-[28px]">Earlier</h2>
           <ul className="grid border-b border-border-100">{past.map(row)}</ul>
         </section>
       )}
     </div>
-  );
-}
-
-function IceRow({ x }: { x: IceTime }) {
-  const game = x.kind === 'game';
-  const body = (
-    <>
-      <span className="flex flex-col">
-        <b className="font-display text-[17px] font-bold">{day(x.date)}</b>
-        <span className="whitespace-nowrap font-mono text-xs text-ink-200">
-          {clock(x.startTime)} · {x.minutes} min
-        </span>
-      </span>
-      <span aria-hidden="true" className="hidden sm:block" />
-      <span className="col-span-2 flex min-w-0 flex-col text-sm sm:col-span-1">
-        <span className="truncate">
-          {game ? <b>Game</b> : x.title}
-          {x.sharedWith && <span className="text-ink-200"> · {game ? x.sharedWith : `shared with ${x.sharedWith}`}</span>}
-        </span>
-        <span className="truncate text-xs text-ink-200">
-          {x.rink}
-          {x.movedFrom && <span className="font-semibold text-whistle-100"> · Moved from {x.movedFrom}</span>}
-        </span>
-      </span>
-    </>
-  );
-  const grid = `grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-1 py-4 text-left sm:grid-cols-[112px_92px_minmax(0,1fr)_auto] ${game ? 'text-ink-200' : ''}`;
-  // A hidden ice time can't be planned by a tap: it only offers to come back.
-  if (x.ignored) {
-    return (
-      <li className={`border-t border-border-100 ${grid}`}>
-        {body}
-        <form action={ignoreIceTime.bind(null, x.id, false)} className="col-span-2 sm:col-span-1">
-          <button type="submit" className={`${buttonClass({ kind: 'secondary', size: 'compact' })}`}>Show again</button>
-        </form>
-      </li>
-    );
-  }
-  // The whole card plans it: date, time and length come from the calendar, and the plan opens (copied from the last one).
-  return (
-    <li className="border-t border-border-100">
-      <form action={planIceTime.bind(null, x.id)}>
-        <button type="submit" aria-label={`Plan ${day(x.date)} at ${clock(x.startTime)}`} className={`${grid} hover:bg-surface-200`}>
-          {body}
-          <span className="col-span-2 text-xs text-ink-200 sm:col-span-1 sm:text-right">Not planned yet · tap to plan</span>
-        </button>
-      </form>
-    </li>
   );
 }
