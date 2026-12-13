@@ -310,7 +310,8 @@ Videos on drills, then on Request a drill, then the "I" copy sweep. Plan: Practi
 - [x] PR 5 (#222): a goal can be at or below the score (decision 0071); migration run.
 - [x] PR 6 (#224): Goals page is a read-only overview with a Goals tab on Progress (decision 0072 controls); the one-skill editor moves to /progress/goals/edit until the edit sheet (#225).
 - [x] PR 7 (#225): goals edit sheet over the overview (`?edit=1`), one list, one end date, one save; the old one-skill editor is gone; Stepper takes a step and decimals.
-- [ ] PR 8 (#226): discoverability. PR 9 (#227): cleanup.
+- [x] PR 8 (#226): every goals entry point (Home bar, Progress section, season page) is a real button that opens the sheet; filled when no goals are set.
+- [ ] PR 9 (#227): cleanup.
 
 ## Later
 Stripe billing (second team) #130, parent feedback #131, association admin #132, progression chains across weeks #133, TeamSnap/SportNinja APIs #134.

@@ -1,5 +1,6 @@
 import { asRun } from '@/lib/plans/checkin';
 import Link from 'next/link';
+import { LinkButton } from '@/components/ui/button';
 import { requireTeam } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
 import { progressState } from '@/lib/progress/load';
@@ -63,15 +64,15 @@ export default async function SeasonPage() {
               <b className="text-[17px] font-semibold">No season goals yet.</b>
               <span className="text-sm text-ink-200">Set one for each skill you want to grow. Plans lean toward the ones that fall behind, and they chart here month by month.</span>
             </span>
-            <Link href="/progress/goals" className="min-h-11 content-center self-start rounded-full bg-rink-100 px-5 text-sm font-medium text-surface-100 sm:self-auto">
-              Set goals
-            </Link>
+            <LinkButton href="/progress/goals?edit=1" className="self-start sm:self-auto">
+              Set season goals
+            </LinkButton>
           </div>
         )}
 
         {s.goals.length > 0 && (
           <section aria-labelledby="gl" className="flex flex-col gap-4">
-            <Heading id="gl" title="Goals, month by month" note="Solid: progress score · dashed: the pace to the goal" action={state.isHead ? { href: '/progress/goals', label: 'Change goals' } : undefined} />
+            <Heading id="gl" title="Goals, month by month" note="Solid: progress score · dashed: the pace to the goal" action={state.isHead ? { href: '/progress/goals?edit=1', label: 'Change goals' } : { href: '/progress/goals', label: 'See all goals' }} />
             <div className="grid gap-6 xl:grid-cols-2">
               {s.goals.map((g) => (
                 <GoalChart key={g.goal.id} g={g} />
@@ -223,9 +224,9 @@ function Heading({ id, title, note, action }: { id: string; title: string; note:
       <span className="flex items-baseline gap-4 text-[13px] text-ink-200">
         {note}
         {action && (
-          <Link href={action.href} className="min-h-11 content-center text-sm font-medium text-rink-100 hover:underline">
+          <LinkButton href={action.href} kind="secondary">
             {action.label}
-          </Link>
+          </LinkButton>
         )}
       </span>
     </div>

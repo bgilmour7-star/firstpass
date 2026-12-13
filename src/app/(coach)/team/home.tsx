@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { LinkButton } from '@/components/ui/button';
 import { useEffect } from 'react';
 import type { TeamCoach } from '@/lib/app/store';
 import { activeGroups, clock, groupLabel, type Team } from '@/lib/plans/schema';
@@ -212,14 +213,14 @@ function Progress({ v, isHead }: { v: HomeProgress; isHead: boolean }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-surface-200 px-4 py-3">
         <span className="min-w-0 flex-[1_1_240px] text-sm">{v.round}</span>
         {isHead ? (
-          <Link href="/progress/goals" className="min-h-11 content-center text-sm font-medium text-rink-100 hover:underline">
-            {v.hasGoals ? 'Change goals' : 'Set goals'}
-          </Link>
+          <LinkButton href="/progress/goals?edit=1" kind={v.hasGoals ? 'secondary' : 'primary'}>
+            {v.hasGoals ? 'Change goals' : 'Set season goals'}
+          </LinkButton>
         ) : (
           v.hasGoals && (
-            <Link href="/progress#goals" className="min-h-11 content-center text-sm font-medium text-rink-100 hover:underline">
+            <LinkButton href="/progress/goals" kind="secondary">
               See goals
-            </Link>
+            </LinkButton>
           )
         )}
       </div>
