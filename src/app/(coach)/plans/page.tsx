@@ -12,6 +12,7 @@ import { ignoreIceTime, planIceTime } from './actions';
 import { AddPractice } from './add-practice';
 import { PRACTICE_TYPE_LABEL, typeFor } from '@/lib/plans/practice-type';
 import { DATE_WHY, nextPracticeDate } from '@/lib/plans/next-date';
+import { Button } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
 
@@ -206,9 +207,9 @@ function IceRow({ x }: { x: IceTime }) {
           </button>
         </form>
         <form action={planIceTime.bind(null, x.id)}>
-          <button type="submit" className={`min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-medium sm:min-h-9 ${game ? 'border border-border-100 hover:bg-surface-200' : 'bg-rink-100 text-surface-100 hover:bg-rink-200'}`}>
+          <Button type="submit" kind={game ? 'secondary' : 'primary'}>
             {game ? 'Plan anyway' : 'Plan it'}
-          </button>
+          </Button>
         </form>
       </span>
     </li>

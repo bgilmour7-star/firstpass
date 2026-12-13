@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { OVERALL, OVERALL_LABEL, type Checkin, type CheckinFocus } from '@/lib/plans/checkin';
 import { saveCheckin } from '../../actions';
+import { Button } from '@/components/ui/button';
 
 // The after-scrimmage check-in (canvas "Scrimmage check-in with focus"): a scrimmage has no drills to
 // mark, so it asks how it went, optionally what to work on next (a skill group and one skill), and a note.
@@ -108,9 +109,9 @@ export function ScrimmageForm({ practiceId, day, header, initial, topics }: { pr
               {error}
             </p>
           )}
-          <button type="button" onClick={save} disabled={pending} className="min-h-12 rounded-full bg-rink-100 text-base font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]">
+          <Button size="lg" block onClick={save} disabled={pending}>
             {pending ? 'Saving…' : initial ? 'Save changes' : 'Done'}
-          </button>
+          </Button>
           <p className="text-center text-xs text-ink-200">{picked ? `Next focus: ${picked}` : 'No focus. That is fine.'}</p>
         </div>
       </div>

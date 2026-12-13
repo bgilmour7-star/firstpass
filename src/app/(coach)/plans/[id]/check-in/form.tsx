@@ -6,6 +6,7 @@ import type { Group } from '@/lib/drills/schema';
 import { OVERALL, OVERALL_LABEL, REASONS, REASON_LABEL, STEAM, STEAM_LABEL, blockOf, type Checkin, type CheckinInput, type Mark, type RateUnit } from '@/lib/plans/checkin';
 import { saveCheckin } from '../../actions';
 import { setTeamFavorite } from '../../../drills/actions';
+import { Button } from '@/components/ui/button';
 
 type Other = { initial: string; name: string; overall: Checkin['overall']; steam: Checkin['steam']; ready: string[]; marks: Mark[] };
 
@@ -311,9 +312,9 @@ export function CheckinForm({
               {error}
             </p>
           )}
-          <button type="button" onClick={save} disabled={pending} className="min-h-12 rounded-full bg-rink-100 text-base font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]">
+          <Button size="lg" block onClick={save} disabled={pending}>
             {pending ? 'Saving…' : initial ? 'Save changes' : 'Save'}
-          </button>
+          </Button>
           {!noteOpen && (
             <button type="button" onClick={() => setNoteOpen(true)} className="mx-auto min-h-8 px-3 text-sm font-medium text-rink-100">
               Add a note

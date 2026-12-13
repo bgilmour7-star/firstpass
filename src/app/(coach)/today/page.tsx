@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { requireTeam } from '@/lib/auth';
 import { planIfDue } from '@/lib/plans/plan-next';
 import { skippedRefs } from '@/lib/home/skips';
@@ -10,6 +9,7 @@ import { ProgressNudge } from '../progress/nudge';
 import { teamPractices } from '@/lib/app/read';
 import { initials } from '@/lib/plans/activity';
 import { checkinStatus } from '@/lib/plans/checkin';
+import { LinkButton } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,9 +33,9 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
       <div className="mx-auto flex max-w-md flex-col gap-3 pt-10 text-center">
         <h1 className="text-2xl font-bold">No practice planned</h1>
         <p className="text-sm text-ink-200">Plan the next one and it shows up here on the day.</p>
-        <Link href="/plans" className="mx-auto min-h-11 rounded-full bg-rink-100 px-5 py-2.5 text-sm font-medium text-surface-100">
+        <LinkButton href="/plans" className="mx-auto">
           Go to plans
-        </Link>
+        </LinkButton>
         <div className="mt-6 text-left empty:hidden">
           <InstallCard />
         </div>
