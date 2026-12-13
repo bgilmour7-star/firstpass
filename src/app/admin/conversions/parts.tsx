@@ -3,6 +3,7 @@ import { ANNOTATIONS } from '@/lib/conversions/annotations';
 import { hrefFor, type Params } from '@/lib/conversions/params';
 import { weeklyCounts, type Funnel } from '@/lib/conversions/summary';
 import { shortDay as shortTime } from '../research/load';
+import { buttonClass } from '@/components/ui/button-style';
 
 /** A YYYY-MM-DD day as “Nov 16”. Noon UTC, so the Vancouver zone can't push it back a day. */
 export const shortDay = (d: string) => shortTime(`${d}T12:00:00Z`);
@@ -38,7 +39,7 @@ export function Heading({ title, sub, children }: { title: string; sub: string; 
 
 export function ExportButton({ href }: { href: string }) {
   return (
-    <Link href={href} prefetch={false} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-200 bg-surface-200 px-5 text-sm font-medium hover:bg-surface-300">
+    <Link href={href} prefetch={false} className={buttonClass({ kind: 'secondary' })}>
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3 3-3M3 13h10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       Export CSV
     </Link>

@@ -13,6 +13,7 @@ import { StarIcon, starredBy } from '@/components/favorite-button';
 import type { DrillFeedback } from '@/lib/plans/feedback';
 import { sharePlan, stopSharing } from '../actions';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 // Small pieces of the plan builder: icons, menus, steppers, the drill drawer, sharing and
 // the "Who's here today" dialog.
@@ -548,7 +549,7 @@ export function ShareControl({ practiceId, initial, compact, labelled }: { pract
                       // The phone's own share sheet: straight into the team chat. Cancelling it is fine.
                       navigator.share({ title: 'Practice plan', text: 'Practice plan:', url }).catch(() => undefined);
                     }}
-                    className="min-h-11 rounded-full border border-border-200 bg-surface-100 px-3 text-sm font-medium hover:bg-surface-300"
+                    className={buttonClass({ kind: 'secondary' })}
                   >
                     Send to chat
                   </button>
@@ -669,7 +670,7 @@ export function AttendanceDialog({
             Update the plan
           </Button>
           {ask && (
-            <button type="button" onClick={() => onApply(clean({ ...a, groups: value?.groups }), 'keep')} className="min-h-12 rounded-full border border-border-100 px-4 text-base hover:bg-surface-200">
+            <button type="button" onClick={() => onApply(clean({ ...a, groups: value?.groups }), 'keep')} className={buttonClass({ kind: 'secondary', size: 'lg' })}>
               Save, keep the plan
             </button>
           )}

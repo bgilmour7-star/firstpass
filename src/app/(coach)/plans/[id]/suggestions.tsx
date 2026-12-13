@@ -8,6 +8,7 @@ import { OVERALL_LABEL, type Checkin, type RateUnit } from '@/lib/plans/checkin'
 import type { Block } from '@/lib/plans/schema';
 import type { Suggestion } from '@/lib/plans/suggest';
 import { FocusTag, focusCallout, PanelSec } from './parts';
+import { buttonClass } from '@/components/ui/button-style';
 
 // Suggestions from the check-in (decision 0022), as the planner shows them: a dashed box on the
 // block it's about (UX patterns: a warning lives on the item; suggest, never apply), a note with
@@ -53,8 +54,8 @@ const heart = (
   </svg>
 );
 
-const btn = 'min-h-9 rounded-full bg-ink-100 px-4 text-sm font-semibold text-surface-100 hover:opacity-90';
-const btn2 = 'min-h-9 rounded-full border border-border-100 bg-surface-100 px-4 text-sm font-medium hover:bg-surface-300';
+const btn = buttonClass();
+const btn2 = buttonClass({ kind: 'secondary' });
 const quiet = 'min-h-9 px-2 text-sm text-ink-200 hover:text-ink-100';
 
 /** The label on the main button. Fixed words: never a drill or team name (UX patterns). */

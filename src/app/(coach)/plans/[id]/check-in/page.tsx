@@ -14,6 +14,7 @@ import { teamPractices } from '@/lib/app/read';
 import { nextTarget } from '@/lib/plans/plan-next';
 import { notYet, planNextNow, undoPlanned } from '../../actions';
 import { Button, LinkButton } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
@@ -174,19 +175,19 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
           ) : null}
           {justPlanned && next ? (
             <form action={undoPlanned.bind(null, next.id, p.id)}>
-              <button type="submit" className="min-h-12 w-full rounded-full border border-border-100 px-5 text-base hover:bg-surface-200">
+              <button type="submit" className={buttonClass({ kind: 'secondary', size: 'lg', block: true })}>
                 Undo, I’ll plan it
               </button>
             </form>
           ) : !next ? (
             target ? (
               <form action={notYet.bind(null, target.date)}>
-                <button type="submit" className="min-h-12 w-full rounded-full border border-border-100 px-5 text-base hover:bg-surface-200">
+                <button type="submit" className={buttonClass({ kind: 'secondary', size: 'lg', block: true })}>
                   Not yet
                 </button>
               </form>
             ) : (
-              <Link href="/plans" className="grid min-h-12 place-items-center rounded-full border border-border-100 px-5 text-base hover:bg-surface-200">
+              <Link href="/plans" className={buttonClass({ kind: 'secondary', size: 'lg', block: true })}>
                 Back to plans
               </Link>
             )

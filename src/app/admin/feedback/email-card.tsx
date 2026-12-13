@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from 'react';
 import { ADDONS, ADDON_LABEL, TEMPLATES, TEMPLATE_LABEL, draftMessage, subjectFor, type AddonId, type TemplateId } from '@/lib/feedback/compose';
 import type { Feedback, MailEntry } from '@/lib/feedback/schema';
 import { logFeedbackCopy, mailAppLink, sendFeedbackReply } from './actions';
+import { buttonClass } from '@/components/ui/button-style';
 
 type Item = Pick<Feedback, 'id' | 'kind' | 'body' | 'pagePath' | 'device' | 'appVersion' | 'githubIssue' | 'createdAt' | 'replyOk'>;
 
@@ -78,8 +79,8 @@ export function EmailCard({ item, firstName, code, canSend, log, draft }: { item
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={send} disabled={sendOff || pending} className="min-h-11 rounded-full bg-ink-100 px-6 text-sm font-semibold text-surface-100 disabled:opacity-40">{pending ? 'Working…' : 'Send from Firstpass'}</button>
-        <button type="button" onClick={openMail} disabled={sendOff || pending} className="min-h-11 rounded-full border border-border-200 px-5 text-sm hover:bg-surface-200 disabled:opacity-40">Open in my mail app</button>
-        <button type="button" onClick={copy} disabled={pending} className="min-h-11 rounded-full border border-border-200 px-5 text-sm hover:bg-surface-200 disabled:opacity-40">Copy</button>
+        <button type="button" onClick={openMail} disabled={sendOff || pending} className={buttonClass({ kind: 'secondary' })}>Open in my mail app</button>
+        <button type="button" onClick={copy} disabled={pending} className={buttonClass({ kind: 'secondary' })}>Copy</button>
         {msg && <span role={msg.ok ? 'status' : 'alert'} className={`text-sm ${msg.ok ? 'text-good-text' : 'text-warn-text'}`}>{msg.text}</span>}
       </div>
       <p className="text-[13px] leading-[18px] text-ink-200">

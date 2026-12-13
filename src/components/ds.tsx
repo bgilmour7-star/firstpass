@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { firstpass } from '@/lib/ds/bundle.mjs';
 import type { RinkDiagramApi, RinkDiagramProps } from '../../design-system/index';
+import { buttonClass } from '@/components/ui/button-style';
 
 const RD = firstpass.RinkDiagram as RinkDiagramApi;
 const Pip = firstpass.Pips as { render(level: number, opts?: { size?: 'sm' | 'lg'; label?: string }): string };
@@ -77,7 +78,7 @@ export function RinkStepper({ spec, title, noun = 'steps' }: { spec: RinkDiagram
             </StepButton>
           ))}
         </div>
-        <button type="button" onClick={playing ? stop : play} className="ml-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border-100 px-3 text-sm font-medium hover:bg-surface-200">
+        <button type="button" onClick={playing ? stop : play} className={`${buttonClass({ kind: 'secondary' })} ml-auto`}>
           {playing ? 'Stop' : 'Play for the kids'}
         </button>
       </div>

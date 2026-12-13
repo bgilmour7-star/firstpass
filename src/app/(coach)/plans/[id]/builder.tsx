@@ -58,6 +58,7 @@ import { partForSlot } from '@/lib/plans/drawer';
 import { planShares, suggestions, type Suggestion } from '@/lib/plans/suggest';
 import { AppliedNote, CheckinPanel, FocusPanel, GoalsPanel, PhoneLine, ScrimmageRecap, SuggestionBox, type Applied, type SuggestContext } from './suggestions';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 // The plan builder (decision 0004). A sticky plan bar keeps the key actions in reach on long plans
 // (a bottom bar on phones); blocks can be added at any gap and changed to another kind in place;
@@ -771,11 +772,11 @@ export function Builder({
             <li role="status" className="mb-2 mt-3 flex flex-col gap-2 rounded-xl border border-rink-100 px-3.5 py-3 lg:mt-0">
               <span className="text-sm leading-normal">{changed.text}</span>
               <span className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => { setPlan((p) => ({ ...p, attendance: changed.prev })); setChanged(null); }} className="min-h-10 rounded-full border border-border-100 px-3.5 text-sm hover:bg-surface-200">
+                <button type="button" onClick={() => { setPlan((p) => ({ ...p, attendance: changed.prev })); setChanged(null); }} className={buttonClass({ kind: 'secondary' })}>
                   Undo
                 </button>
                 {changed.free > 0 && (
-                  <button type="button" onClick={() => { setChanged(null); document.getElementById('time-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="min-h-10 rounded-full border border-border-100 px-3.5 text-sm hover:bg-surface-200">
+                  <button type="button" onClick={() => { setChanged(null); document.getElementById('time-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className={buttonClass({ kind: 'secondary' })}>
                     Use the {changed.free} minutes
                   </button>
                 )}
@@ -1181,7 +1182,7 @@ function BlockBody({
           <b className="font-semibold text-whistle-100">{overNew.count} new drills today.</b> <span className="text-ink-200">Your usual is {overNew.limit}. Fine if it&apos;s on purpose.</span>
         </p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={onSwap} className="min-h-9 rounded-full bg-ink-100 px-4 text-sm font-semibold text-surface-100 hover:opacity-90">
+          <button type="button" onClick={onSwap} className={buttonClass()}>
             Swap
           </button>
           <button type="button" onClick={onKeepNew} className="min-h-9 px-2 text-sm text-ink-200 hover:text-ink-100">
@@ -1531,7 +1532,7 @@ function TimeCard({
     setOpen(false);
     fn();
   };
-  const btn = 'flex min-h-11 w-full items-center justify-center rounded-full border border-border-100 bg-surface-100 px-3 text-[13px] font-medium hover:bg-surface-200';
+  const btn = buttonClass({ kind: 'secondary', block: true });
   if (diff === 0 || (diff < 0 && dismissed))
     return (
       <section className="flex flex-col gap-2.5 pb-[18px]">
@@ -1590,7 +1591,7 @@ function TimeCard({
                 <button type="button" className={btn} onClick={() => pick(onAddDrill)}>
                   Add a drill at {clock(addAt)}
                 </button>
-                <button type="button" className={`${btn} text-ink-200`} onClick={() => pick(onDismiss)}>
+                <button type="button" className={btn} onClick={() => pick(onDismiss)}>
                   Leave it short
                 </button>
               </>
@@ -1742,11 +1743,11 @@ function VarietyBox({ w, also, onSwap, onBreak, onKeep }: { w: VarietyWarning; a
         {also && <span className="text-ink-200"> {also}</span>}
       </p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={onSwap} className="min-h-9 rounded-full bg-ink-100 px-4 text-sm font-semibold text-surface-100 hover:opacity-90">
+        <button type="button" onClick={onSwap} className={buttonClass()}>
           Swap
         </button>
         {breakLabel && (
-          <button type="button" onClick={onBreak} className="min-h-9 rounded-full border border-border-100 bg-surface-100 px-4 text-sm font-medium hover:bg-surface-300">
+          <button type="button" onClick={onBreak} className={buttonClass({ kind: 'secondary' })}>
             {breakLabel}
           </button>
         )}

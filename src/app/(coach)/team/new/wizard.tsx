@@ -8,6 +8,7 @@ import { ageFromName, DEFAULT_GEAR, guessFocus } from '@/lib/plans/team-summary'
 import { Segmented } from '@/components/ui/segmented';
 import { FocusPicker, GearEditor, GroupsEditor, ICE_OPTIONS, NO_KIDS, Why, field, gearLine, primary, shownGroups } from '../ui';
 import { buildTeam, checkCalendar, sendOlderInterest, type CalendarGuess } from './actions';
+import { buttonClass } from '@/components/ui/button-style';
 
 // Create a team, one question per screen (decision 0026, W1b–W7 and W3b on the canvas). Every screen
 // starts with a guess and the reason under it. Progress reads "3 of 8 · Age group".
@@ -200,7 +201,7 @@ export function Wizard({ ctx }: { ctx: WizardContext }) {
             </label>
             <div className="flex gap-2">
               <input id="cal" type="url" inputMode="url" className={`${field} font-mono text-sm`} placeholder="webcal://… or https://….ics" value={cal} onChange={(e) => setCal(e.target.value)} autoComplete="off" spellCheck={false} />
-              <button type="submit" disabled={pending || !cal.trim()} className="h-12 shrink-0 rounded-full border border-border-200 px-4 text-sm font-medium hover:bg-surface-200 disabled:opacity-50">
+              <button type="submit" disabled={pending || !cal.trim()} className={`${buttonClass({ kind: 'secondary', size: 'lg' })} shrink-0`}>
                 {pending ? 'Reading…' : 'Check'}
               </button>
             </div>
@@ -357,7 +358,7 @@ function CoachesStep({ me, myEmail, nick, invites, setInvites, mates, from }: { 
         </label>
         <div className="flex gap-2">
           <input id="inv" type="email" className={field} placeholder="name@email.com" value={typed} onChange={(e) => (setTyped(e.target.value), setBad(false))} autoComplete="off" />
-          <button type="submit" className="h-12 shrink-0 rounded-full border border-border-200 px-5 text-sm font-medium hover:bg-surface-200">
+          <button type="submit" className={`${buttonClass({ kind: 'secondary', size: 'lg' })} shrink-0`}>
             Add
           </button>
         </div>
@@ -392,7 +393,7 @@ function CoachesStep({ me, myEmail, nick, invites, setInvites, mates, from }: { 
           <span className="text-[13px] text-ink-200">From the {from}</span>
           <div className="flex flex-wrap gap-2">
             {offered.map((m) => (
-              <button key={m.email} type="button" onClick={() => add(m.email)} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border-200 px-4 text-sm font-medium hover:bg-surface-200">
+              <button key={m.email} type="button" onClick={() => add(m.email)} className={buttonClass({ kind: 'secondary' })}>
                 <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
                 </svg>
