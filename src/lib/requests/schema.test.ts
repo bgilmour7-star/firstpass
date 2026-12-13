@@ -44,6 +44,8 @@ describe('request links (decision 0069)', () => {
   });
   it('reads an old row that only has `link`', () => {
     expect(parseLinks([], 'https://example.com/a')).toEqual([{ url: 'https://example.com/a', kind: 'page', provider: 'other' }]);
+    expect(parseLinks([], 'http://example.com/old')).toEqual([{ url: 'http://example.com/old', kind: 'page', provider: 'other' }]);
+    expect(parseLinks([{ url: 'javascript:alert(1)', kind: 'page', provider: 'other' }], null)).toEqual([]);
     expect(parseLinks([], null)).toEqual([]);
     expect(parseLinks(undefined, 'not a link')).toEqual([]);
   });

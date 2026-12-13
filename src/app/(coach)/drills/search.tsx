@@ -11,7 +11,7 @@ export type LibraryItem = { id: string; funName: string; plainName: string; card
  * The drill grid with the drawer's name search above it. Filters as you type, inside whichever
  * chip is on; when the chip hides every match, it offers the same search across all drills.
  */
-export function LibrarySearch({ items, scope, initialQ, filters }: { items: LibraryItem[]; scope: string | null; initialQ: string; filters: React.ReactNode }) {
+export function LibrarySearch({ items, scope, initialQ, filters, openCount }: { items: LibraryItem[]; scope: string | null; initialQ: string; filters: React.ReactNode; openCount: number }) {
   const [q, setQ] = useState(initialQ);
   const shown = items.filter((d) => nameMatches(d, q));
   return (
@@ -41,7 +41,7 @@ export function LibrarySearch({ items, scope, initialQ, filters }: { items: Libr
           {!scope && (
             <>
               {' '}
-              <RequestDrill variant="link" prefill={`A drill called “${q.trim()}”. `} />
+              <RequestDrill variant="link" openCount={openCount} prefill={`A drill called “${q.trim()}”. `} />
             </>
           )}
         </p>

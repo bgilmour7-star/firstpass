@@ -61,7 +61,7 @@ export default function Privacy() {
         <p className={p}>Brett may email coaches with an account about changes to Firstpass. Every one of those emails has a link to stop them, and stopping them doesn’t stop practice emails. Links in them carry a short tag, so when you open Firstpass from one, Brett can see which email brought you back. No cookies, and nothing leaves Firstpass.</p>
         <p className={p}>To see how Firstpass is used, Brett counts which days coaches open the app and whether from the home screen, and adds up plans, check-ins and drills across teams. These are counts; no one else sees them.</p>
 
-        <p className={p}>Some drills link to a video. We show its picture from our own address, so the video site doesn’t learn you were here. It only hears from you if you tap the picture, which opens the video in a new tab.</p>
+        <p className={p}>Some drills, and links you paste into a drill request, point to a video. We show its picture from our own address, so the video site doesn’t learn you were here. It only hears from you if you tap the picture, which opens the video in a new tab.</p>
 
         <h2 className={h2}>Where it’s kept</h2>
         <p className={p}>Data is stored with Supabase, our database provider. Emails are sent with Resend. The site runs on Vercel.</p>

@@ -111,6 +111,7 @@ export default async function Library({
       ) : (
         <LibrarySearch
           initialQ={q ?? ""}
+          openCount={requests.filter(isOpen).length}
           scope={onlyFavs ? "Team favourites" : filter}
           filters={filters}
           items={shown.map((d) => {

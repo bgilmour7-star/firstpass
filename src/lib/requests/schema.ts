@@ -23,7 +23,7 @@ export const MAX_LINKS = 5;
 
 /** A link on a request (decision 0069): a video or a page. Stored as a classified object. */
 export const requestLinkSchema = z.object({
-  url: z.string().max(500),
+  url: z.string().max(500).refine((u) => classifyLink(u) !== null),
   kind: z.enum(['video', 'page']),
   provider: z.enum(['youtube', 'other']),
   videoId: z.string().regex(VIDEO_ID).optional(),
@@ -53,7 +53,9 @@ export function parseLinks(v: unknown, oldLink: string | null): RequestLink[] {
   const good = Array.isArray(v) ? v.flatMap((x) => { const p = requestLinkSchema.safeParse(x); return p.success ? [p.data] : []; }) : [];
   if (good.length > 0 || !oldLink) return good;
   const l = classifyLink(oldLink);
-  return l ? [l] : [];
+  if (l) return [l];
+  // An older request may hold a plain http link; show it as a page link rather than dropping it.
+  return /^https?:\/\/\S+$/.test(oldLink) ? [{ url: oldLink, kind: 'page', provider: 'other' }] : [];
 }
 
 /** What a coach sends. */
