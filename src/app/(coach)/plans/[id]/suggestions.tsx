@@ -17,6 +17,8 @@ import { buttonClass } from '@/components/ui/button-style';
 /** What the plan page passes down: the practice the check-ins are about, and what's been kept. */
 export type SuggestContext = {
   last: { date: string; blocks: Block[] };
+  /** The last practice was a game, so the recap says game, not scrimmage. */
+  lastIsGame?: boolean;
   checkins: Checkin[];
   units: RateUnit[];
   runs: Record<string, number>;
@@ -67,14 +69,14 @@ function applyLabel(s: Suggestion): string | null {
   return s.drillId ? 'Swap it in' : null;
 }
 
-export function SuggestionBox({ s, day, drill, onApply, onPick, onKeep }: { s: Suggestion; day: string | null; drill?: Drill; onApply: () => void; onPick: () => void; onKeep: () => void }) {
+export function SuggestionBox({ s, day, game = false, drill, onApply, onPick, onKeep }: { s: Suggestion; day: string | null; game?: boolean; drill?: Drill; onApply: () => void; onPick: () => void; onKeep: () => void }) {
   const main = applyLabel(s);
   const pickLabel = s.kind === 'swap' ? (main ? 'Other drills' : 'Choose a drill') : s.kind === 'game-before' ? (main ? 'Other games' : 'Choose a game') : null;
   return (
     <div role="note" id={`sg-${s.blockId}`} className="flex scroll-mt-28 flex-col gap-2.5 rounded-lg border-[1.5px] border-dashed border-whistle-100 bg-surface-200 px-3.5 pb-3.5 pt-3">
       <span className="flex items-center gap-1.5 text-xs font-medium text-ink-200">
         <span className="text-whistle-100">{flag}</span>
-        {s.source === 'goal' ? 'From your season goals' : s.source === 'scrimmage' ? `From ${day ?? 'the last'}’s scrimmage · ${s.by.join(', ')}` : `From ${day ?? 'the last'}’s check-in · ${s.by.join(', ')}`}
+        {s.source === 'goal' ? 'From your season goals' : s.source === 'scrimmage' ? `From ${day ?? 'the last'}’s ${game ? 'game' : 'scrimmage'} · ${s.by.join(', ')}` : `From ${day ?? 'the last'}’s check-in · ${s.by.join(', ')}`}
       </span>
       <p className="text-sm">
         <b className="font-semibold">{s.title}</b> <span className="text-ink-200">{s.detail}</span>
@@ -268,11 +270,11 @@ export function FocusPanel({ label, from, covered, onFind }: { label: string; fr
  * What they asked to work on next is the "Next practice" panel above, so it isn't repeated here.
  * Only check-ins with no drill marks show here.
  */
-export function ScrimmageRecap({ day, checkins }: { day: string | null; checkins: Checkin[] }) {
+export function ScrimmageRecap({ day, game = false, checkins }: { day: string | null; game?: boolean; checkins: Checkin[] }) {
   const rows = checkins.filter((c) => !c.marks.length && (c.overall || c.note));
   if (!rows.length) return null;
   return (
-    <PanelSec title={day ? `${day}’s scrimmage` : 'Last scrimmage'}>
+    <PanelSec title={day ? `${day}’s ${game ? 'game' : 'scrimmage'}` : game ? 'Last game' : 'Last scrimmage'}>
       <ul className="flex flex-col gap-2.5 text-[13px] leading-[18px]">
         {rows.map((c) => (
           <li key={c.userId} className="flex flex-col">

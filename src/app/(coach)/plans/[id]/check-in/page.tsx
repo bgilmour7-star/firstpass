@@ -74,7 +74,7 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
           </span>
           {header}
           <h1 className="font-display text-[26px] font-extrabold leading-8">{day}&rsquo;s in</h1>
-          <p className="text-ink-200">{scrimmage ? (mine.focus ? `You asked for ${mine.focus.skill ? skillById.get(mine.focus.skill)?.name : topicById.get(mine.focus.topic)?.name}.` : `Scrimmage logged as ${mine.overall ? OVERALL_LABEL[mine.overall][0] : 'done'}.`) : othersNamed.length ? `With ${othersNamed.join(' and ')}’s answers, here’s what it adds up to.` : 'Here’s what it adds up to.'}</p>
+          <p className="text-ink-200">{scrimmage ? (mine.focus ? `You asked for ${mine.focus.skill ? skillById.get(mine.focus.skill)?.name : topicById.get(mine.focus.topic)?.name}.` : `${p.type === 'game' ? 'Game' : 'Scrimmage'} logged as ${mine.overall ? OVERALL_LABEL[mine.overall][0] : 'done'}.`) : othersNamed.length ? `With ${othersNamed.join(' and ')}’s answers, here’s what it adds up to.` : 'Here’s what it adds up to.'}</p>
         </div>
 
         {!scrimmage && (
@@ -213,7 +213,7 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
 
   if (scrimmage) {
     const topics = library.topics.map((t) => ({ id: t.id, name: t.name, skills: library.skills.filter((s) => s.topic === t.id).map((s) => ({ id: s.id, name: s.name })) }));
-    return <ScrimmageForm practiceId={p.id} day={day} header={header} initial={mine} topics={topics} />;
+    return <ScrimmageForm practiceId={p.id} day={day} game={p.type === 'game'} header={header} initial={mine} topics={topics} />;
   }
 
   return (

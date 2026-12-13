@@ -251,7 +251,7 @@ export function Builder({
       x.kind === 'add-level' ? `Added Level ${x.level}` : x.kind === 'drop-level' ? `Turned off Level ${x.level}` : x.kind === 'water-before' ? 'Added a water break before it' : x.kind === 'game-before' ? `Added ${byId.get(x.drillId!)?.funName ?? 'a game'} before it` : `Swapped in for ${oldName}`;
     const next = applySuggestion(blocks, x, byId, startAt);
     const added = next.find((y) => !blocks.some((o) => o.id === y.id))?.id;
-    setApplied((prev) => [...prev, { key: x.key, blockId: x.blockId, done, why: x.title.replace(/\.$/, ''), from: x.source === 'goal' ? 'from your season goals' : x.source === 'scrimmage' ? `from ${suggest?.day ?? 'the last'}’s scrimmage` : `from ${suggest?.day ?? 'the last'}’s check-in`, before: b, added, short: x.kind === 'swap' ? `${byId.get(x.drillId!)?.funName ?? oldName} · swapped in` : x.short }]);
+    setApplied((prev) => [...prev, { key: x.key, blockId: x.blockId, done, why: x.title.replace(/\.$/, ''), from: x.source === 'goal' ? 'from your season goals' : x.source === 'scrimmage' ? `from ${suggest?.day ?? 'the last'}’s ${suggest?.lastIsGame ? 'game' : 'scrimmage'}` : `from ${suggest?.day ?? 'the last'}’s check-in`, before: b, added, short: x.kind === 'swap' ? `${byId.get(x.drillId!)?.funName ?? oldName} · swapped in` : x.short }]);
     setBlocks(() => next);
     if (x.source === 'goal') void goalSuggestionTaken(plan.id, x.key).catch(() => undefined);
   }
@@ -867,6 +867,7 @@ export function Builder({
                       <SuggestionBox
                         s={sugFor.get(b.id)!}
                         day={suggest.day}
+                        game={suggest.lastIsGame}
                         drill={sugFor.get(b.id)!.drillId ? byId.get(sugFor.get(b.id)!.drillId!) : undefined}
                         onApply={() => act(sugFor.get(b.id)!)}
                         onPick={() => pickFor(sugFor.get(b.id)!, i)}
@@ -934,7 +935,7 @@ export function Builder({
             })()}
           />
           {suggest?.goals && <GoalsPanel goals={suggest.goals} shares={planShares(blocks, byId, gc)} />}
-          {suggest && <ScrimmageRecap day={suggest.day} checkins={suggest.checkins} />}
+          {suggest && <ScrimmageRecap day={suggest.day} game={suggest.lastIsGame} checkins={suggest.checkins} />}
           {askedFocus && <FocusPanel label={askedFocus.label} from={askedFocus.from} covered={focusCoverage(askedFocus, blocks.flatMap(drillIds), byId)} onFind={() => openAdd(addAt())} />}
           {suggest && <CheckinPanel day={suggest.day} open={[...openSug].sort((x, y) => blocks.findIndex((b) => b.id === x.blockId) - blocks.findIndex((b) => b.id === y.blockId))} applied={applied} kept={keptSug} stays={sug.stays} />}
           <PanelSec className="hidden lg:flex" title="Who's here today" right={`${units.reduce((n, u) => n + u.skaters, 0)} skaters · ${coachesToday(team, plan.attendance)} coach${coachesToday(team, plan.attendance) === 1 ? '' : 'es'}`}>

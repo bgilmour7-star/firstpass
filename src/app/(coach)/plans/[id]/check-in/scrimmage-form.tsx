@@ -16,7 +16,7 @@ const FIRST = ['Stopping', 'Passing and receiving', 'Playing the game', 'Moving 
 
 const chip = (on: boolean) => `min-h-11 rounded-full border px-3.5 text-sm ${on ? 'border-ink-100 bg-ink-100 font-semibold text-surface-100' : 'border-border-100 bg-surface-100 hover:bg-surface-200'}`;
 
-export function ScrimmageForm({ practiceId, day, header, initial, topics }: { practiceId: string; day: string; header: React.ReactNode; initial: Checkin | null; topics: FocusTopic[] }) {
+export function ScrimmageForm({ practiceId, day, game = false, header, initial, topics }: { practiceId: string; day: string; game?: boolean; header: React.ReactNode; initial: Checkin | null; topics: FocusTopic[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState('');
@@ -41,7 +41,7 @@ export function ScrimmageForm({ practiceId, day, header, initial, topics }: { pr
     <div className="mx-auto flex max-w-md flex-col pb-32">
       <div className="flex flex-col gap-1 pb-4">
         {header}
-        <h1 className="font-display text-[26px] font-extrabold leading-8">How was {day}’s scrimmage?</h1>
+        <h1 className="font-display text-[26px] font-extrabold leading-8">How was {day}’s {game ? 'game' : 'scrimmage'}?</h1>
       </div>
 
       <section className="border-t border-border-100 py-4">
