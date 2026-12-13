@@ -119,7 +119,7 @@ const GOAL_MESSAGES: Record<string, string> = {
 
 /** Head coach: set or change the season goal for one area, as a target score (decision 0065). */
 export async function saveGoal(raw: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
-  const { coach, team } = await requireTeam('/progress/goals');
+  const { coach, team } = await requireTeam('/progress/goals/edit');
   const parsed = goalInput.safeParse(raw);
   if (!parsed.success) return { ok: false, error: 'Something didn’t add up. Try again.' };
   try {
@@ -140,7 +140,7 @@ export async function saveGoal(raw: unknown): Promise<{ ok: true } | { ok: false
 
 /** Head coach: remove a goal (kept as history). */
 export async function removeGoal(goalId: string): Promise<{ ok: true } | { ok: false; error: string }> {
-  const { team } = await requireTeam('/progress/goals');
+  const { team } = await requireTeam('/progress/goals/edit');
   if (typeof goalId !== 'string' || !goalId) return { ok: false, error: 'Something didn’t add up.' };
   try {
     await (await getProgressStore()).endGoal(team.id, goalId);

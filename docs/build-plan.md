@@ -307,6 +307,9 @@ Videos on drills, then on Request a drill, then the "I" copy sweep. Plan: Practi
 - [x] PR 2 (#206): migration for `drill_requests.links`; Request a drill takes several links; after-send state with Request another; "n of 5 open"; admin request page shows them; update the drill-requests skill. No transcript is stored.
 - [x] PR 3 (#208): "I" instead of "Claude" in coach-facing copy; neutral wording in admin; decision 0070.
 - [x] PR 4 (#216): Home progress rows match the season page (boxed 1-5 lanes, goal flag and tick kept); no change across the skaters-to-groups switch, with a line saying why; Set goals on the season page. All-months view waits for 4+ months scored.
+- [x] PR 5 (#222): a goal can be at or below the score (decision 0071); migration run.
+- [x] PR 6 (#224): Goals page is a read-only overview with a Goals tab on Progress (decision 0072 controls); the one-skill editor moves to /progress/goals/edit until the edit sheet (#225).
+- [ ] PR 7 (#225): goals edit sheet, one save. PR 8 (#226): discoverability. PR 9 (#227): cleanup.
 
 ## Later
 Stripe billing (second team) #130, parent feedback #131, association admin #132, progression chains across weeks #133, TeamSnap/SportNinja APIs #134.
