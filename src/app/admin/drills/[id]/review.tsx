@@ -15,6 +15,7 @@ import { areaOf, library, skillById, topicById } from '@/lib/skills/library';
 import { tagProblems } from '@/lib/skills/tags';
 import type { DrillRequest } from '@/lib/requests/schema';
 import { addReviewNote, closeDiagramRequest, moveStatus, requestDiagramChange, saveDrill } from '../actions';
+import { Button } from '@/components/ui/button';
 
 const MOVE_LABEL: Record<Status, Partial<Record<Status, string>>> = {
   draft: { in_review: 'Send for review', archived: 'Archive' },
@@ -153,16 +154,15 @@ export function DrillReview({ detail, asked = null }: { detail: DrillDetail; ask
             {moves.map((to) => {
               const forward = detail.drill.status === 'archived' || (to !== 'archived' && ORDER.indexOf(to) > ORDER.indexOf(detail.drill.status));
               return (
-                <button
+                <Button
                   key={to}
-                  type="button"
+                  kind={forward ? 'primary' : 'secondary'}
                   disabled={pending}
                   aria-expanded={to === 'archived' ? archiving : undefined}
                   onClick={() => (to === 'archived' ? setArchiving((x) => !x) : move(to))}
-                  className={`min-h-11 rounded-full px-5 text-sm font-medium disabled:opacity-[var(--opacity-disabled)] ${forward ? 'bg-rink-100 text-surface-100 hover:bg-rink-200' : 'border border-border-100 hover:bg-surface-200'}`}
                 >
                   {MOVE_LABEL[detail.drill.status][to]}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -448,9 +448,9 @@ export function DrillReview({ detail, asked = null }: { detail: DrillDetail; ask
             <button type="button" onClick={() => { setDraft(detail.drill); setErrors({}); }} className="ml-auto min-h-11 rounded-full px-4 text-sm hover:bg-surface-200">
               Discard
             </button>
-            <button type="button" onClick={save} disabled={pending} className="min-h-11 rounded-full bg-rink-100 px-6 text-sm font-medium text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]">
+            <Button onClick={save} disabled={pending}>
               {pending ? 'Saving…' : 'Save'}
-            </button>
+            </Button>
           </div>
         </div>
       )}

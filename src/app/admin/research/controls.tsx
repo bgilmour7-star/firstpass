@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import type { CallStatus, GiftCard } from '@/lib/discovery/schema';
 import { setCallStatus, setGiftCard, setThemes } from './actions';
+import { Button } from '@/components/ui/button';
 
 const pill = 'inline-flex min-h-10 items-center rounded-full border border-border-200 bg-surface-100 px-3.5 text-[13px] font-medium text-ink-100 hover:bg-surface-200 disabled:opacity-[var(--opacity-disabled)]';
 
@@ -100,9 +101,9 @@ export function Themes({ kind, id, themes, known }: { kind: 'response' | 'note';
           <option key={k} value={k} />
         ))}
       </datalist>
-      <button type="submit" disabled={pending} className="min-h-10 rounded-full bg-rink-100 px-4 text-[13px] font-semibold text-surface-100 hover:bg-rink-200">
+      <Button type="submit" disabled={pending}>
         Save
-      </button>
+      </Button>
       <button type="button" onClick={() => setEditing(false)} className="min-h-10 px-2 text-[13px] text-ink-200 hover:text-ink-100">
         Cancel
       </button>

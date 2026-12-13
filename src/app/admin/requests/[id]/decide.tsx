@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { askClaudeAgain, decideChange, declineRequest } from '../../drills/actions';
 import { FEEDBACK_MAX } from '@/lib/requests/schema';
+import { Button } from '@/components/ui/button';
 
 type Mode = 'idle' | 'declining' | 'asking';
 
@@ -66,9 +67,9 @@ export function Decide({ requestId, kind, canAccept, canAsk, requester }: { requ
             />
           </label>
           <div className="flex gap-2">
-            <button type="button" disabled={pending || note.trim().length < 3} onClick={ask} className="min-h-11 rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-60">
+            <Button disabled={pending || note.trim().length < 3} onClick={ask}>
               Send back
-            </button>
+            </Button>
             <button type="button" onClick={() => setMode('idle')} className="min-h-11 rounded-full px-5 text-sm text-ink-200 hover:bg-surface-200">
               Cancel
             </button>
@@ -78,9 +79,9 @@ export function Decide({ requestId, kind, canAccept, canAsk, requester }: { requ
       {mode === 'idle' && (
         <div className="flex flex-wrap items-center gap-2">
           {canAccept && (
-            <button type="button" disabled={pending} onClick={() => decide(true)} className="min-h-11 rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-60">
+            <Button disabled={pending} onClick={() => decide(true)}>
               Accept the change
-            </button>
+            </Button>
           )}
           {canAsk && (
             <button type="button" onClick={() => setMode('asking')} className="min-h-11 rounded-full border border-ink-100 px-5 text-sm font-medium hover:bg-surface-200">

@@ -9,6 +9,7 @@ import { PART_LABEL } from '@/lib/drills/schema';
 import { Rink } from '@/components/ds';
 import { Decide } from './decide';
 import { VideoTile } from '@/components/video-tile';
+import { LinkButton } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
 
@@ -102,9 +103,9 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
       )}
 
       {r.kind === 'new' && r.drillId && (
-        <Link href={`/admin/drills/${r.drillId}`} className="w-fit rounded-full bg-rink-100 px-5 py-2.5 text-sm font-semibold text-surface-100 hover:bg-rink-200">
+        <LinkButton href={`/admin/drills/${r.drillId}`} className="w-fit">
           Review the draft
-        </Link>
+        </LinkButton>
       )}
 
       {r.kind === 'change' && current && r.proposed && (

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { AGES, SEGMENTS, SEGMENT_LABEL, SEGMENT_NOTE, problems, type Block, type Draft } from '@/lib/broadcasts/schema';
 import { deleteEmail, previewEmail, saveEmail, sendNow, sendTestEmail, uploadImage, whoGetsIt } from '../actions';
+import { Button } from '@/components/ui/button';
 
 // The editor for one email (decision 0035): subject, blocks, who gets it, with the email in the Firstpass template
 // beside it. Saves itself a moment after each change. Sending asks once more with the number of coaches, and stops
@@ -208,9 +209,9 @@ export function Compose({ id, initial, to }: { id: string; initial: Draft; to: s
                 Send “{d.subject.trim()}” to <b className="font-semibold">{coaches(count)}</b> now? You can’t undo it.
               </p>
               <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={pending} onClick={send} className="inline-flex min-h-11 items-center rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]">
+                <Button disabled={pending} onClick={send}>
                   {pending ? 'Sending…' : 'Send now'}
-                </button>
+                </Button>
                 <button type="button" disabled={pending} onClick={() => setConfirming(false)} className={quiet}>
                   Cancel
                 </button>
@@ -218,9 +219,9 @@ export function Compose({ id, initial, to }: { id: string; initial: Draft; to: s
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" disabled={todo.length > 0 || !count || pending} onClick={() => setConfirming(true)} className="inline-flex min-h-11 items-center rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]">
+              <Button disabled={todo.length > 0 || !count || pending} onClick={() => setConfirming(true)}>
                 Send to {coaches(count)}
-              </button>
+              </Button>
               <button
                 type="button"
                 disabled={pending}
