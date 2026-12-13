@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { Button, LinkButton } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { Segmented } from '@/components/ui/segmented';
 import { Stepper } from '@/components/ui/stepper';
+import { Tabs } from '@/components/ui/tabs';
 
 // Live examples for Admin → Design system: the real components, with state so they can be tried.
 
@@ -26,6 +28,49 @@ export function SegmentedDemo() {
         <span className="text-xs font-medium text-ink-200">sm (admin forms)</span>
         <Segmented size="sm" label="Usual ice" options={ICE} value={b} onChange={setB} />
       </div>
+    </div>
+  );
+}
+
+const DOT = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>;
+
+export function ButtonDemo() {
+  const row = 'flex flex-wrap items-center gap-3';
+  return (
+    <div className="flex flex-col gap-4">
+      <div className={row}>
+        <Button>Save goals</Button>
+        <Button kind="secondary">Play for the kids</Button>
+        <Button kind="accent">Add drill</Button>
+        <Button kind="text">Suggest a change</Button>
+        <Button kind="destructive">Remove goal</Button>
+        <Button disabled>Saving…</Button>
+      </div>
+      <div className={row}>
+        <Button size="lg">Check in</Button>
+        <Button kind="secondary" icon={DOT}>Add a goal</Button>
+        <LinkButton href="/admin/design-system" kind="secondary">A link that looks like a button</LinkButton>
+      </div>
+    </div>
+  );
+}
+
+export function TabsDemo() {
+  return (
+    <div className="flex max-w-xl flex-col gap-2">
+      <Tabs label="Example" current="goals" tabs={[{ id: 'report', href: '#', label: 'Latest report' }, { id: 'season', href: '#', label: 'Over the season' }, { id: 'goals', href: '#', label: 'Goals' }]} />
+      <Tabs label="Example with counts" current="all" tabs={[{ id: 'all', href: '#', label: 'All', count: 24 }, { id: 'open', href: '#', label: 'Open', count: 3 }]} />
+    </div>
+  );
+}
+
+const LV = [['1', 'Level 1'], ['2', 'Level 2'], ['3', 'Level 3']] as const;
+export function SegmentedBlockDemo() {
+  const [v, setV] = useState<(typeof LV)[number][0]>('1');
+  return (
+    <div className="max-w-md">
+      <span className="text-xs font-medium text-ink-200">block (full width)</span>
+      <Segmented block label="Level" options={LV} value={v} onChange={setV} />
     </div>
   );
 }

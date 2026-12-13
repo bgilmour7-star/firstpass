@@ -3,7 +3,7 @@ import tokens from '../../../../design-system/tokens.json';
 import { UI_REGISTRY } from '@/components/ui/registry';
 import { rowCard } from '@/components/ui/row-card';
 import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
-import { ChipDemo, SegmentedDemo, StepperDemo } from './demos';
+import { ButtonDemo, ChipDemo, SegmentedBlockDemo, SegmentedDemo, StepperDemo, TabsDemo } from './demos';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,7 +89,14 @@ export default async function DesignSystemPage() {
                 ))}
               </div>
             )}
-            {e.name === 'Segmented' && <SegmentedDemo />}
+            {e.name === 'Button' && <ButtonDemo />}
+            {e.name === 'Tabs' && <TabsDemo />}
+            {e.name === 'Segmented' && (
+              <div className="flex flex-col gap-4">
+                <SegmentedDemo />
+                <SegmentedBlockDemo />
+              </div>
+            )}
             {e.name === 'Chip' && <ChipDemo />}
             {e.name === 'Stepper' && <StepperDemo />}
             {e.name === 'NextUpCard' && (
