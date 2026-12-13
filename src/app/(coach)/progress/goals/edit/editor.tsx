@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Attribute } from '@/lib/progress/levels';
 import { firstTarget, MIN, nextTarget, STEP } from '@/lib/progress/goal-target';
-import { removeGoal, saveGoal } from '../actions';
+import { removeGoal, saveGoal } from '../../actions';
 
 // Season goals (decision 0065): the head coach picks a target score for an area, in 0.5 steps, and a date.
 // The skill groups under the area show where the team is now, so the coach sees which ones hold it back.

@@ -62,9 +62,10 @@ export function ProgressLanes({ rows, label, span }: { rows: ProgressRow[]; labe
   );
 }
 
-function Lane({ row: r }: { row: ProgressRow }) {
+export function Lane({ row: r }: { row: ProgressRow }) {
   const g = r.goal;
-  const moved = r.before != null && r.before !== r.now;
+  // The run of earlier months when there is one, else just last round's dot when it moved.
+  const trail = r.history?.length ? r.history : r.before != null && r.before !== r.now ? [r.before] : [];
   return (
     <span className="relative block h-7">
       <span aria-hidden="true" className="absolute inset-0 grid grid-cols-5 gap-1">
@@ -81,8 +82,14 @@ function Lane({ row: r }: { row: ProgressRow }) {
           </svg>
         </>
       )}
-      {moved && <span aria-hidden="true" className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded bg-rink-100/60" style={{ left: `${Math.min(levelPos(r.before!), levelPos(r.now!))}%`, width: `${Math.abs(levelPos(r.now!) - levelPos(r.before!))}%` }} />}
-      {moved && <span aria-hidden="true" className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-rink-100 bg-surface-100" style={{ left: `${levelPos(r.before!)}%` }} />}
+      {trail.length > 0 && (
+        <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 100 10" preserveAspectRatio="none">
+          <polyline points={[...trail, r.now!].map((v) => `${levelPos(v)},5`).join(' ')} fill="none" stroke="var(--rink-100)" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity="0.5" />
+        </svg>
+      )}
+      {trail.map((v, i) => (
+        <span key={i} aria-hidden="true" className="absolute top-1/2 size-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-rink-100 bg-surface-100" style={{ left: `${levelPos(v)}%` }} />
+      ))}
       <span aria-hidden="true" className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rink-100 ring-2 ring-surface-100" style={{ left: `${levelPos(r.now!)}%` }} />
     </span>
   );
