@@ -1,7 +1,7 @@
 import { buttonClass } from '@/components/ui/button-style';
 import { BOOKING_URL } from '@/lib/site/booking';
 
-// "Book a call with Brett" (decision 0062): the association page's main ask, beside the email form
+// "Book a call with Brett" (decision 0073): the association page's main ask, beside the email form
 // for people who'd rather write. Sits in a teal band, so it matches the form card's size and shape.
 // The offer is the thing NMHA asked for: every team starting the season from the same plan.
 export function BookCallCard() {
