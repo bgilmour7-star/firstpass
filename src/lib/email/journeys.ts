@@ -178,8 +178,8 @@ export const REGISTRY: Entry[] = [
 
   // Drill requests
   {
-    id: 'requests.ready', section: 'requests', journey: 'requests', step: 'ready', name: 'Drill ready to review', when: 'When Claude drafts it',
-    trigger: 'Claude drafts a coach’s request', condition: 'Always', audience: 'other', to: 'Admins', from: FIRSTPASS,
+    id: 'requests.ready', section: 'requests', journey: 'requests', step: 'ready', name: 'Drill ready to review', when: 'When the draft is ready',
+    trigger: 'A coach’s request is drafted', condition: 'Always', audience: 'other', to: 'Admins', from: FIRSTPASS,
     file: 'src/lib/email/request-emails.ts', fn: 'draftReadyEmail', sentBy: 'cron', tag: 'drill-request-ready',
     preview: () => draftReadyEmail({ kind: 'new', requester: 'Kara', teamName: 'Nanaimo U7 Avalanche', drillName: 'Sharks and Minnows', description: 'A tag game where the weaker skaters get a head start.', reviewUrl: `${SITE}/admin/drills/sample` }),
   },

@@ -67,7 +67,7 @@ export default async function DrillQueue({ searchParams }: { searchParams: Promi
                     </span>
                     <span className="text-ink-200">
                       {r.requesterName ?? 'A coach'}
-                      {r.teamName ? `, ${r.teamName}` : ''} · {ready ? 'Waiting for you' : 'Waiting for Claude'}
+                      {r.teamName ? `, ${r.teamName}` : ''} · {ready ? 'Waiting for you' : 'Waiting for the draft'}
                     </span>
                   </Link>
                 </li>

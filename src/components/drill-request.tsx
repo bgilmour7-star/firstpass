@@ -9,10 +9,10 @@ import { sendDrillRequest } from '@/app/(coach)/drills/request-actions';
 
 // Asking for a drill (decision 0018). "Request a drill" opens a sheet with one row of choices and
 // a description; "Suggest a change" opens one text box in place. Either way the confirmation sits
-// where the request was made, in plain words: sent, Claude drafts it, then it's reviewed.
+// where the request was made, in plain words: sent, I draft it, then it's reviewed.
 
 const box = 'w-full rounded-md border border-border-100 bg-surface-100 px-3 py-2 text-[15px] leading-6';
-export const SENT_LINE = 'Sent. Claude drafts it by tomorrow morning, then it’s reviewed. You’ll get an email when it’s decided.';
+export const SENT_LINE = 'Sent. I’ll draft it by tomorrow morning, then it’s reviewed. You’ll get an email when it’s decided.';
 
 function Choice<T extends string>({ label, options, value, onChange, labels }: { label: string; options: readonly T[]; value: T | undefined; onChange: (v: T | undefined) => void; labels: Record<T, string> }) {
   return (
@@ -114,7 +114,7 @@ function RequestSheet({ prefill, waiting, onClose, onSent, onAnother }: { prefil
         <header className="flex items-start gap-3 border-b border-border-100 px-5 pb-4 pt-3 sm:pt-5">
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-[24px] font-extrabold leading-7">Request a drill</h2>
-            <p className="mt-1 text-[13px] leading-5 text-ink-200">Claude drafts it with a diagram by tomorrow morning. It’s reviewed before any coach sees it.</p>
+            <p className="mt-1 text-[13px] leading-5 text-ink-200">I’ll draft it with a diagram by tomorrow morning. It’s reviewed before any coach sees it.</p>
             <p className="mt-1 font-mono text-xs text-ink-200">{Math.min(waiting, OPEN_LIMIT)} of {OPEN_LIMIT} open</p>
           </div>
           <button type="button" aria-label="Close" onClick={onClose} className="-mr-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-200 hover:bg-surface-200 hover:text-ink-100">
@@ -312,7 +312,7 @@ export function SuggestChange({ drillId, drillName }: { drillId: string; drillNa
       <label className="flex flex-col gap-2">
         <span className="text-sm font-semibold">What would make {drillName} work better?</span>
         <textarea autoFocus required rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Too much waiting in line? A level that's too hard? Say what you saw." className={box} />
-        <span className="text-xs text-ink-200">No kids’ names, please. Claude drafts the change; the drill stays as it is until it’s reviewed.</span>
+        <span className="text-xs text-ink-200">No kids’ names, please. I’ll draft the change; the drill stays as it is until it’s reviewed.</span>
       </label>
       {error && (
         <p role="alert" className="text-sm text-flag-100">

@@ -56,7 +56,7 @@ export function EmailCard({ item, firstName, code, canSend, log, draft }: { item
       <div className="flex flex-col gap-1.5">
         <p className="text-xs font-semibold text-ink-200">Start from</p>
         <div role="group" aria-label="Start from" className="flex flex-wrap gap-2">
-          {draft && <button type="button" aria-pressed={tpl === 'claude'} onClick={() => pickTemplate('claude')} className={chip(tpl === 'claude')}>Claude’s draft</button>}
+          {draft && <button type="button" aria-pressed={tpl === 'claude'} onClick={() => pickTemplate('claude')} className={chip(tpl === 'claude')}>Drafted reply</button>}
           {TEMPLATES.map((t) => <button key={t} type="button" aria-pressed={tpl === t} onClick={() => pickTemplate(t)} className={chip(tpl === t)}>{TEMPLATE_LABEL[t]}</button>)}
         </div>
       </div>

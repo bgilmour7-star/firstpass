@@ -30,8 +30,8 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   const status =
     r.state === 'sent'
       ? redoing
-        ? 'Sent back to Claude, redrawing with the next morning run'
-        : 'Waiting for Claude (drafts once a day, in the morning)'
+        ? 'Sent back for a redraw with the next morning run'
+        : 'Waiting for the draft (drafted once a day, in the morning)'
       : r.state === 'drafted'
         ? r.feedback.length > 0
           ? `Redrawn (round ${r.feedback.length + 1}), waiting for you`
@@ -80,14 +80,14 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
 
       {r.claudeNote && (
         <section className="flex flex-col gap-1">
-          <h2 className="text-sm font-semibold">Claude&apos;s note</h2>
+          <h2 className="text-sm font-semibold">Drafting note</h2>
           <p className="text-sm leading-6">{r.claudeNote}</p>
         </section>
       )}
 
       {r.feedback.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold">Your notes to Claude</h2>
+          <h2 className="text-sm font-semibold">Your notes for the redraw</h2>
           <ol className="flex flex-col gap-2">
             {r.feedback.map((f, i) => (
               <li key={f.at} className="flex flex-col gap-0.5 border-l-2 border-border-100 pl-3">
