@@ -6,6 +6,7 @@ import type { AgeGroup } from '@/lib/drills/schema';
 import { themeProblems, type ThemesDraft } from '@/lib/skills/themes';
 import { discardThemes, publishThemes, saveThemes } from './actions';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 export type SkillOption = { id: string; name: string; topic: string; area: string };
 
@@ -52,7 +53,7 @@ function SkillPicker({ all, value, taken, onChange }: { all: SkillOption[]; valu
           ))}
         </ul>
       )}
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="min-h-11 self-start rounded-full border border-border-200 px-4 text-sm hover:bg-surface-200">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`${buttonClass({ kind: 'secondary' })} self-start`}>
         {open ? 'Done' : value.length ? 'Add or remove skills' : 'Choose skills'}
       </button>
       {open && (
@@ -221,7 +222,7 @@ export function PhasesEditor({ age, initial, live, skills, usage, hasDraft }: { 
               })}
               {mates.length < 3 && (
                 <div className="px-4 py-3">
-                  <button type="button" onClick={() => addTheme(p.id)} className="min-h-11 rounded-full border border-border-200 px-4 text-sm hover:bg-surface-200">
+                  <button type="button" onClick={() => addTheme(p.id)} className={buttonClass({ kind: 'secondary' })}>
                     Add a theme
                   </button>
                 </div>
@@ -231,7 +232,7 @@ export function PhasesEditor({ age, initial, live, skills, usage, hasDraft }: { 
         );
       })}
 
-      <button type="button" onClick={addPhase} className="min-h-11 self-start rounded-full border border-border-200 px-4 text-sm hover:bg-surface-200">
+      <button type="button" onClick={addPhase} className={`${buttonClass({ kind: 'secondary' })} self-start`}>
         Add a phase
       </button>
 
@@ -260,7 +261,7 @@ export function PhasesEditor({ age, initial, live, skills, usage, hasDraft }: { 
                 </button>
               )}
               {dirty && (
-                <button type="button" onClick={save} disabled={pending} className="min-h-11 rounded-full border border-border-200 px-5 text-sm hover:bg-surface-200 disabled:opacity-[var(--opacity-disabled)]">
+                <button type="button" onClick={save} disabled={pending} className={buttonClass({ kind: 'secondary' })}>
                   {pending ? 'Saving…' : 'Save draft'}
                 </button>
               )}

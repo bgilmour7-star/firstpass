@@ -13,6 +13,7 @@ import { StarIcon, starredBy } from '@/components/favorite-button';
 import type { DrillFeedback } from '@/lib/plans/feedback';
 import { sharePlan, stopSharing } from '../actions';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 // Small pieces of the plan builder: icons, menus, steppers, the drill drawer, sharing and
 // the "Who's here today" dialog.
@@ -350,7 +351,7 @@ export function LibraryDrawer({
                   ['huddle', 'Huddle · 3 min'],
                 ] as const
               ).map(([k, label]) => (
-                <button key={k} type="button" onClick={() => onActivity(k)} className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-border-100 px-3 text-[13px] hover:bg-surface-200">
+                <button key={k} type="button" onClick={() => onActivity(k)} className={`${buttonClass({ kind: 'secondary' })} shrink-0`}>
                   {label}
                 </button>
               ))}
@@ -514,7 +515,7 @@ export function ShareControl({ practiceId, initial, compact, labelled }: { pract
           Share
         </button>
       ) : (
-        <button type="button" aria-expanded={open} aria-label="Share" title="Share this plan" onClick={toggle} className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border-100 px-3.5 text-sm font-medium hover:bg-surface-200">
+        <button type="button" aria-expanded={open} aria-label="Share" title="Share this plan" onClick={toggle} className={buttonClass({ kind: 'secondary' })}>
           {Icon.share(16)} <span className={labelled ? '' : 'hidden lg:inline'}>Share</span>
         </button>
       )}
@@ -669,7 +670,7 @@ export function AttendanceDialog({
             Update the plan
           </Button>
           {ask && (
-            <button type="button" onClick={() => onApply(clean({ ...a, groups: value?.groups }), 'keep')} className="min-h-12 rounded-full border border-border-100 px-4 text-base hover:bg-surface-200">
+            <button type="button" onClick={() => onApply(clean({ ...a, groups: value?.groups }), 'keep')} className={buttonClass({ kind: 'secondary', size: 'lg' })}>
               Save, keep the plan
             </button>
           )}

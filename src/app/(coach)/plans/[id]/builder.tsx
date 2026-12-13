@@ -58,6 +58,7 @@ import { partForSlot } from '@/lib/plans/drawer';
 import { planShares, suggestions, type Suggestion } from '@/lib/plans/suggest';
 import { AppliedNote, CheckinPanel, FocusPanel, GoalsPanel, PhoneLine, ScrimmageRecap, SuggestionBox, type Applied, type SuggestContext } from './suggestions';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 // The plan builder (decision 0004). A sticky plan bar keeps the key actions in reach on long plans
 // (a bottom bar on phones); blocks can be added at any gap and changed to another kind in place;
@@ -709,7 +710,7 @@ export function Builder({
             <Link
               href={`/today?plan=${plan.id}`}
               aria-label="Rink-side" title="Rink-side"
-              className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border-100 px-3.5 text-sm font-medium hover:bg-surface-200"
+              className={buttonClass({ kind: 'secondary' })}
             >
               {Icon.rinkside(16)}
               <span className="hidden 2xl:inline">Rink-side</span>
@@ -717,7 +718,7 @@ export function Builder({
             <Link
               href={`/plans/${plan.id}/print`}
               aria-label="Print" title="Print"
-              className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border-100 px-3.5 text-sm font-medium hover:bg-surface-200"
+              className={buttonClass({ kind: 'secondary' })}
             >
               {Icon.print(16)}
               <span className="hidden 2xl:inline">Print</span>
@@ -771,11 +772,11 @@ export function Builder({
             <li role="status" className="mb-2 mt-3 flex flex-col gap-2 rounded-xl border border-rink-100 px-3.5 py-3 lg:mt-0">
               <span className="text-sm leading-normal">{changed.text}</span>
               <span className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => { setPlan((p) => ({ ...p, attendance: changed.prev })); setChanged(null); }} className="min-h-10 rounded-full border border-border-100 px-3.5 text-sm hover:bg-surface-200">
+                <button type="button" onClick={() => { setPlan((p) => ({ ...p, attendance: changed.prev })); setChanged(null); }} className={buttonClass({ kind: 'secondary' })}>
                   Undo
                 </button>
                 {changed.free > 0 && (
-                  <button type="button" onClick={() => { setChanged(null); document.getElementById('time-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="min-h-10 rounded-full border border-border-100 px-3.5 text-sm hover:bg-surface-200">
+                  <button type="button" onClick={() => { setChanged(null); document.getElementById('time-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className={buttonClass({ kind: 'secondary' })}>
                     Use the {changed.free} minutes
                   </button>
                 )}
@@ -1531,7 +1532,7 @@ function TimeCard({
     setOpen(false);
     fn();
   };
-  const btn = 'flex min-h-11 w-full items-center justify-center rounded-full border border-border-100 bg-surface-100 px-3 text-[13px] font-medium hover:bg-surface-200';
+  const btn = buttonClass({ kind: 'secondary', block: true });
   if (diff === 0 || (diff < 0 && dismissed))
     return (
       <section className="flex flex-col gap-2.5 pb-[18px]">
@@ -1746,7 +1747,7 @@ function VarietyBox({ w, also, onSwap, onBreak, onKeep }: { w: VarietyWarning; a
           Swap
         </button>
         {breakLabel && (
-          <button type="button" onClick={onBreak} className="min-h-9 rounded-full border border-border-100 bg-surface-100 px-4 text-sm font-medium hover:bg-surface-300">
+          <button type="button" onClick={onBreak} className={buttonClass({ kind: 'secondary' })}>
             {breakLabel}
           </button>
         )}

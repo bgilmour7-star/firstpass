@@ -16,6 +16,7 @@ import { tagProblems } from '@/lib/skills/tags';
 import type { DrillRequest } from '@/lib/requests/schema';
 import { addReviewNote, closeDiagramRequest, moveStatus, requestDiagramChange, saveDrill } from '../actions';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 const MOVE_LABEL: Record<Status, Partial<Record<Status, string>>> = {
   draft: { in_review: 'Send for review', archived: 'Archive' },
@@ -244,7 +245,7 @@ export function DrillReview({ detail, asked = null }: { detail: DrillDetail; ask
                   </div>
                 ))}
                 {draft.levels.length < MAX_LEVELS - 1 ? (
-                  <button type="button" onClick={addLevel} className="min-h-10 w-fit rounded-full border border-border-100 px-4 text-sm font-medium hover:bg-surface-200">
+                  <button type="button" onClick={addLevel} className={`${buttonClass({ kind: 'secondary' })} w-fit`}>
                     + Add level {draft.levels.length + 2}
                   </button>
                 ) : (
@@ -551,7 +552,7 @@ function VideosEditor({ videos, onChange, error }: { videos: Drill['videos']; on
     [next[i], next[j]] = [next[j], next[i]];
     onChange(next);
   };
-  const btn = 'min-h-9 rounded-full border border-border-100 px-3 text-sm font-medium hover:border-ink-200 disabled:opacity-40';
+  const btn = buttonClass({ kind: 'secondary' });
   return (
     <div className="flex flex-col gap-4">
       {videos.length === 0 && <p className="text-sm text-ink-200">No videos yet.</p>}
@@ -998,7 +999,7 @@ function DiagramChanges({
                       <Rink spec={current} title={`${title} now`} detail="thumb" className="rounded-sm outline outline-2 outline-whistle-100" />
                     </figure>
                   </div>
-                  <button type="button" onClick={() => onRestore(r.before!)} className="min-h-10 w-fit rounded-full border border-border-100 px-4 text-sm font-medium hover:bg-surface-200">
+                  <button type="button" onClick={() => onRestore(r.before!)} className={`${buttonClass({ kind: 'secondary' })} w-fit`}>
                     Put the old diagram back
                   </button>
                 </div>

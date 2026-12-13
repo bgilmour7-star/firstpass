@@ -11,6 +11,7 @@ import { FilterPill } from '../conversions/filters';
 import { ResearchTabs } from './tabs';
 import { ResponseActions, Themes } from './controls';
 import { MigrationMissing, loadDiscovery, shortDay } from './load';
+import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,7 +66,7 @@ export default async function SurveyPage({ searchParams }: { searchParams: Promi
           <p className="text-sm text-ink-200">Visible to Brett only{since ? ` · Answers since ${since}` : ''}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/s/preview/waitlist" target="_blank" className="inline-flex min-h-11 items-center rounded-full border border-border-200 px-5 text-sm font-medium hover:bg-surface-200">See the survey</Link>
+          <Link href="/s/preview/waitlist" target="_blank" className={buttonClass({ kind: 'secondary' })}>See the survey</Link>
           <ExportButton href="/admin/research/csv" />
         </div>
       </div>

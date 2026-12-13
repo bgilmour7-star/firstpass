@@ -4,8 +4,9 @@ import { useState, useTransition } from 'react';
 import type { CallStatus, GiftCard } from '@/lib/discovery/schema';
 import { setCallStatus, setGiftCard, setThemes } from './actions';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
-const pill = 'inline-flex min-h-10 items-center rounded-full border border-border-200 bg-surface-100 px-3.5 text-[13px] font-medium text-ink-100 hover:bg-surface-200 disabled:opacity-[var(--opacity-disabled)]';
+const pill = buttonClass({ kind: 'secondary' });
 
 /** Mark booked and Card sent (canvas A1), each undoable. */
 export function ResponseActions({ id, wantsCall, callStatus, giftCard, cardDate }: { id: string; wantsCall: boolean; callStatus: CallStatus; giftCard: GiftCard; cardDate?: string }) {

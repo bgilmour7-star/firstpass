@@ -15,6 +15,7 @@ import { FormatLabel } from '@/components/drill-format';
 import { rowCard } from '@/components/ui/row-card';
 import type { RinkDiagramProps } from '../../../../design-system/index';
 import { LinkButton } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 // Next practice (decision 0032), in three states set by the clock:
 // - Before: the plan as a sheet to prepare from. Each drill with its diagram; on a computer one drill
@@ -115,7 +116,7 @@ export function TodayView({
   // On practice day the state isn't known until the clock is read, so the actions and body wait a
   // tick rather than flashing the Before sheet at the rink.
   const waiting = isToday && now === null;
-  const action = 'inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-border-100 bg-surface-100 px-3.5 text-sm font-medium hover:bg-surface-200';
+  const action = buttonClass({ kind: 'secondary' });
   const header = (
     <header className={`flex flex-col gap-3 ${phase === 'before' ? 'lg:flex-row lg:items-end lg:justify-between' : ''}`}>
       <div className="flex min-w-0 flex-col gap-1">
@@ -142,7 +143,7 @@ export function TodayView({
       <button
         type="button"
         onClick={() => now && saveOffset(Math.round(now.getHours() * 60 + now.getMinutes() - toMin(practice.startTime)))}
-        className="min-h-11 rounded-full border border-border-100 px-4 text-sm hover:bg-surface-200"
+        className={buttonClass({ kind: 'secondary' })}
       >
         Start the clock now
       </button>
