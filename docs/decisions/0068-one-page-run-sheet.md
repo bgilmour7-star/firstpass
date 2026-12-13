@@ -8,7 +8,7 @@ A coach asked for every drill on the first page of the printout, so he doesn't f
 The printout (`/plans/[id]/print`) is one page, the run sheet (`src/components/run-sheet.tsx`):
 - Header: team, date, time, ice, groups and counts, and all the gear for the practice in one line.
 - One row per block: start time and minutes, the name, a run-type tag with its icon (Together, Rotate, Squads), the drill's subtitle, its gear and a diagram thumbnail. Every thumbnail is the same height.
-- Levels: the level chips, then one line per level, the first with its minutes, the next with its start time and what it adds.
+- Levels: the level chips, then a numbered line per level: its name in bold, then what it adds. No times (2026-12-13).
 - Rotate: each station's name and which group starts there (easiest group at the first station).
 - Squads: each group's station and its version.
 - Left out: cues, the full steps and whistle times. The plan in the app still has them.
