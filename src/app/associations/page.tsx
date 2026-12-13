@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContentFrame, prose } from '@/components/content/content-frame';
 import { AssociationForm } from '@/components/landing/association-form';
+import { BookCallCard } from '@/components/landing/book-call-card';
 import { SITE } from '@/lib/site/public-pages';
 import {
   ASSOCIATION_TIERS,
@@ -272,8 +273,9 @@ export default function AssociationsPage() {
         ))}
       </dl>
 
-      <section id="talk" aria-label="Talk to Brett" className="band-teal mt-12 flex scroll-mt-4 justify-center rounded-2xl p-[clamp(16px,4vw,32px)]">
-        <AssociationForm />
+      <section id="talk" aria-label="Talk to Brett" className="band-teal mt-12 flex scroll-mt-4 flex-wrap justify-center gap-5 rounded-2xl p-[clamp(16px,4vw,32px)]">
+        <BookCallCard />
+        <AssociationForm blurb="Prefer email? Leave your details and Brett will get in touch." />
       </section>
 
       <p className="mt-10 border-t border-border-100 pt-5 text-[15px] leading-[1.5] text-ink-200">
