@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_VIDEOS, VIDEO_ID, parseVideoUrl } from '../videos';
 
 // One drill record. The library is curated by admins, never by coaches (v1 scope).
 // Diagrams are RinkDiagram specs (see design-system/index.d.ts); we validate their
@@ -60,6 +61,15 @@ export const diagramSchema = z
   })
   .passthrough();
 
+/** One video link on a drill. The URL is full https; a YouTube one also keeps its id for the thumbnail. */
+export const videoSchema = z.object({
+  url: z.string().max(500).refine((u) => parseVideoUrl(u) !== null, 'Paste a full link, starting with https://'),
+  provider: z.enum(['youtube', 'other']),
+  videoId: z.string().regex(VIDEO_ID).optional(),
+  caption: z.string().trim().max(60).optional(),
+});
+export type Video = z.infer<typeof videoSchema>;
+
 const drillObject = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/, 'Use lowercase letters, digits and dashes'),
   funName: z.string().min(1, 'Give the drill a name kids will remember').max(40),
@@ -115,6 +125,8 @@ const drillObject = z.object({
   skills: z.array(z.object({ skill: z.string().regex(/^sk_[a-z0-9]{6}$/), level: z.union([z.literal(1), z.literal(2)]) })).default([]),
   /** The level a team of that age starts at, e.g. Ski Racer { U9: 2 }. Missing: Level 1. */
   startLevel: z.record(z.enum(AGE_GROUPS), z.number().int().min(1).max(MAX_LEVELS)).optional(),
+  /** Videos coaches can watch (decision 0069). Added by an admin in drill review; shown only when there are some. */
+  videos: z.array(videoSchema).max(MAX_VIDEOS).default([]),
 });
 
 export const drillSchema = z.preprocess((raw) => fromZones(upgradeDrill(raw)), drillObject);

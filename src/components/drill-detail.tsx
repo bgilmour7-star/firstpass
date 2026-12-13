@@ -1,6 +1,7 @@
 import { levelCount, type Drill, type Group } from "@/lib/drills/schema";
 import { LevelSwitcher } from "@/components/level-switcher";
 import { Pips, RinkStepper } from "@/components/ds";
+import { VideoTile } from "@/components/video-tile";
 
 // Everything about a drill, read-only (v1: coaches never edit drills). One component for the
 // drill page and the drawer that opens from a practice plan, so they always say the same thing.
@@ -108,6 +109,15 @@ export function DrillDetail({
             </p>
           ))}
         </Section>
+        {d.videos.length > 0 && (
+          <Section title="Watch">
+            <div className="flex max-w-[420px] flex-col gap-4">
+              {d.videos.map((v) => (
+                <VideoTile key={v.url} video={v} />
+              ))}
+            </div>
+          </Section>
+        )}
         <Section title="What it works on">
           <ul>
             {[...d.focus]

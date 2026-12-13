@@ -135,3 +135,39 @@ describe('age groups', () => {
     expect(startLevelFor({ ...d, startLevel: { U9: 3 }, levels: [] }, 'U9')).toBe(1);
   });
 });
+
+describe('videos (decision 0069)', () => {
+  const raw = () => JSON.parse(JSON.stringify(drillSchema.parse(JSON.parse(readFileSync(join(__dirname, '../../../content/drills/ski-racer.json'), 'utf8')))));
+  const yt = { url: 'https://www.youtube.com/watch?v=VgBkCitnQhw', provider: 'youtube', videoId: 'VgBkCitnQhw' };
+
+  it('a drill saved before videos existed reads as having none', () => {
+    const d = raw();
+    delete d.videos;
+    expect(drillSchema.parse(d).videos).toEqual([]);
+  });
+
+  it('keeps up to five videos in order, with captions', () => {
+    const d = raw();
+    d.videos = [{ ...yt, caption: 'Watch the stopping lesson' }, { url: 'https://vimeo.com/123456', provider: 'other' }];
+    const r = drillSchema.parse(d);
+    expect(r.videos.map((v) => v.url)).toEqual([yt.url, 'https://vimeo.com/123456']);
+    expect(r.videos[0].caption).toBe('Watch the stopping lesson');
+  });
+
+  it('rejects non-https links, junk and a sixth video', () => {
+    for (const url of ['http://www.youtube.com/watch?v=VgBkCitnQhw', 'javascript:alert(1)', 'youtube.com/x', '']) {
+      const d = raw();
+      d.videos = [{ url, provider: 'other' }];
+      expect(drillSchema.safeParse(d).success).toBe(false);
+    }
+    const six = raw();
+    six.videos = Array.from({ length: 6 }, (_, i) => ({ url: `https://vimeo.com/${i + 1}`, provider: 'other' }));
+    expect(drillSchema.safeParse(six).success).toBe(false);
+  });
+
+  it('rejects a bad video id', () => {
+    const d = raw();
+    d.videos = [{ ...yt, videoId: '../../etc' }];
+    expect(drillSchema.safeParse(d).success).toBe(false);
+  });
+});
