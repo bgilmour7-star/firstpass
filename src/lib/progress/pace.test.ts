@@ -128,3 +128,13 @@ describe('goals set as a target score (decision 0065)', () => {
     expect(p.next).toBeGreaterThan(0);
   });
 });
+
+describe('a goal at or below the score (decision 0071)', () => {
+  const g = goal({ target: null, targetScore: 3, baselineScore: 4, byDate: '2027-03-15' });
+  it('is reached at once, and falls behind if the score drops under it', () => {
+    expect(pace(g, { month: '2026-12-01', score: 4 }, { month: '2026-12-01', score: 4 }, 0).status).toBe('reached');
+    expect(pace(g, { month: '2026-12-01', score: 4 }, { month: '2027-01-01', score: 4.4 }, 0).status).toBe('reached');
+    expect(pace(g, { month: '2026-12-01', score: 4 }, { month: '2027-03-01', score: 2.6 }, 0).status).toBe('short');
+  });
+});
+
