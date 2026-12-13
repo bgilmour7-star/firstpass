@@ -16,7 +16,7 @@ export type ProgressRow = {
 
 export type HomeProgress =
   | { kind: 'first'; canScore: boolean }
-  | { kind: 'report'; month: string; prevMonth: string | null; rows: ProgressRow[]; lead: string; detail: string | null; hasGoals: boolean; round: string };
+  | { kind: 'report'; month: string; prevMonth: string | null; rows: ProgressRow[]; lead: string; detail: string | null; hasGoals: boolean; round: string; /** Month name the scoring method changed, when this report has no change for that reason. */ scoringChanged: string | null };
 
 const monthName = (m: string) => new Date(`${m.slice(0, 7)}-15T12:00:00`).toLocaleDateString('en-CA', { month: 'long' });
 const lower = (a: string) => a.toLowerCase();
@@ -30,6 +30,8 @@ export function homeProgress(i: {
   round: { month: string; open: boolean; finished: boolean; scoring: boolean } | null;
   /** The next plan: minutes of drill time by Main skill, and its weekday. */
   next: { weekday: string; minutes: number; bySkill: Partial<Record<string, number>> } | null;
+  /** True when the round before this report was scored a different way (skaters, then skill groups), so no change is shown. */
+  methodChanged?: boolean;
 }): HomeProgress {
   if (!i.report || !i.report.attributes.some((a) => a.score != null)) return { kind: 'first', canScore: Boolean(i.round?.open && i.round.scoring) };
 
@@ -62,7 +64,7 @@ export function homeProgress(i: {
     lead = good ? `${good}${i.goals.length > ahead.length + reached.length ? ' The rest are on pace.' : ''}` : 'Every goal is on pace.';
   } else {
     const moved = rows.filter((r) => r.now != null && r.before != null && r.now > r.before).map((r) => lower(r.attribute));
-    lead = i.prevMonth ? (moved.length ? `Up in ${join(moved.slice(0, 3))} since ${monthName(i.prevMonth)}.` : `No change since ${monthName(i.prevMonth)}.`) : `Where the team started in ${monthName(i.report.month)}.`;
+    lead = i.methodChanged && !i.prevMonth ? `Where the team stands in ${monthName(i.report.month)}.` : i.prevMonth ? (moved.length ? `Up in ${join(moved.slice(0, 3))} since ${monthName(i.prevMonth)}.` : `No change since ${monthName(i.prevMonth)}.`) : `Where the team started in ${monthName(i.report.month)}.`;
   }
 
   const r = i.round;
@@ -74,7 +76,7 @@ export function homeProgress(i: {
         ? `You’ve scored ${monthName(r.month)}. The report fills in as other coaches finish.`
         : `The next round opens after the first practice in ${monthName(nextMonthOf(r.month))}.`;
 
-  return { kind: 'report', month: i.report.month, prevMonth: i.prevMonth, rows, lead, detail, hasGoals: i.goals.length > 0, round };
+  return { kind: 'report', month: i.report.month, prevMonth: i.prevMonth, rows, lead, detail, hasGoals: i.goals.length > 0, round, scoringChanged: i.methodChanged && !i.prevMonth ? monthName(i.report.month) : null };
 }
 
 function nextMonthOf(m: string) {

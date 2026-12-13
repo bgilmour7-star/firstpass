@@ -11,7 +11,7 @@ import type { SkipKind } from '@/lib/home/skips';
 import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
 import { stripShown, type StripDrill } from '@/lib/home/strip';
 import { CopyLink } from './settings';
-import { ProgressChart } from '@/components/progress-chart';
+import { ProgressLanes } from '@/components/progress-lanes';
 import type { HomeProgress } from '@/lib/home/progress-view';
 import { primary, shownGroups } from './ui';
 
@@ -207,7 +207,8 @@ function Progress({ v, isHead }: { v: HomeProgress; isHead: boolean }) {
         <b className="font-semibold">{v.lead}</b>
         {v.detail && <span className="text-ink-200"> {v.detail}</span>}
       </p>
-      <ProgressChart rows={v.rows} label={label} span={span} />
+      <ProgressLanes rows={v.rows} label={label} span={span} />
+      {v.scoringChanged && <p className="-mt-2 text-[13px] text-ink-200"><b className="font-semibold text-ink-100">Scoring changed in {v.scoringChanged}.</b> Coaches now rate skill groups instead of sorting skaters, so there’s no change since last month. It shows once two months are scored the same way.</p>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-surface-200 px-4 py-3">
         <span className="min-w-0 flex-[1_1_240px] text-sm">{v.round}</span>
         {isHead ? (
