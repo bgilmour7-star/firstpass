@@ -57,6 +57,7 @@ import { varietyWarnings, type VarietyRule, type VarietyWarning } from '@/lib/pl
 import { partForSlot } from '@/lib/plans/drawer';
 import { planShares, suggestions, type Suggestion } from '@/lib/plans/suggest';
 import { AppliedNote, CheckinPanel, FocusPanel, GoalsPanel, PhoneLine, SuggestionBox, type Applied, type SuggestContext } from './suggestions';
+import { Button } from '@/components/ui/button';
 
 // The plan builder (decision 0004). A sticky plan bar keeps the key actions in reach on long plans
 // (a bottom bar on phones); blocks can be added at any gap and changed to another kind in place;
@@ -722,13 +723,9 @@ export function Builder({
               <span className="hidden 2xl:inline">Print</span>
             </Link>
             <ShareControl practiceId={plan.id} initial={initialShare} />
-            <button
-              type="button"
-              onClick={() => openAdd(addAt())}
-              className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full bg-rink-100 px-4 text-sm font-medium text-surface-100 hover:bg-rink-200"
-            >
-              {Icon.plus(16)} Add a drill
-            </button>
+            <Button onClick={() => openAdd(addAt())} icon={Icon.plus(16)}>
+              Add a drill
+            </Button>
           </div>
         </div>
       </div>
@@ -1716,9 +1713,9 @@ function DetailsDialog({ plan, setPlan, onClose }: { plan: Practice; setPlan: Re
               Delete plan
             </button>
           )}
-          <button type="button" onClick={onClose} className="min-h-10 rounded-full bg-rink-100 px-4 font-medium text-surface-100">
+          <Button onClick={onClose}>
             Done
-          </button>
+          </Button>
         </div>
       </div>
     </div>

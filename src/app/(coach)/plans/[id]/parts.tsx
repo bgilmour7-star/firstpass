@@ -12,6 +12,7 @@ import type { Favorite } from '@/lib/app/store';
 import { StarIcon, starredBy } from '@/components/favorite-button';
 import type { DrillFeedback } from '@/lib/plans/feedback';
 import { sharePlan, stopSharing } from '../actions';
+import { Button } from '@/components/ui/button';
 
 // Small pieces of the plan builder: icons, menus, steppers, the drill drawer, sharing and
 // the "Who's here today" dialog.
@@ -527,8 +528,7 @@ export function ShareControl({ practiceId, initial, compact, labelled }: { pract
               <p className="text-sm">For parents and co-coaches. Anyone with this link sees the full plan: no sign-in, no names. It stops working on {new Date(share.expiresAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}.</p>
               <input readOnly aria-label="Plan link" value={url} onFocus={(e) => e.currentTarget.select()} className={`${input} w-full font-mono text-xs`} />
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
+                <Button
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(url);
@@ -538,10 +538,9 @@ export function ShareControl({ practiceId, initial, compact, labelled }: { pract
                       setCopied(false);
                     }
                   }}
-                  className="min-h-11 rounded-full bg-rink-100 px-3 text-sm font-medium text-surface-100"
-                >
+                  >
                   {copied ? 'Copied' : 'Copy link'}
-                </button>
+                </Button>
                 {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
                   <button
                     type="button"
@@ -666,9 +665,9 @@ export function AttendanceDialog({
           </div>
         )}
         <div className="flex flex-col gap-2">
-          <button type="button" onClick={() => onApply(clean({ ...a, groups }), 'update')} className="min-h-12 rounded-full bg-rink-100 px-4 text-base font-medium text-surface-100">
+          <Button size="lg" onClick={() => onApply(clean({ ...a, groups }), 'update')}>
             Update the plan
-          </button>
+          </Button>
           {ask && (
             <button type="button" onClick={() => onApply(clean({ ...a, groups: value?.groups }), 'keep')} className="min-h-12 rounded-full border border-border-100 px-4 text-base hover:bg-surface-200">
               Save, keep the plan

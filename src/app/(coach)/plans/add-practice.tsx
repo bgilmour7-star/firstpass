@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { createPractice } from './actions';
 import { PRACTICE_TYPES, PRACTICE_TYPE_LABEL, type PracticeType } from '@/lib/plans/practice-type';
+import { Button } from '@/components/ui/button';
 
 // "Add a practice" (decision 0017): for a schedule built by hand, with or without a calendar feed.
 // The date and start are filled in with a guess (a week after the last plan, else the coming
@@ -23,9 +24,9 @@ export function AddPractice({ date, startTime, hint, copies, defaultType = 'skil
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="min-h-11 rounded-full bg-rink-100 px-5 text-sm font-medium text-surface-100 hover:bg-rink-200">
+      <Button onClick={() => setOpen(true)}>
         Add a practice
-      </button>
+      </Button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label="Add a practice">
           <button type="button" aria-label="Close" tabIndex={-1} className="absolute inset-0 bg-ink-100/40" onClick={() => setOpen(false)} />
@@ -73,8 +74,8 @@ export function AddPractice({ date, startTime, hint, copies, defaultType = 'skil
 function Submit() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="min-h-11 rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-60">
+    <Button type="submit" disabled={pending}>
       {pending ? 'Adding…' : 'Add practice'}
-    </button>
+    </Button>
   );
 }

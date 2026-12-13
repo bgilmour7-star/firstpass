@@ -13,6 +13,7 @@ import type { Group } from '@/lib/drills/schema';
 import { teamPractices } from '@/lib/app/read';
 import { nextTarget } from '@/lib/plans/plan-next';
 import { notYet, planNextNow, undoPlanned } from '../../actions';
+import { Button, LinkButton } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
 
@@ -161,14 +162,14 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
           {undone && <p className="text-[13px] text-ink-200">Removed. Plan it from Plans when you’re ready.</p>}
           {kept && <p className="text-[13px] text-ink-200">That plan has been changed since Firstpass made it, so it stays.</p>}
           {next ? (
-            <Link href={`/plans/${next.id}`} className="grid min-h-12 place-items-center rounded-full bg-rink-100 px-5 text-base font-semibold text-surface-100 hover:bg-rink-200">
+            <LinkButton size="lg" block href={`/plans/${next.id}`}>
               Open {weekday(next.date)}’s plan
-            </Link>
+            </LinkButton>
           ) : target ? (
             <form action={planNextNow.bind(null, p.id)}>
-              <button type="submit" className="min-h-12 w-full rounded-full bg-rink-100 px-5 text-base font-semibold text-surface-100 hover:bg-rink-200">
+              <Button type="submit" size="lg" block>
                 Plan {weekday(target.date)} now
-              </button>
+              </Button>
             </form>
           ) : null}
           {justPlanned && next ? (

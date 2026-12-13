@@ -14,6 +14,7 @@ import { openFeedback } from '@/lib/feedback/open';
 import { FormatLabel } from '@/components/drill-format';
 import { rowCard } from '@/components/ui/row-card';
 import type { RinkDiagramProps } from '../../../../design-system/index';
+import { LinkButton } from '@/components/ui/button';
 
 // Next practice (decision 0032), in three states set by the clock:
 // - Before: the plan as a sheet to prepare from. Each drill with its diagram; on a computer one drill
@@ -300,9 +301,9 @@ export function TodayView({
               <h2 className="font-display text-xl font-bold">How did it go?</h2>
               <p className="text-sm text-ink-200">Check in on the practice. About 20 seconds, and it shapes the next plan.</p>
             </div>
-            <Link href={`/plans/${practice.id}/check-in`} className="w-fit min-h-11 content-center rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200">
+            <LinkButton href={`/plans/${practice.id}/check-in`} className="w-fit">
               Check in
-            </Link>
+            </LinkButton>
           </section>
         )}
         <section className="flex flex-col gap-2">
