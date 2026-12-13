@@ -1,0 +1,469 @@
+{
+  "id": "stopping-school",
+  "funName": "Stopping School",
+  "plainName": "Stopping both ways, one step at a time",
+  "sourceTitle": "Stopping lesson video",
+  "minutes": 8,
+  "gear": "Cones (a start cone and a 4-cone Snow Zone for each lane), red and blue tape for one skate toe",
+  "worksAsStation": true,
+  "description": "Two lanes, three skaters or fewer in each line, and the coach kneeling at the far end. Each skater skates up to the Snow Zone, a box of four cones about 10 feet long, and stops inside it. Put red tape on one skate toe and blue on the other so kids know which foot. Everyone starts at step one and moves up when they stop cleanly two passes in a row.",
+  "steps": [
+    "Snow Makers: point one toe in and shave the snow, first on one skate, then the other.",
+    "Turn and stop: turn your toe in, and your belly button follows it.",
+    "Stride, then stop on the same skate: red foot first, then blue foot.",
+    "Flamingo stop: stop, then lift your back foot off the ice.",
+    "Two-foot stop: turn both skates together and spray the snow.",
+    "Coach calls red foot or blue foot, and you stop on that skate."
+  ],
+  "cues": [
+    "Toe in, belly button follows.",
+    "Bend your knees and spray the snow.",
+    "Red foot or blue foot?"
+  ],
+  "focus": [
+    {
+      "attribute": "Skating",
+      "level": 2,
+      "why": "Stopping on both feet is the skill kids use every game."
+    },
+    {
+      "attribute": "Effort & fun",
+      "level": 1,
+      "why": "Snow spray and red foot, blue foot keep it a game."
+    }
+  ],
+  "groupModel": "basic",
+  "part": "skill",
+  "effort": "medium",
+  "format": "line",
+  "lessons": [],
+  "levelName": "Toe turn and stop",
+  "levels": [
+    {
+      "name": "Stride and flamingo stop",
+      "adds": "Add a few strides before the stop. Stop on one skate, then lift the back foot.",
+      "diagram": {
+        "scope": "half",
+        "side": "left",
+        "players": [
+          {
+            "x": 92,
+            "y": 28,
+            "role": "O"
+          },
+          {
+            "x": 92,
+            "y": 57,
+            "role": "O"
+          },
+          {
+            "x": 26,
+            "y": 42.5,
+            "role": "C"
+          }
+        ],
+        "cones": [
+          {
+            "x": 88,
+            "y": 28
+          },
+          {
+            "x": 58,
+            "y": 23
+          },
+          {
+            "x": 58,
+            "y": 33
+          },
+          {
+            "x": 46,
+            "y": 23
+          },
+          {
+            "x": 46,
+            "y": 33
+          },
+          {
+            "x": 88,
+            "y": 57
+          },
+          {
+            "x": 58,
+            "y": 52
+          },
+          {
+            "x": 58,
+            "y": 62
+          },
+          {
+            "x": 46,
+            "y": 52
+          },
+          {
+            "x": 46,
+            "y": 62
+          }
+        ],
+        "paths": [
+          {
+            "type": "skate",
+            "points": [
+              [
+                89,
+                28
+              ],
+              [
+                60,
+                28
+              ]
+            ],
+            "step": 3,
+            "caption": "Stride, then stop on the same skate. Red foot first, then blue."
+          },
+          {
+            "type": "skate",
+            "points": [
+              [
+                59,
+                28
+              ],
+              [
+                49,
+                28
+              ]
+            ],
+            "fromPlayer": false,
+            "end": "stop",
+            "step": 4,
+            "caption": "Flamingo: stop, then lift your back foot like a flamingo."
+          },
+          {
+            "type": "skate",
+            "points": [
+              [
+                89,
+                57
+              ],
+              [
+                60,
+                57
+              ]
+            ],
+            "stepWith": 3
+          },
+          {
+            "type": "skate",
+            "points": [
+              [
+                59,
+                57
+              ],
+              [
+                49,
+                57
+              ]
+            ],
+            "fromPlayer": false,
+            "end": "stop",
+            "stepWith": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "Two-foot stop and calls",
+      "adds": "Stop on both skates, then stop on the foot the coach calls.",
+      "diagram": {
+        "scope": "half",
+        "side": "left",
+        "players": [
+          {
+            "x": 92,
+            "y": 28,
+            "role": "O"
+          },
+          {
+            "x": 92,
+            "y": 57,
+            "role": "O"
+          },
+          {
+            "x": 26,
+            "y": 42.5,
+            "role": "C"
+          }
+        ],
+        "cones": [
+          {
+            "x": 88,
+            "y": 28
+          },
+          {
+            "x": 58,
+            "y": 23
+          },
+          {
+            "x": 58,
+            "y": 33
+          },
+          {
+            "x": 46,
+            "y": 23
+          },
+          {
+            "x": 46,
+            "y": 33
+          },
+          {
+            "x": 88,
+            "y": 57
+          },
+          {
+            "x": 58,
+            "y": 52
+          },
+          {
+            "x": 58,
+            "y": 62
+          },
+          {
+            "x": 46,
+            "y": 52
+          },
+          {
+            "x": 46,
+            "y": 62
+          }
+        ],
+        "paths": [
+          {
+            "type": "skate",
+            "points": [
+              [
+                89,
+                28
+              ],
+              [
+                60,
+                28
+              ]
+            ],
+            "step": 5,
+            "caption": "Two-foot stop: both skates turn together and spray the snow."
+          },
+          {
+            "type": "skate",
+            "points": [
+              [
+                59,
+                28
+              ],
+              [
+                49,
+                28
+              ]
+            ],
+            "fromPlayer": false,
+            "end": "stop",
+            "step": 6,
+            "caption": "The coach calls red foot or blue foot. Stop on that skate."
+          },
+          {
+            "type": "skate",
+            "points": [
+              [
+                89,
+                57
+              ],
+              [
+                60,
+                57
+              ]
+            ],
+            "stepWith": 5
+          },
+          {
+            "type": "skate",
+            "points": [
+              [
+                59,
+                57
+              ],
+              [
+                49,
+                57
+              ]
+            ],
+            "fromPlayer": false,
+            "end": "stop",
+            "stepWith": 6
+          }
+        ]
+      }
+    }
+  ],
+  "source": {
+    "label": "Coach request: stopping lesson video (YouTube)",
+    "url": "https://www.youtube.com/watch?v=VgBkCitnQhw",
+    "note": "Written from the chapter list and a transcript that stopped at 0:54, so the step 5 and 6 cues are not confirmed against the video. The lanes, Snow Zone, tape colours and the red foot, blue foot call are ours. The video can't be watched, only read."
+  },
+  "diagram": {
+    "scope": "half",
+    "side": "left",
+    "players": [
+      {
+        "x": 92,
+        "y": 28,
+        "role": "O"
+      },
+      {
+        "x": 92,
+        "y": 57,
+        "role": "O"
+      },
+      {
+        "x": 26,
+        "y": 42.5,
+        "role": "C"
+      }
+    ],
+    "cones": [
+      {
+        "x": 88,
+        "y": 28
+      },
+      {
+        "x": 58,
+        "y": 23
+      },
+      {
+        "x": 58,
+        "y": 33
+      },
+      {
+        "x": 46,
+        "y": 23
+      },
+      {
+        "x": 46,
+        "y": 33
+      },
+      {
+        "x": 88,
+        "y": 57
+      },
+      {
+        "x": 58,
+        "y": 52
+      },
+      {
+        "x": 58,
+        "y": 62
+      },
+      {
+        "x": 46,
+        "y": 52
+      },
+      {
+        "x": 46,
+        "y": 62
+      }
+    ],
+    "paths": [
+      {
+        "type": "skate",
+        "points": [
+          [
+            89,
+            28
+          ],
+          [
+            60,
+            28
+          ]
+        ],
+        "step": 1,
+        "caption": "Skate in. Point one toe in and shave the snow."
+      },
+      {
+        "type": "skate",
+        "points": [
+          [
+            59,
+            28
+          ],
+          [
+            49,
+            28
+          ]
+        ],
+        "fromPlayer": false,
+        "end": "stop",
+        "step": 2,
+        "caption": "Turn and stop. Your belly button follows your toe."
+      },
+      {
+        "type": "skate",
+        "points": [
+          [
+            89,
+            57
+          ],
+          [
+            60,
+            57
+          ]
+        ],
+        "stepWith": 1
+      },
+      {
+        "type": "skate",
+        "points": [
+          [
+            59,
+            57
+          ],
+          [
+            49,
+            57
+          ]
+        ],
+        "fromPlayer": false,
+        "end": "stop",
+        "stepWith": 2
+      }
+    ]
+  },
+  "status": "in_review",
+  "ageGroups": [
+    "U7"
+  ],
+  "topics": [
+    {
+      "topic": "tp_v7k2kq",
+      "level": 2
+    }
+  ],
+  "skills": [
+    {
+      "skill": "sk_zt5ych",
+      "level": 1
+    },
+    {
+      "skill": "sk_hpe9zp",
+      "level": 2
+    },
+    {
+      "skill": "sk_8btexg",
+      "level": 2
+    }
+  ],
+  "videos": [
+    {
+      "url": "https://www.youtube.com/watch?v=VgBkCitnQhw",
+      "provider": "youtube",
+      "videoId": "VgBkCitnQhw",
+      "caption": "Stopping lesson, six steps"
+    }
+  ]
+}
