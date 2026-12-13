@@ -1,0 +1,177 @@
+{
+  "id": "skate-school-2",
+  "funName": "Skate School 2",
+  "plainName": "Making snow and edge slaloms",
+  "sourceTitle": "Coach request",
+  "minutes": 8,
+  "gear": "None needed",
+  "worksAsStation": true,
+  "description": "Skaters line up on the bottom boards in three lanes and go one at a time up the ice. First, make snow: glide forward and scrape the ice with one side of each skate, then the other, to feel the edges. Next, an inside-edge slalom: a few strides, then ride one inside edge in an arc out and back in, then switch to the other foot and keep alternating. Last, the same slalom on outside edges. Skate back down the outside of the lanes.",
+  "steps": [
+    "Making snow: glide and scrape the ice, first one side, then the other.",
+    "Inside-edge slalom: a few strides, then ride one inside edge in an arc out and back in. Alternate sides.",
+    "Outside-edge slalom: same idea on the outside edges."
+  ],
+  "cues": [
+    "Knees bent, push into the ice.",
+    "Lean into the arc.",
+    "Big smooth curves."
+  ],
+  "focus": [
+    {
+      "attribute": "Skating",
+      "level": 2,
+      "why": "Feeling and using inside and outside edges."
+    },
+    {
+      "attribute": "Effort & fun",
+      "level": 1,
+      "why": "Everyone is moving, with a new skill every few strides."
+    }
+  ],
+  "groupModel": "basic",
+  "part": "skill",
+  "effort": "medium",
+  "format": "groups",
+  "lessons": [],
+  "levelName": "Snow and edge slaloms",
+  "source": {
+    "label": "Coach request",
+    "url": null,
+    "note": "Written from the coach's description; no source link. Drawn on three lanes so all three parts show at once."
+  },
+  "diagram": {
+    "scope": "half",
+    "side": "left",
+    "players": [
+      {
+        "x": 20,
+        "y": 80,
+        "role": "O"
+      },
+      {
+        "x": 40,
+        "y": 80,
+        "role": "O"
+      },
+      {
+        "x": 60,
+        "y": 80,
+        "role": "O"
+      }
+    ],
+    "paths": [
+      {
+        "type": "skate",
+        "points": [
+          [
+            20,
+            77
+          ],
+          [
+            24,
+            71.4
+          ],
+          [
+            16,
+            60.2
+          ],
+          [
+            24,
+            49.1
+          ],
+          [
+            16,
+            37.9
+          ],
+          [
+            24,
+            26.8
+          ],
+          [
+            16,
+            15.6
+          ],
+          [
+            20,
+            10
+          ]
+        ],
+        "step": 1,
+        "caption": "Making snow: glide and scrape the ice, first one side, then the other."
+      },
+      {
+        "type": "skate",
+        "points": [
+          [
+            40,
+            77
+          ],
+          [
+            47,
+            68.6
+          ],
+          [
+            33,
+            51.9
+          ],
+          [
+            47,
+            35.1
+          ],
+          [
+            33,
+            18.4
+          ],
+          [
+            40,
+            10
+          ]
+        ],
+        "step": 2,
+        "caption": "Inside-edge slalom: ride one inside edge in an arc out and back in, then switch."
+      },
+      {
+        "type": "skate",
+        "points": [
+          [
+            60,
+            77
+          ],
+          [
+            67,
+            68.6
+          ],
+          [
+            53,
+            51.9
+          ],
+          [
+            67,
+            35.1
+          ],
+          [
+            53,
+            18.4
+          ],
+          [
+            60,
+            10
+          ]
+        ],
+        "step": 3,
+        "caption": "Outside-edge slalom: same idea on the outside edges."
+      }
+    ]
+  },
+  "status": "in_review",
+  "ageGroups": [
+    "U7"
+  ],
+  "topics": [
+    {
+      "topic": "tp_snavtk",
+      "level": 2
+    }
+  ]
+}
