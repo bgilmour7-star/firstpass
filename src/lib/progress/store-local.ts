@@ -114,7 +114,7 @@ export class LocalProgressStore implements ProgressStore {
     const s = await read();
     const base = s.rounds.find((r) => r.id === g.baselineRoundId && r.teamId === teamId && s.scores.some((x) => x.roundId === r.id && x.userId === userId && x.finishedAt));
     if (!base) throw new Error('no-report');
-    if (!(g.targetScore >= 1 && g.targetScore <= 5) || g.targetScore * 2 !== Math.round(g.targetScore * 2) || !(g.baseline >= 1 && g.baseline <= 5) || g.targetScore <= g.baseline) throw new Error('bad-target');
+    if (!(g.targetScore >= 1 && g.targetScore <= 5) || g.targetScore * 2 !== Math.round(g.targetScore * 2) || !(g.baseline >= 1 && g.baseline <= 5)) throw new Error('bad-target');
     if (g.byDate <= new Date().toISOString().slice(0, 10)) throw new Error('bad-date');
     const now = new Date().toISOString();
     s.goals = [...(s.goals ?? []).map((x) => (x.teamId === teamId && x.attribute === g.attribute && !x.endedAt ? { ...x, endedAt: now } : x)), { id: randomUUID(), teamId, attribute: g.attribute, target: null, targetScore: g.targetScore, byDate: g.byDate, baselineRoundId: base.id, baselineScore: Math.round(g.baseline * 10) / 10, setAt: now, endedAt: null }];

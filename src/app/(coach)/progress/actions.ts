@@ -112,7 +112,7 @@ const goalInput = z.object({
 const GOAL_MESSAGES: Record<string, string> = {
   'not-head-coach': 'Only the head coach sets season goals.',
   'no-report': 'Goals start from a finished progress report. Score this month first.',
-  'bad-target': 'Pick a goal above where the team is now, up to 5.0.',
+  'bad-target': 'A goal runs from 1.0 to 5.0.',
   'bad-date': 'Pick a date after today.',
   'goals-migration-missing': 'Season goals need their database update first.',
 };

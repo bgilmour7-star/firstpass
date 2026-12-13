@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Attribute } from '@/lib/progress/levels';
-import { firstTarget, nextTarget, STEP } from '@/lib/progress/goal-target';
+import { firstTarget, MIN, nextTarget, STEP } from '@/lib/progress/goal-target';
 import { removeGoal, saveGoal } from '../actions';
 
 // Season goals (decision 0065): the head coach picks a target score for an area, in 0.5 steps, and a date.
@@ -48,7 +48,6 @@ export function GoalEditor({
     setError(null);
   };
   const cur = now[attr];
-  const min = nextTarget(cur, null, 1);
   const save = () =>
     startT(async () => {
       setError(null);
@@ -95,7 +94,7 @@ export function GoalEditor({
             <div>
               <p className="text-xs text-ink-200">Goal</p>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setTarget((t) => nextTarget(cur, t, -1))} disabled={target == null || target <= (min ?? 5)} aria-label={`Goal down ${STEP}`} className="grid size-11 place-items-center rounded-full border border-border-200 text-xl hover:bg-surface-300 disabled:opacity-40">
+                <button type="button" onClick={() => setTarget((t) => nextTarget(cur, t, -1))} disabled={target == null || target <= MIN} aria-label={`Goal down ${STEP}`} className="grid size-11 place-items-center rounded-full border border-border-200 text-xl hover:bg-surface-300 disabled:opacity-40">
                   −
                 </button>
                 <b className="w-12 text-center font-mono text-[28px] font-medium leading-none text-rink-100" aria-live="polite">
