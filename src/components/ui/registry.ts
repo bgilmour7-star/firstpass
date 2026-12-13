@@ -19,10 +19,22 @@ export const UI_REGISTRY: UiEntry[] = [
     states: ['default', 'phone (stacked)'],
   },
   {
+    name: 'Button',
+    file: 'src/components/ui/button.tsx',
+    use: 'Every filled, outlined or text button, and links that look like one (LinkButton). One primary per screen; Secondary for the rest; Accent sparingly; Text to navigate; Destructive in the warning colour, never filled.',
+    states: ['primary', 'secondary', 'accent', 'text', 'destructive', 'md (44px) and lg (48px)', 'with icon', 'disabled', 'focus-visible'],
+  },
+  {
+    name: 'Tabs',
+    file: 'src/components/ui/tabs.tsx',
+    use: 'Move between sibling pages of one section (Progress: Latest report, Over the season, Goals). Underlined links, the current one is aria-current.',
+    states: ['current', 'other', 'with count', 'scrolls sideways when narrow', 'focus-visible'],
+  },
+  {
     name: 'Segmented',
     file: 'src/components/ui/segmented.tsx',
-    use: 'Pick one of a few options as one pill row: usual ice, part of the practice, effort, format.',
-    states: ['md (settings, setup)', 'sm (admin forms)', 'selected', 'focus-visible'],
+    use: 'Switch the view of the same content in place, or pick one of a few options: drill levels, usual ice, part of the practice, effort, format. Selected is filled blue.',
+    states: ['md (44px)', 'sm (admin forms)', 'block (full width, equal segments)', 'selected', 'focus-visible'],
   },
   {
     name: 'Chip',
