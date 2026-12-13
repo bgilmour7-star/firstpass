@@ -1,6 +1,6 @@
 import 'server-only';
 import { supabaseServer } from '../supabase/server';
-import { answersSchema, parseFeedback, parseProposed, type DrillRequest, type RequestInput } from './schema';
+import { answersSchema, parseFeedback, parseLinks, parseProposed, type DrillRequest, type RequestInput } from './schema';
 import type { RequestStore } from './store';
 
 // Every query runs as the signed-in user: coaches see their own team's requests, admins all.
@@ -16,6 +16,7 @@ type Row = {
   answers: unknown;
   description: string;
   link: string | null;
+  links?: unknown;
   state: DrillRequest['state'];
   proposed: unknown;
   claude_note: string | null;
@@ -27,7 +28,7 @@ type Row = {
   teams?: { name: string } | null;
 };
 const COLS =
-  'id, kind, team_id, requested_by, requester_name, requester_email, drill_id, answers, description, link, state, proposed, claude_note, feedback, reason, created_at, drafted_at, decided_at, teams(name)';
+  'id, kind, team_id, requested_by, requester_name, requester_email, drill_id, answers, description, link, links, state, proposed, claude_note, feedback, reason, created_at, drafted_at, decided_at, teams(name)';
 
 const toRequest = (r: Row): DrillRequest => ({
   id: r.id,
@@ -41,6 +42,7 @@ const toRequest = (r: Row): DrillRequest => ({
   answers: answersSchema.catch({ focus: [] }).parse(r.answers ?? {}),
   description: r.description,
   link: r.link,
+  links: parseLinks(r.links, r.link),
   state: r.state,
   proposed: parseProposed(r.proposed),
   claudeNote: r.claude_note,
@@ -53,7 +55,7 @@ const toRequest = (r: Row): DrillRequest => ({
 
 // Before the SQL has run, the table doesn't exist: lists are empty and sending explains it.
 const missing = (e: { code?: string; message?: string } | null) =>
-  !!e && (e.code === '42P01' || e.code === 'PGRST205' || (/drill_requests/.test(e.message ?? '') && /does not exist|schema cache/.test(e.message ?? '')));
+  !!e && (e.code === '42P01' || e.code === 'PGRST205' || (e.code === '42703' && /links/.test(e.message ?? '')) || (/drill_requests/.test(e.message ?? '') && /does not exist|schema cache/.test(e.message ?? '')));
 
 export class SupabaseRequestStore implements RequestStore {
   async create(input: RequestInput, at: { teamId: string; userId: string; name: string; email: string }) {
@@ -67,7 +69,8 @@ export class SupabaseRequestStore implements RequestStore {
       drill_id: input.kind === 'change' ? input.drillId : null,
       answers: input.kind === 'new' ? input.answers : {},
       description: input.description,
-      link: input.kind === 'new' ? input.link : null,
+      link: input.kind === 'new' ? (input.links[0]?.url ?? null) : null,
+      links: input.kind === 'new' ? input.links : [],
     };
     const { data, error } = await db.from('drill_requests').insert(row).select(COLS).single();
     if (error) {

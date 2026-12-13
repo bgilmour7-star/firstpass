@@ -10,7 +10,7 @@ import { FavoriteButton, StarIcon } from "@/components/favorite-button";
 import { LibrarySearch } from "./search";
 import { RequestDrill } from "@/components/drill-request";
 import { getRequestStore } from "@/lib/requests/store";
-import { stateLine } from "@/lib/requests/schema";
+import { isOpen, stateLine } from "@/lib/requests/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -84,7 +84,7 @@ export default async function Library({
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-4">
           <h1 className="text-[30px] font-extrabold leading-9 lg:text-[40px] lg:leading-[1.1]">Drills</h1>
-          <RequestDrill />
+          <RequestDrill openCount={requests.filter(isOpen).length} />
         </div>
         <p className="text-sm text-ink-200 lg:text-base">
           {all.length} drill{all.length === 1 ? "" : "s"} for {team.ageGroup || team.name}, each from a coaching
@@ -111,6 +111,7 @@ export default async function Library({
       ) : (
         <LibrarySearch
           initialQ={q ?? ""}
+          openCount={requests.filter(isOpen).length}
           scope={onlyFavs ? "Team favourites" : filter}
           filters={filters}
           items={shown.map((d) => {
@@ -191,6 +192,7 @@ export default async function Library({
                         : "New drill"}
                   </b>
                   <span className="text-ink-200"> · “{r.description}”</span>
+                  {r.links.some((l) => l.kind === "video") && <span className="text-ink-200"> · video</span>}
                 </span>
                 <span className={r.state === "accepted" ? "text-good-100" : "text-ink-200"}>
                   {r.state === "accepted" && r.kind === "new" && r.drillId && names.get(r.drillId) ? (

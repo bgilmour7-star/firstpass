@@ -2,7 +2,7 @@ import 'server-only';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { OPEN_LIMIT, isOpen, parseFeedback, parseProposed, type DrillRequest, type RequestInput } from './schema';
+import { OPEN_LIMIT, isOpen, parseFeedback, parseLinks, parseProposed, type DrillRequest, type RequestInput } from './schema';
 import type { RequestStore } from './store';
 
 // Local mode: requests live in .local/requests.json. To play Claude's part by hand, set a
@@ -11,7 +11,7 @@ const FILE = join(process.cwd(), '.local', 'requests.json');
 
 async function read(): Promise<DrillRequest[]> {
   try {
-    return (JSON.parse(await fs.readFile(FILE, 'utf8')) as DrillRequest[]).map((r) => ({ ...r, proposed: parseProposed(r.proposed), feedback: parseFeedback(r.feedback) }));
+    return (JSON.parse(await fs.readFile(FILE, 'utf8')) as DrillRequest[]).map((r) => ({ ...r, proposed: parseProposed(r.proposed), feedback: parseFeedback(r.feedback), links: parseLinks(r.links, r.link ?? null) }));
   } catch {
     return [];
   }
@@ -36,7 +36,8 @@ export class LocalRequestStore implements RequestStore {
       drillId: input.kind === 'change' ? input.drillId : null,
       answers: input.kind === 'new' ? input.answers : { focus: [] },
       description: input.description,
-      link: input.kind === 'new' ? input.link : null,
+      link: input.kind === 'new' ? (input.links[0]?.url ?? null) : null,
+      links: input.kind === 'new' ? input.links : [],
       state: 'sent',
       proposed: null,
       claudeNote: null,
