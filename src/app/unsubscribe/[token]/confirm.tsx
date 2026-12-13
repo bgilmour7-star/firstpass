@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { unsubscribe } from './actions';
+import { buttonClass } from '@/components/ui/button-style';
 
 export function Confirm({ token, label, coach }: { token: string; label: string; coach: boolean }) {
   const [state, setState] = useState<'idle' | 'done' | 'error'>('idle');
@@ -18,7 +19,7 @@ export function Confirm({ token, label, coach }: { token: string; label: string;
         type="button"
         disabled={pending}
         onClick={() => start(async () => setState((await unsubscribe(token)) ? 'done' : 'error'))}
-        className="inline-flex h-[52px] items-center justify-center rounded-full bg-rink-100 px-6 font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]"
+        className={buttonClass({ size: 'lg' })}
       >
         {pending ? 'One moment…' : label}
       </button>

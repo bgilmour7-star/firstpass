@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { joinWaitlist } from '@/app/site-actions';
 import { visitSource } from './visit-tracker';
+import { buttonClass } from '@/components/ui/button-style';
 
 // The association form (decision 0033; was the waitlist form of decision 0019). Sign-up is open, so
 // coaches start from "Plan your first practice" (the only CTA counted as a tap); associations leave their email, name and number of
@@ -89,7 +90,7 @@ export function AssociationForm() {
         </p>
       )}
 
-      <button type="submit" disabled={pending} className="mt-1 min-h-[52px] rounded-full bg-rink-100 text-[17px] font-medium text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]">
+      <button type="submit" disabled={pending} className={`${buttonClass({ size: 'lg', block: true })} mt-1`}>
         {pending ? 'Sending…' : 'Talk to Brett'}
       </button>
     </form>

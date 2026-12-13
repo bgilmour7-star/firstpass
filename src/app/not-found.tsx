@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Mark } from '@/components/landing/mark';
+import { buttonClass } from '@/components/ui/button-style';
 
 // Any address that isn't a page (brand moment 5): the empty-state rink corner from the design
 // system's BrandDevices, one line, one way back. "/" sends signed-in coaches on to their plans.
@@ -23,7 +24,7 @@ export default function NotFound() {
         </svg>
         <h1 className="font-display text-[44px] font-extrabold leading-none tracking-[-0.02em]">Offside.</h1>
         <p className="max-w-[36ch] text-[17px] text-ink-200">This page isn’t on the ice. The link may be old, or it moved.</p>
-        <Link href="/" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-rink-100 px-6 text-[15px] font-medium text-surface-100 hover:bg-rink-200">
+        <Link href="/" className={`${buttonClass()} mt-3`}>
           Back to Firstpass
         </Link>
       </main>

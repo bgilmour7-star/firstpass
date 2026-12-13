@@ -7,6 +7,7 @@ import { editorLabel } from '@/lib/plans/activity';
 import { clock, drillIds } from '@/lib/plans/schema';
 import { listNames } from '@/lib/email/checkin-email';
 import type { RinkDiagramProps } from '../../../../../design-system/index';
+import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
@@ -75,7 +76,7 @@ export default async function Joined({ params }: { params: Promise<{ code: strin
       <div className="mt-auto flex flex-col gap-2.5 pt-8">
         {next ? (
           <>
-            <Link href={`/plans/${next.id}`} className="inline-flex h-[52px] items-center justify-center rounded-full bg-rink-100 font-semibold text-surface-100 hover:bg-rink-200">
+            <Link href={`/plans/${next.id}`} className={buttonClass({ size: 'lg' })}>
               Open {day}&apos;s plan
             </Link>
             <Link href="/plans" className="inline-flex h-12 items-center justify-center text-[15px] font-medium text-rink-100">
@@ -83,7 +84,7 @@ export default async function Joined({ params }: { params: Promise<{ code: strin
             </Link>
           </>
         ) : (
-          <Link href="/plans" className="inline-flex h-[52px] items-center justify-center rounded-full bg-rink-100 font-semibold text-surface-100 hover:bg-rink-200">
+          <Link href="/plans" className={buttonClass({ size: 'lg' })}>
             See plans
           </Link>
         )}
