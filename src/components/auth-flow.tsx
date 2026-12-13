@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { checkEmail, createAccount, googleSignIn, sendLink, sendPasswordLink, signInWithPassword, verifyCode, type Status } from '@/app/login/actions';
+import { buttonClass } from '@/components/ui/button-style';
 
 // Email first, then the screen reacts (decision 0013, canvas "Firstpass Sign-in & Join"):
 //   new       → Create your account: first name + password. "Email me a sign-in link instead" second.
@@ -16,8 +17,8 @@ type Join = { code: string; teamName: string };
 const CODE_LENGTH = 6;
 
 const input = 'h-[52px] w-full rounded-[10px] border-[1.5px] border-border-200 bg-surface-100 px-4 text-[17px] text-ink-100 placeholder:text-ink-200/70 focus:border-rink-100 focus:outline-none focus:ring-[3px] focus:ring-rink-100/25';
-const primary = 'inline-flex h-[52px] w-full items-center justify-center rounded-full bg-rink-100 text-base font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]';
-const secondary = 'inline-flex h-[52px] w-full items-center justify-center rounded-full border-[1.5px] border-border-200 bg-surface-100 text-[15px] font-medium hover:bg-surface-200 disabled:opacity-[var(--opacity-disabled)]';
+const primary = buttonClass({ size: 'lg', block: true });
+const secondary = buttonClass({ kind: 'secondary', size: 'lg', block: true });
 const h1 = 'font-display text-[30px] font-extrabold leading-[34px] tracking-[-0.02em] text-balance';
 
 export function AuthFlow({ next, join, initialEmail = '', intro, initialStep = 'email', initialName = null, notice = '' }: { next: string; join?: Join; initialEmail?: string; intro?: React.ReactNode; initialStep?: Step; initialName?: string | null; /** Shown under the email field, e.g. when Google sign-in didn't finish. */ notice?: string }) {

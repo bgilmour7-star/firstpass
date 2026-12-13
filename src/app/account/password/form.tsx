@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { savePassword, skipPassword } from './actions';
+import { buttonClass } from '@/components/ui/button-style';
 
 const COPY = {
   offer: { title: 'You’re in. Sign in faster next time?', lead: 'Add a password and you won’t need an email to sign in on a new phone or the rink’s laptop.' },
@@ -65,7 +66,7 @@ export function PasswordForm({ mode, email, next }: { mode: keyof typeof COPY; e
             {error}
           </p>
         )}
-        <button type="submit" disabled={pending} className="mt-3 inline-flex h-[52px] items-center justify-center rounded-full bg-rink-100 font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]">
+        <button type="submit" disabled={pending} className={`${buttonClass({ size: 'lg' })} mt-3`}>
           {saved ? 'Saved' : pending ? 'Saving…' : 'Save password'}
         </button>
         {mode === 'offer' ? (

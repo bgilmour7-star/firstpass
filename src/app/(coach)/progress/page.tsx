@@ -86,9 +86,9 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
           </p>
           {isCurrent && <p className="font-mono text-xs text-ink-200">{statusDone} of {scorers} {scorers === 1 ? 'coach' : 'coaches'} done</p>}
           {isCurrent && state.open && state.scoring && (
-            <Link href="/progress/score" className="min-h-12 self-start rounded-full bg-rink-100 px-6 py-3 text-base font-semibold text-surface-100 hover:bg-rink-200">
+            <LinkButton size="lg" href="/progress/score" className="self-start">
               {mineStarted ? 'Finish scoring' : `Score ${monthName(round.month)}`}
-            </Link>
+            </LinkButton>
           )}
           {isCurrent && state.open && !state.scoring && <p className="text-sm">Your head coach has progress scoring turned off for you on this team.</p>}
           {remind}

@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import type { Team } from '@/lib/plans/schema';
 import { progressState } from '@/lib/progress/load';
 import { monthName } from '@/lib/progress/report';
+import { LinkButton } from '@/components/ui/button';
 
 // The in-app nudge for progress scoring (decision 0030): on Today and after a check-in, while this
 // month's round is open and this coach hasn't finished. Nothing otherwise.
@@ -20,9 +20,9 @@ export async function ProgressNudge({ team, userId, after = false }: { team: Tea
           {started ? `You’re ${s.mine!.done.length} of 15 in.` : 'About two minutes.'} {done} of {of} {of === 1 ? 'coach' : 'coaches'} done.
         </span>
       </span>
-      <Link href="/progress/score" className="grid min-h-11 place-items-center rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200">
+      <LinkButton href="/progress/score">
         {started ? 'Finish scoring' : 'Score now'}
-      </Link>
+      </LinkButton>
     </section>
   );
 }

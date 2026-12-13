@@ -6,6 +6,7 @@ import { FOCUS_ATTRIBUTES, PART_LABEL, PARTS } from '@/lib/drills/schema';
 import { MAX_LINKS, OPEN_LIMIT, SHAPE_LABEL, SHAPES, type Answers } from '@/lib/requests/schema';
 import { classifyLink, youtubeThumb } from '@/lib/videos';
 import { sendDrillRequest } from '@/app/(coach)/drills/request-actions';
+import { Button } from '@/components/ui/button';
 
 // Asking for a drill (decision 0018). "Request a drill" opens a sheet with one row of choices and
 // a description; "Suggest a change" opens one text box in place. Either way the confirmation sits
@@ -196,9 +197,9 @@ function RequestSheet({ prefill, waiting, onClose, onSent, onAnother }: { prefil
                   Done
                 </button>
                 {done && !full && (
-                  <button type="button" onClick={onAnother} className="min-h-11 rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200">
+                  <Button onClick={onAnother}>
                     Request another
-                  </button>
+                  </Button>
                 )}
               </>
             ) : (
@@ -206,9 +207,9 @@ function RequestSheet({ prefill, waiting, onClose, onSent, onAnother }: { prefil
                 <button type="button" onClick={onClose} className="min-h-11 rounded-full px-5 text-sm font-medium text-ink-200 hover:bg-surface-200">
                   Cancel
                 </button>
-                <button type="submit" disabled={pending} className="min-h-11 rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-60">
+                <Button type="submit" disabled={pending}>
                   {pending ? 'Sending…' : 'Send request'}
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -320,9 +321,9 @@ export function SuggestChange({ drillId, drillName }: { drillId: string; drillNa
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" disabled={pending} className="min-h-10 rounded-full bg-rink-100 px-4 text-sm font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-60">
+        <Button type="submit" disabled={pending}>
           {pending ? 'Sending…' : 'Send suggestion'}
-        </button>
+        </Button>
         <button type="button" onClick={() => setOpen(false)} className="min-h-10 rounded-full px-4 text-sm font-medium text-ink-200 hover:bg-surface-200">
           Cancel
         </button>

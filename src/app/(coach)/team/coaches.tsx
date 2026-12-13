@@ -5,8 +5,9 @@ import type { TeamCoach } from '@/lib/app/store';
 import { handOverTeam, newJoinLink, removeCoach, sendInvite, turnOffJoinLink } from './actions';
 import { A, Menu } from '../plans/[id]/parts';
 import { setProgressScoring } from '../progress/actions';
+import { buttonClass } from '@/components/ui/button-style';
 
-const pill = 'inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm font-medium disabled:opacity-50';
+const pill = 'inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-medium disabled:opacity-50';
 
 const shown = (c: TeamCoach) => c.firstName ?? c.email;
 /** "joined today" / "joined 3 days ago" for a week after joining, so the head coach's email lands on something that matches. */
@@ -160,7 +161,7 @@ export function Coaches({
                         },
                       )
                     }
-                    className={`${pill} bg-rink-100 text-surface-100 hover:bg-rink-200`}
+                    className={buttonClass()}
                   >
                     {pending ? 'One moment…' : `Make ${shown(c)} head coach`}
                   </button>
@@ -201,7 +202,7 @@ export function Coaches({
                         setError('Couldn’t copy. Select the link and copy it.');
                       }
                     }}
-                    className={`${pill} bg-rink-100 text-surface-100 hover:bg-rink-200`}
+                    className={buttonClass()}
                   >
                     Copy link
                   </button>
@@ -259,7 +260,7 @@ export function Coaches({
           ) : (
             <>
               <p className="text-sm text-ink-200">Turn on a join link and send it to your co-coaches. They sign in with their email and join as coaches.</p>
-              <button type="button" disabled={pending} onClick={() => run(newJoinLink)} className={`${pill} self-start bg-rink-100 text-surface-100 hover:bg-rink-200`}>
+              <button type="button" disabled={pending} onClick={() => run(newJoinLink)} className={`${buttonClass()} self-start`}>
                 {pending ? 'Turning on…' : 'Turn on join link'}
               </button>
             </>
