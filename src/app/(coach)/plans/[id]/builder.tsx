@@ -4,6 +4,7 @@ import { focusCoverage, type PracticeFocus } from '@/lib/plans/recent-focus';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { Pips } from '@/components/ds';
+import { VideoTile } from '@/components/video-tile';
 import { FOCUS_ATTRIBUTES, levelOf, startLevelFor, type Drill, type Group } from '@/lib/drills/schema';
 import {
   addMinutes,
@@ -46,7 +47,7 @@ import { LevelPills, PlayableRink } from './opened';
 import { FavoriteButton } from '@/components/favorite-button';
 import { Rink, RinkLegend } from '@/components/ds';
 import type { RinkDiagramProps } from '../../../../../design-system/index';
-import { DrillDrawer, OpenDrill, useOpenDrill } from '@/components/drill-drawer';
+import { DrillDrawer, OpenDrill } from '@/components/drill-drawer';
 import { A, ActionButton, AttendanceDialog, FeedbackLine, Icon, input, LibraryDrawer, Menu, PanelSec, ShareControl, useDismiss, type DrawerFilter, type DrawerSlot, type MenuItem, type QuickActivity } from './parts';
 import type { DrillFeedback } from '@/lib/plans/feedback';
 import { openFeedback } from '@/lib/feedback/open';
@@ -1310,7 +1311,6 @@ function BlockPanel({
   favorite: Favorite | null;
   onFavorite: (f: Favorite | null) => void;
 }) {
-  const openDrill = useOpenDrill();
   const d = b.kind !== 'activity' && b.drillId ? byId.get(b.drillId) : undefined;
   const act = b.kind === 'activity';
   const mins = blockMinutes(b, gc);
@@ -1464,12 +1464,50 @@ function BlockPanel({
           )}
         </section>
       )}
-      {feedback ? <FeedbackLine fb={feedback} /> : d && !known.has(d.id) ? <span className="text-[13px] text-ink-200">New to the kids</span> : null}
-      {d && (
-        <button type="button" onClick={() => openDrill(d.id)} className={`${buttonClass({ kind: 'text' })} w-fit`}>
-          More about this drill <span aria-hidden="true">›</span>
-        </button>
+      {/* Everything else about the drill sits in the panel too (2026-12-13): nothing is a tap further. */}
+      {d && d.videos.length > 0 && (
+        <section aria-label="Watch" className="flex flex-col gap-2.5 border-t border-border-100 pt-4">
+          <h3 className="text-[15px] font-semibold">Watch</h3>
+          <div className="flex max-w-[420px] flex-col gap-4">
+            {d.videos.map((v) => (
+              <VideoTile key={v.url} video={v} />
+            ))}
+          </div>
+        </section>
       )}
+      {d && d.focus.length > 0 && (
+        <section aria-label="What it works on" className="flex flex-col gap-2.5 border-t border-border-100 pt-4">
+          <h3 className="text-[15px] font-semibold">What it works on</h3>
+          <ul>
+            {[...d.focus]
+              .sort((x, y) => y.level - x.level)
+              .map((f) => (
+                <li key={f.attribute} className="grid grid-cols-[22px_minmax(0,1fr)] gap-2 py-1 text-sm">
+                  <span className="pt-0.5">
+                    <Pips level={f.level} />
+                  </span>
+                  <span>
+                    <b>{f.attribute}</b> · {f.why}
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
+      {d && (
+        <p className="text-[13px] text-ink-200">
+          Adapted from{' '}
+          {d.source.url ? (
+            <a href={d.source.url} target="_blank" rel="noreferrer" className="text-rink-100 underline underline-offset-2">
+              {d.source.label}
+            </a>
+          ) : (
+            d.source.label
+          )}
+          . Re-described and drawn by Firstpass.
+        </p>
+      )}
+      {feedback ? <FeedbackLine fb={feedback} /> : d && !known.has(d.id) ? <span className="text-[13px] text-ink-200">New to the kids</span> : null}
     </div>
   );
 }
