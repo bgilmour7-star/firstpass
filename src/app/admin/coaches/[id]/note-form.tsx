@@ -57,7 +57,7 @@ export function NoteForm({ personId }: { personId: string }) {
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span id="note-kids" className="text-[13px] text-ink-200">
-          {NO_KIDS} Claude tags themes each morning.
+          {NO_KIDS} Themes are tagged each morning.
         </span>
         <span className="flex items-center gap-3">
           {saved && (

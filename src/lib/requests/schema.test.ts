@@ -22,7 +22,7 @@ describe('drill requests', () => {
     expect(parseFeedback([{ text: 'Move the nets out', at: '2026-11-25T18:00:00Z' }, { text: 3 }, null])).toEqual([{ text: 'Move the nets out', at: '2026-11-25T18:00:00Z' }]);
     expect(parseFeedback('nope')).toEqual([]);
   });
-  it('knows a change sent back to Claude is waiting for a redraw', () => {
+  it('knows a change sent back for a redraw is waiting for a redraw', () => {
     const note = [{ text: 'Move the nets out', at: '2026-11-25T18:00:00Z' }];
     expect(waitingForRedraw({ state: 'sent', feedback: note })).toBe(true);
     expect(waitingForRedraw({ state: 'sent', feedback: [] })).toBe(false);

@@ -115,7 +115,7 @@ export function parseProposed(v: unknown): Drill | null {
 
 /** Plain words for where a request is, for the coach who sent it. */
 export function stateLine(r: Pick<DrillRequest, 'state' | 'kind' | 'reason'>): string {
-  if (r.state === 'sent') return 'Sent · Claude drafts it · then reviewed';
+  if (r.state === 'sent') return 'Sent · I’ll draft it · then reviewed';
   if (r.state === 'drafted') return 'Drafted · waiting for review';
   if (r.state === 'accepted') return r.kind === 'new' ? 'Live in the library' : 'Changed';
   return `Not this time${r.reason ? `: ${r.reason}` : ''}`;

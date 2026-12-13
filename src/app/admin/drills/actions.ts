@@ -118,9 +118,9 @@ export async function decideChange(requestId: string, accept: boolean, why = '')
   if (accept) {
     // Only a drafted proposal can go live: a change sent back to Claude (decision 0055) keeps its old proposal while
     // it waits for the redraw, and a stale tab mustn't be able to accept that.
-    if (req.kind !== 'change' || req.state !== 'drafted' || !req.proposed || !current) return { ok: false, error: req.state === 'sent' ? 'Claude is redrawing this change. Accept appears when the new draft is ready.' : 'There’s no proposed change to accept yet.' };
+    if (req.kind !== 'change' || req.state !== 'drafted' || !req.proposed || !current) return { ok: false, error: req.state === 'sent' ? 'This change is being redrawn. Accept appears when the new draft is ready.' : 'There’s no proposed change to accept yet.' };
     const next = drillSchema.safeParse({ ...req.proposed, id: current.drill.id, status: current.drill.status });
-    if (!next.success) return { ok: false, error: 'Claude’s proposal doesn’t pass the drill checks. Decline it or ask again.' };
+    if (!next.success) return { ok: false, error: 'The proposed change doesn’t pass the drill checks. Decline it or ask again.' };
     await drills.save(next.data, admin.id);
     await drills.addNote(current.drill.id, `Changed from a coach’s suggestion${req.requesterName ? ` (${req.requesterName})` : ''}: “${req.description.slice(0, 300)}”`, admin.id);
   }
@@ -138,7 +138,7 @@ export async function askClaudeAgain(requestId: string, note: string): Promise<A
   const store = await getRequestStore();
   const req = await store.get(requestId);
   if (req && req.feedback.length >= FEEDBACK_ROUNDS) return { ok: false, error: `That’s ${FEEDBACK_ROUNDS} rounds. Accept the closest draft and fix the rest in Drill review, or decline.` };
-  if (text.length < 3) return { ok: false, error: 'Say what Claude should change.', fields: { note: 'Say what Claude should change.' } };
+  if (text.length < 3) return { ok: false, error: 'Say what should change.', fields: { note: 'Say what should change.' } };
   let sent = false;
   try {
     sent = await store.askAgain(requestId, text);

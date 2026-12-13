@@ -90,7 +90,7 @@ export function DrillReview({ detail, asked = null }: { detail: DrillDetail; ask
       const r = await requestDiagramChange(draft.id, requestText);
       if (r.ok) {
         setRequestText('');
-        setRequestMsg({ kind: 'ok', text: 'Sent. It’s in Open requests below. Ask Claude to work the diagram requests to get it redrawn.' });
+        setRequestMsg({ kind: 'ok', text: 'Sent. It’s in Open requests below. It’s redrawn when the diagram requests are worked.' });
         router.refresh();
       } else setRequestMsg({ kind: 'error', text: r.error });
     });
@@ -250,7 +250,7 @@ export function DrillReview({ detail, asked = null }: { detail: DrillDetail; ask
                 ) : (
                   <p className="text-xs text-ink-200">Three levels is the most: one for each group.</p>
                 )}
-                {draft.levels.length > 0 && <p className="text-xs text-ink-200">A new level starts with a copy of the diagram before it. Ask Claude below to redraw what changes.</p>}
+                {draft.levels.length > 0 && <p className="text-xs text-ink-200">A new level starts with a copy of the diagram before it. Request a redraw below for what changes.</p>}
               </div>
             )}
             {draft.groupModel === 'rotation' && (
@@ -902,7 +902,7 @@ function DiagramChanges({
   const open = requests.filter((r) => !r.resolvedAt);
   const done = requests.filter((r) => r.resolvedAt);
   return (
-    <Section title="Diagram changes" hint="Describe the change. Then ask Claude to work the diagram requests; it redraws and marks it done here.">
+    <Section title="Diagram changes" hint="Describe the change. It’s redrawn when the diagram requests are worked, then marked done here.">
       <div className="flex flex-col gap-2">
         <label htmlFor="diagram-request" className="sr-only">
           What should change in the diagram
@@ -917,7 +917,7 @@ function DiagramChanges({
         />
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={onSend} disabled={pending || !text.trim()} className="min-h-10 w-fit rounded-full bg-ink-100 px-4 text-sm font-medium text-surface-100 disabled:opacity-[var(--opacity-disabled)]">
-            {pending ? 'Sending…' : 'Ask Claude to redraw'}
+            {pending ? 'Sending…' : 'Request a redraw'}
           </button>
           {message && (
             <span role={message.kind === 'error' ? 'alert' : 'status'} className={`text-sm ${message.kind === 'error' ? 'text-flag-100' : 'text-good-100'}`}>
@@ -930,7 +930,7 @@ function DiagramChanges({
       {open.length > 0 && (
         <div className="flex flex-col gap-2 rounded-md border border-border-100 p-3">
           <p className="text-sm">
-            <b>Open requests.</b> Nothing redraws them on its own: open Claude in the First Pass project and say “work the diagram requests”. Approving waits until each one is closed.
+            <b>Open requests.</b> Nothing redraws them on its own: run “work the diagram requests” in the First Pass project. Approving waits until each one is closed.
           </p>
           <ul className="flex flex-col">
             {open.map((r) => {
@@ -939,7 +939,7 @@ function DiagramChanges({
               return (
                 <li key={r.id} className="flex flex-col gap-2 border-t border-border-100 py-2.5 text-sm">
                   <span className="whitespace-pre-wrap">“{r.note}”</span>
-                  <Track steps={[`Sent ${fmt(r.createdAt)} by ${r.createdBy}`, 'Claude redraws', 'You check it here']} at={redrawn ? 2 : 1} />
+                  <Track steps={[`Sent ${fmt(r.createdAt)} by ${r.createdBy}`, 'Redrawn', 'You check it here']} at={redrawn ? 2 : 1} />
                   {redrawn && r.before && (
                     <div className="grid grid-cols-2 gap-3">
                       <figure className="m-0 min-w-0">

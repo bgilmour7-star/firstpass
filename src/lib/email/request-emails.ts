@@ -10,7 +10,7 @@ export type DraftReadyInput = { kind: 'new' | 'change'; requester: string; teamN
 export function draftReadyEmail(i: DraftReadyInput): Email {
   const who = `${i.requester} (${i.teamName})`;
   const subject = i.kind === 'new' ? `Draft ready: ${i.drillName ?? 'a new drill'}, asked for by ${i.requester}` : `Change ready: ${i.drillName ?? 'a drill'}, suggested by ${i.requester}`;
-  const lead = i.kind === 'new' ? `${who} asked for a drill. Claude's draft${i.drillName ? `, ${i.drillName},` : ''} is in Drill review.` : `${who} suggested a change to ${i.drillName ?? 'a drill'}. Claude's proposal is ready; the live drill stays as it is until you accept.`;
+  const lead = i.kind === 'new' ? `${who} asked for a drill. The draft${i.drillName ? `, ${i.drillName},` : ''} is in Drill review.` : `${who} suggested a change to ${i.drillName ?? 'a drill'}. The proposed change is ready; the live drill stays as it is until you accept.`;
   const html = shell({
     preheader: i.kind === 'new' ? 'It’s in review. Coaches see it once you make it live.' : 'Accept or decline it in Drill review.',
     heading: i.kind === 'new' ? 'A requested drill is ready to review' : 'A suggested change is ready to review',

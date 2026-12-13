@@ -26,7 +26,7 @@ export function Decide({ requestId, kind, canAccept, canAsk, requester }: { requ
   const ask = () =>
     start(async () => {
       const r = await askClaudeAgain(requestId, note);
-      setMsg(r.ok ? { ok: true, text: 'Sent back to Claude. The redraw comes with the next morning run, and you get an email when it’s ready.' } : { ok: false, text: r.error });
+      setMsg(r.ok ? { ok: true, text: 'Sent back for a redraw. It comes with the next morning run, and you get an email when it’s ready.' } : { ok: false, text: r.error });
       if (r.ok) {
         setNote('');
         setMode('idle');
@@ -55,7 +55,7 @@ export function Decide({ requestId, kind, canAccept, canAsk, requester }: { requ
       {mode === 'asking' && (
         <div className="flex flex-col gap-2">
           <label className="flex flex-col gap-2">
-            <span className="text-sm font-semibold">What should Claude change? Keep it about the drill: the coach’s team can read this.</span>
+            <span className="text-sm font-semibold">What should change? Keep it about the drill: the coach’s team can read this.</span>
             <textarea
               rows={3}
               maxLength={FEEDBACK_MAX}
@@ -67,7 +67,7 @@ export function Decide({ requestId, kind, canAccept, canAsk, requester }: { requ
           </label>
           <div className="flex gap-2">
             <button type="button" disabled={pending || note.trim().length < 3} onClick={ask} className="min-h-11 rounded-full bg-rink-100 px-5 text-sm font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-60">
-              Send to Claude
+              Send back
             </button>
             <button type="button" onClick={() => setMode('idle')} className="min-h-11 rounded-full px-5 text-sm text-ink-200 hover:bg-surface-200">
               Cancel
@@ -84,13 +84,13 @@ export function Decide({ requestId, kind, canAccept, canAsk, requester }: { requ
           )}
           {canAsk && (
             <button type="button" onClick={() => setMode('asking')} className="min-h-11 rounded-full border border-ink-100 px-5 text-sm font-medium hover:bg-surface-200">
-              Ask Claude to change it
+              Ask for a change
             </button>
           )}
           <button type="button" onClick={() => setMode('declining')} className="min-h-11 rounded-full border border-ink-100 px-5 text-sm font-medium hover:bg-surface-200">
             Decline
           </button>
-          {kind === 'change' && !canAccept && <span className="text-sm text-ink-200">Accept appears once Claude has drafted the change.</span>}
+          {kind === 'change' && !canAccept && <span className="text-sm text-ink-200">Accept appears once the change is drafted.</span>}
           {kind === 'new' && <span className="text-sm text-ink-200">A drafted drill is answered from Drill review: making it live accepts it, archiving declines it.</span>}
         </div>
       )}
