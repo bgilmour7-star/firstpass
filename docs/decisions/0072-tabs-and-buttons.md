@@ -17,7 +17,7 @@ scattered across `min-h-9` to `h-[52px]`, and `bg-ink-100` used as a second prim
 - Primary: filled blue. One per screen.
 - Secondary: outline. Everything else.
 - Accent: filled whistle orange. Sparing (Add drill), as the design system README says.
-- Text: blue underlined, for navigation.
+- Text: blue, underlined on hover, for navigation.
 - Destructive: outline in the warning colour. Never filled.
 - Sizes: `md` 44px (default, the phone minimum), `lg` 48px (the one main action of a screen or dialog). Nothing smaller on phones.
 - Disabled drops opacity (`--opacity-disabled`). Focus uses the design-system ring.
@@ -25,6 +25,9 @@ scattered across `min-h-9` to `h-[52px]`, and `bg-ink-100` used as a second prim
 
 ## Update (2026-12-13, later): quiet and compact
 The leftovers after the migrations were real roles, so they are now variants, not one-offs: **quiet** (grey text, no border, for the dismiss beside a primary: "Keep as is", "Not yet") and a **compact** size (40px, 13px type) for toolbars and dense rows where 44px breaks the layout (the plan bar, chip rows). Compact is never used for the one main action of a screen, and a control that only exists on a phone stays 44px.
+
+## Update (2026-12-13, last)
+Text buttons underline on hover only. A month picker (same page, other month) is a `Segmented`, not `Tabs`: the Progress month picker is `MonthPicker`, a thin client wrapper that navigates on change.
 
 ## Rollout
 Primitives and registry first, then one PR per section of the app replaces the raw class strings (plan: "Firstpass design system alignment plan"), then a check fails on a raw filled-blue button outside `ui/`.
