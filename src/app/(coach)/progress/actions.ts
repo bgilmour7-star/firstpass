@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { requireTeam, requireUser } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
 import { ATTRIBUTES } from '@/lib/progress/levels';
+import { goalsInput } from '@/lib/progress/goals-input';
 import { getProgressStore } from '@/lib/progress/store';
 import { progressState } from '@/lib/progress/load';
 import { canSeeReport, teamReport } from '@/lib/progress/report';
@@ -104,11 +105,6 @@ export async function sendProgressReminder(roundId: string): Promise<{ ok: true 
   return { ok: true };
 }
 
-const goalInput = z.object({
-  attribute: z.enum(ATTRIBUTES),
-  targetScore: z.number().min(1).max(5).refine((n) => n * 2 === Math.round(n * 2)),
-  byDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-});
 const GOAL_MESSAGES: Record<string, string> = {
   'not-head-coach': 'Only the head coach sets season goals.',
   'no-report': 'Goals start from a finished progress report. Score this month first.',
@@ -117,36 +113,41 @@ const GOAL_MESSAGES: Record<string, string> = {
   'goals-migration-missing': 'Season goals need their database update first.',
 };
 
-/** Head coach: set or change the season goal for one area, as a target score (decision 0065). */
-export async function saveGoal(raw: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
-  const { coach, team } = await requireTeam('/progress/goals/edit');
-  const parsed = goalInput.safeParse(raw);
+/**
+ * Head coach: save the season goals together (decisions 0065, 0071). Each listed area gets a goal at the score
+ * and the one end date; each area in `remove` loses its goal. A goal may be at or below the team's score.
+ */
+export async function saveGoals(raw: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { coach, team } = await requireTeam('/progress/goals');
+  const parsed = goalsInput.safeParse(raw);
   if (!parsed.success) return { ok: false, error: 'Something didn’t add up. Try again.' };
+  const { goals, byDate, remove } = parsed.data;
+  let step = '';
+  const done: string[] = [];
   try {
-    // The baseline is the area's score in the newest report this coach has finished, worked out here from the ratings.
+    // The baseline is each area's score in the newest report this coach has finished, worked out here from the ratings.
     const state = await progressState(team, coach.id);
     if (state.kind !== 'ready') throw new Error('no-report');
     const seen = state.rounds.find((r) => canSeeReport(state.scores, r.id, coach.id));
-    const baseline = seen ? teamReport(seen, state.scores).attributes.find((a) => a.attribute === parsed.data.attribute)?.score : null;
-    if (!seen || baseline == null) throw new Error('no-report');
-    await (await getProgressStore()).setGoalScore(team.id, coach.id, { ...parsed.data, baselineRoundId: seen.id, baseline });
+    if (!seen) throw new Error('no-report');
+    const report = teamReport(seen, state.scores);
+    const store = await getProgressStore();
+    const active = await store.goals(team.id);
+    for (const a of remove) {
+      const g = active.find((x) => x.attribute === a);
+      if (g) await store.endGoal(team.id, g.id);
+    }
+    for (const g of goals) {
+      step = g.attribute;
+      const baseline = report.attributes.find((a) => a.attribute === g.attribute)?.score;
+      if (baseline == null) throw new Error('no-report');
+      await store.setGoalScore(team.id, coach.id, { attribute: g.attribute, targetScore: g.targetScore, byDate, baselineRoundId: seen.id, baseline });
+      done.push(g.attribute);
+    }
   } catch (e) {
     const key = e instanceof Error ? e.message : '';
-    return { ok: false, error: GOAL_MESSAGES[key] ?? 'Couldn’t save the goal.' };
-  }
-  revalidatePath('/progress');
-  return { ok: true };
-}
-
-/** Head coach: remove a goal (kept as history). */
-export async function removeGoal(goalId: string): Promise<{ ok: true } | { ok: false; error: string }> {
-  const { team } = await requireTeam('/progress/goals/edit');
-  if (typeof goalId !== 'string' || !goalId) return { ok: false, error: 'Something didn’t add up.' };
-  try {
-    await (await getProgressStore()).endGoal(team.id, goalId);
-  } catch (e) {
-    const key = e instanceof Error ? e.message : '';
-    return { ok: false, error: GOAL_MESSAGES[key] ?? 'Couldn’t remove the goal.' };
+    revalidatePath('/progress');
+    return { ok: false, error: `${step ? `${step}: ` : ''}${GOAL_MESSAGES[key] ?? 'Couldn’t save the goals.'}${done.length ? ` Saved so far: ${done.join(', ')}. Save again to finish.` : ''}` };
   }
   revalidatePath('/progress');
   return { ok: true };

@@ -9,13 +9,17 @@ import { goalTarget, pace } from '@/lib/progress/pace';
 import { LinkButton } from '@/components/ui/button';
 import type { ProgressRow } from '@/lib/home/progress-view';
 import { ProgressTabs } from '../tabs';
+import { getAppStore } from '@/lib/app/store';
+import { goalDefaultDate, seasonDates } from '@/lib/plans/season-dates';
+import { GoalsSheet } from './sheet';
 import { GoalsOverview } from './overview';
 
 export const dynamic = 'force-dynamic';
 
 // Season goals, the overview (decisions 0071, 0072): where every goal stands, read only. Changing goals is its own screen,
 // so the lanes are never busy with editing.
-export default async function GoalsPage() {
+export default async function GoalsPage({ searchParams }: { searchParams: Promise<{ edit?: string; skill?: string }> }) {
+  const { edit, skill } = await searchParams;
   const { coach, team } = await requireTeam('/progress/goals');
   const state = await progressState(team, coach.id);
   if (state.kind !== 'ready') redirect('/progress');
@@ -64,10 +68,29 @@ export default async function GoalsPage() {
     return { attribute: a, now: score, before: null, history, goal } satisfies ProgressRow;
   });
 
+  let sheet = null;
+  if (state.isHead && edit === '1') {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
+    // The default end date is the season's end: the date set in Team settings, else the last practice in the calendar feed.
+    const ice = await (await getAppStore()).iceTimes(team.id);
+    const nowBy = Object.fromEntries(ATTRIBUTES.map((a) => [a, now(a)])) as Record<Attribute, number | null>;
+    const groups = Object.fromEntries(ATTRIBUTES.map((a) => [a, (report.attributes.find((x) => x.attribute === a)?.groups ?? []).map((g) => ({ name: g.name, score: g.score }))])) as Record<Attribute, { name: string; score: number | null }[]>;
+    sheet = (
+      <GoalsSheet
+        levels={state.levels.levels}
+        now={nowBy}
+        groups={groups}
+        existing={goals.map((g) => ({ attribute: g.attribute, targetScore: goalTarget(g), byDate: g.byDate }))}
+        defaultDate={goalDefaultDate(seasonDates(team, ice), today)}
+        focus={(ATTRIBUTES as readonly string[]).includes(skill ?? '') ? (skill as Attribute) : null}
+      />
+    );
+  }
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div className="flex flex-col gap-4">{header}</div>
       <GoalsOverview rows={rows} isHead={state.isHead} />
+      {sheet}
     </div>
   );
 }

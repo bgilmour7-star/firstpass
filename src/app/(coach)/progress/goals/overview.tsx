@@ -46,7 +46,7 @@ export function GoalsOverview({ rows, isHead }: { rows: ProgressRow[]; isHead: b
               {isHead ? 'Pick the score you’d like the team to reach by the end of the season, for each skill you want to grow: one, a few or all seven. Plans lean toward goals that fall behind.' : 'Your head coach sets the team’s season goals. Here is where each skill stands.'}
             </p>
             {isHead && (
-              <LinkButton href="/progress/goals/edit" size="lg" className="self-start">
+              <LinkButton href="/progress/goals?edit=1" size="lg" className="self-start">
                 Set season goals
               </LinkButton>
             )}
@@ -66,7 +66,7 @@ export function GoalsOverview({ rows, isHead }: { rows: ProgressRow[]; isHead: b
               </p>
             </div>
             {isHead && (
-              <LinkButton href="/progress/goals/edit">Edit goals</LinkButton>
+              <LinkButton href="/progress/goals?edit=1">Edit goals</LinkButton>
             )}
           </div>
         )}
@@ -94,7 +94,7 @@ export function GoalsOverview({ rows, isHead }: { rows: ProgressRow[]; isHead: b
                 )}
                 {!g && isHead && set.length > 0 && (
                   <span className="col-span-2 sm:order-4 sm:col-start-2 sm:col-span-1">
-                    <Link href={`/progress/goals/edit?skill=${encodeURIComponent(r.attribute)}`} className="inline-flex min-h-11 items-center text-sm text-rink-100 underline underline-offset-2">
+                    <Link href={`/progress/goals?edit=1&skill=${encodeURIComponent(r.attribute)}`} className="inline-flex min-h-11 items-center text-sm text-rink-100 underline underline-offset-2">
                       Add a goal
                     </Link>
                   </span>
