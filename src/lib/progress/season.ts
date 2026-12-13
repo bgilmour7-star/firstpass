@@ -60,8 +60,9 @@ export function season(rounds: Round[], scores: CoachScore[], userId: string, go
   const goalAttrs = new Set(goals.map((g) => g.attribute));
   const rows = ATTRIBUTES.map((a) => {
     const s = months.map((m) => scoreIn(m, a));
-    const known = s.filter((x): x is number => x != null);
-    return { attribute: a, scores: s, change: known.length >= 2 ? round1(known[known.length - 1] - known[0]) : null, share: seasonShare ? Math.round(seasonShare[a] * 100) : null, goal: goalAttrs.has(a) };
+    // Months scored a different way (skaters, then skill groups) don't compare: the change counts only the latest run of one method.
+    const run = months.filter((m, i) => s[i] != null && m.method === months[months.length - 1].method).map((m) => scoreIn(m, a)).filter((x): x is number => x != null);
+    return { attribute: a, scores: s, change: run.length >= 2 ? round1(run[run.length - 1] - run[0]) : null, share: seasonShare ? Math.round(seasonShare[a] * 100) : null, goal: goalAttrs.has(a) };
   });
 
   const seasonGoals: SeasonGoal[] = goals.map((g) => {

@@ -49,4 +49,11 @@ describe('progress on Home (decision 0031)', () => {
     const done = homeProgress({ report, prevMonth: '2026-10-01', goals, round: { month: '2026-12-01', open: true, finished: true, scoring: true }, next });
     expect(done.kind === 'report' && done.round).toBe('You’ve scored December. The report fills in as other coaches finish.');
   });
+  it('across a scoring change there is no change shown, and it says why', () => {
+    const dec = { ...report, month: '2026-12-01' } as unknown as TeamReport;
+    const p = homeProgress({ report: dec, prevMonth: null, goals: [], round: closed, next, methodChanged: true });
+    expect(p.kind === 'report' && [p.lead, p.scoringChanged]).toEqual(['Where the team stands in December.', 'December']);
+    const same = homeProgress({ report: dec, prevMonth: '2026-11-01', goals: [], round: closed, next, methodChanged: false });
+    expect(same.kind === 'report' && same.scoringChanged).toBeNull();
+  });
 });

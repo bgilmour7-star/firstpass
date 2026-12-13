@@ -110,8 +110,12 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
         for (const f of d?.focus ?? []) if (f.level === 2) bySkill[f.attribute] = (bySkill[f.attribute] ?? 0) + blockMinutes(b, gc);
       }
     }
+    // Rounds scored a different way (skaters, then skill groups) don't compare: no change, and Home says why.
+    const methodOf = (id: string) => reportFor(ready.rounds, ready.scores, id)?.attributes.some((a) => a.method === 'ratings');
+    const methodChanged = Boolean(seen && prev && canSeeReport(ready.scores, prev.id, coach.id) && methodOf(prev.id) !== methodOf(seen.id));
     progressView = homeProgress({
       report,
+      methodChanged,
       prevMonth: report?.attributes.some((a) => a.change != null) ? (prev?.month ?? null) : null,
       goals: goalViews,
       round: ready.current ? { month: ready.current.month, open: ready.open, finished: Boolean(ready.mine?.finishedAt), scoring: ready.scoring } : null,

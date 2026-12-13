@@ -57,9 +57,21 @@ export default async function SeasonPage() {
           )}
         </header>
 
+        {s.goals.length === 0 && state.isHead && (
+          <div className="flex flex-col gap-3 rounded-2xl border-[1.5px] border-dashed border-border-200 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
+            <span className="flex flex-1 flex-col gap-1">
+              <b className="text-[17px] font-semibold">No season goals yet.</b>
+              <span className="text-sm text-ink-200">Set one for each skill you want to grow. Plans lean toward the ones that fall behind, and they chart here month by month.</span>
+            </span>
+            <Link href="/progress/goals" className="min-h-11 content-center self-start rounded-full bg-rink-100 px-5 text-sm font-medium text-surface-100 sm:self-auto">
+              Set goals
+            </Link>
+          </div>
+        )}
+
         {s.goals.length > 0 && (
           <section aria-labelledby="gl" className="flex flex-col gap-4">
-            <Heading id="gl" title="Goals, month by month" note="Solid: progress score · dashed: the pace to the goal" />
+            <Heading id="gl" title="Goals, month by month" note="Solid: progress score · dashed: the pace to the goal" action={state.isHead ? { href: '/progress/goals', label: 'Change goals' } : undefined} />
             <div className="grid gap-6 xl:grid-cols-2">
               {s.goals.map((g) => (
                 <GoalChart key={g.goal.id} g={g} />
@@ -202,13 +214,20 @@ export default async function SeasonPage() {
   );
 }
 
-function Heading({ id, title, note }: { id: string; title: string; note: string }) {
+function Heading({ id, title, note, action }: { id: string; title: string; note: string; action?: { href: string; label: string } }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border-100 pb-2">
       <h2 id={id} className="font-display text-[22px] font-bold">
         {title}
       </h2>
-      <span className="text-[13px] text-ink-200">{note}</span>
+      <span className="flex items-baseline gap-4 text-[13px] text-ink-200">
+        {note}
+        {action && (
+          <Link href={action.href} className="min-h-11 content-center text-sm font-medium text-rink-100 hover:underline">
+            {action.label}
+          </Link>
+        )}
+      </span>
     </div>
   );
 }

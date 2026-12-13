@@ -56,3 +56,15 @@ describe('season', () => {
     expect(s.notes.at(-1)).toBe('Shooting short of goal');
   });
 });
+
+describe('season across a scoring change', () => {
+  // Oct and Nov scored by skaters, Dec and Jan by skill groups (decision 0063): the change counts only the latest run of one method.
+  const ratings = (i: number, v: number): CoachScore => ({ ...coach(i, 'b', SHOOT[i]), answers: {}, ratings: { tp_shoot: v } } as unknown as CoachScore);
+  it('does not subtract a skaters score from a skill-group score', () => {
+    const mixed = [coach(0, 'b', SHOOT[0]), coach(1, 'b', SHOOT[1]), ratings(2, 3), ratings(3, 4)];
+    const s2 = season(rounds, mixed, 'b', [], [], byId, '2027-01-20');
+    const skating = s2.rows.find((r) => r.attribute === 'Skating')!;
+    expect(skating.change).toBeNull();
+  });
+});
+
