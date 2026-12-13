@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Mark } from './mark';
 import { StartLink } from './start-link';
+import { buttonClass } from '@/components/ui/button-style';
 
 // The landing page header. At the top it's an ordinary header that scrolls away with the page.
 // Once the hero's "Plan your first practice" button has scrolled out of view, a solid bar slides in at
@@ -74,7 +75,7 @@ export function StickyHeader() {
             <StartLink
               hidden={!showCta}
               tabIndex={showCta ? undefined : -1}
-              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-rink-100 px-5 text-[15px] font-medium text-surface-100 transition-opacity duration-200 hover:bg-rink-200 ${showCta ? 'opacity-100' : 'pointer-events-none absolute opacity-0'}`}
+              className={`${buttonClass()} transition-opacity duration-200 ${showCta ? 'opacity-100' : 'pointer-events-none absolute opacity-0'}`}
             >
               <span className="sm:hidden">Get started</span>
               <span className="hidden sm:inline">Plan your first practice</span>

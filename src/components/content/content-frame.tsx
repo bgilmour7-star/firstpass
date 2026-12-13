@@ -4,6 +4,7 @@ import { StartLink } from '@/components/landing/start-link';
 import { VisitTracker } from '@/components/landing/visit-tracker';
 import { jsonLd } from '@/lib/site/structured-data';
 import { ANSWER_PAGES } from '@/lib/content/pages';
+import { buttonClass } from '@/components/ui/button-style';
 
 // The frame for the answer pages and hubs (decision 0038): the logo, one reading column, a footer
 // that links back to the hub. Phone first. Visits count the same way as the landing page (no
@@ -16,7 +17,7 @@ export const prose = {
 };
 
 const ctaShape = 'inline-flex min-h-[52px] items-center justify-center rounded-full px-7 text-[17px] font-medium';
-export const cta = `${ctaShape} bg-rink-100 text-surface-100 hover:bg-rink-200`;
+export const cta = buttonClass({ size: 'lg' });
 /** On the dark teal band. */
 export const ctaOnTeal = `${ctaShape} bg-surface-100 text-ink-100 hover:bg-surface-200`;
 
@@ -34,7 +35,7 @@ export function ContentFrame({ data, children }: { data: unknown; children: Reac
           <Link href="/login" className="hidden min-h-11 items-center px-3.5 text-[15px] font-medium hover:underline sm:inline-flex">
             Sign in
           </Link>
-          <StartLink className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-rink-100 px-3.5 text-[14px] font-medium text-surface-100 hover:bg-rink-200 sm:px-4 sm:text-[15px]" />
+          <StartLink className={buttonClass()} />
         </div>
       </header>
       <main className="mx-auto max-w-[720px] px-5 pb-20 pt-6 sm:px-[clamp(16px,4vw,48px)]">{children}</main>
