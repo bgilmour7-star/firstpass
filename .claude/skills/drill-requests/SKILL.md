@@ -21,7 +21,7 @@ Use whichever works, in this order:
 ## 1. List what's waiting
 
 ```sql
-select r.id, r.kind, r.drill_id, r.answers, r.description, r.link, r.requester_name, r.feedback, r.proposed is not null as has_proposal, t.name as team, r.created_at
+select r.id, r.kind, r.drill_id, r.answers, r.description, r.link, r.links, r.requester_name, r.feedback, r.proposed is not null as has_proposal, t.name as team, r.created_at
 from public.drill_requests r join public.teams t on t.id = r.team_id
 where r.state = 'sent' order by r.created_at;
 ```
@@ -36,14 +36,17 @@ Work them oldest first, one at a time, and finish each one (drafted or noted) be
 ## 2a. A new drill
 
 1. Read the request: `description`, `answers` (part `warmup|skill|game`, shape `basic|stations|rotation|unsure`,
-   focus, minutes) and `link`. If there's a link to a web page or PDF, read it with WebFetch: write from the
-   source, not from your guess. You can't watch videos; work from the description and say so in the note.
+   focus, minutes) and `links` (a list of `{ url, kind: video|page, provider, videoId? }`; an older request has only
+   `link`). Read each `page` link (web page or PDF) with WebFetch: write from the source, not from your guess.
+   You can't watch videos; work from the description and say so in the note. Copy every `video` link into the
+   drill's `videos` (decision 0069: `{ url, provider, videoId?, caption? }`, at most 5) so coaches can watch it once
+   Brett has reviewed and published the drill. Don't add a link that wasn't in the request.
 2. Check the library isn't already covering it (`content/drills/*.json`, or `select id, content->>'funName' from drills`).
    If an existing drill is the same thing, don't draft a copy: note it (step 3) naming the drill.
 3. Write `content/drills/<new-id>.json` against `src/lib/drills/schema.ts`, in the style of the existing
    drills: a fun name kids remember (≤ 40 chars), a plain name, part, groupModel, minutes, gear, description,
    1–6 steps, 1–3 cues ("Say this"), focus (main skill level 2), effort, format, `status: "in_review"`, and
-   `source` (label and url of the link, or `{ "label": "Coach request" }` when there's none). Re-describe in
+   `source` (label and url of the first page link, or `{ "label": "Coach request" }` when there's none). Re-describe in
    your own words; never paste text from the source.
 4. Draw the diagram with the **rink-diagram** skill (read `.claude/skills/rink-diagram/SKILL.md`): coordinates,
    notation, and the check before pushing (preview, screenshot, look, fix).

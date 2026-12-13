@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseVideoUrl, youtubeThumb } from './videos';
+import { classifyLink, parseVideoUrl, youtubeThumb } from './videos';
 
 const ID = 'VgBkCitnQhw';
 const canon = `https://www.youtube.com/watch?v=${ID}`;
@@ -48,5 +48,17 @@ describe('parseVideoUrl', () => {
 
   it('builds the thumbnail address from the id only', () => {
     expect(youtubeThumb(ID)).toBe(`https://i.ytimg.com/vi/${ID}/hqdefault.jpg`);
+  });
+});
+
+describe('classifyLink', () => {
+  it('calls YouTube and Vimeo videos, and everything else a page', () => {
+    expect(classifyLink(`https://youtu.be/${ID}`)).toEqual({ url: canon, kind: 'video', provider: 'youtube', videoId: ID });
+    expect(classifyLink('https://vimeo.com/123456')).toEqual({ url: 'https://vimeo.com/123456', kind: 'video', provider: 'other' });
+    expect(classifyLink('https://www.hockeycanada.ca/plan.pdf')?.kind).toBe('page');
+  });
+  it('rejects what is not a full https link', () => {
+    expect(classifyLink('http://example.com')).toBeNull();
+    expect(classifyLink('nope')).toBeNull();
   });
 });

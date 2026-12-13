@@ -8,6 +8,7 @@ import { diagramChanged, drillChanges } from '@/lib/requests/diff';
 import { PART_LABEL } from '@/lib/drills/schema';
 import { Rink } from '@/components/ds';
 import { Decide } from './decide';
+import { VideoTile } from '@/components/video-tile';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,10 +59,22 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         <h2 className="text-sm font-semibold">They wrote</h2>
         <blockquote className="whitespace-pre-wrap text-[17px] leading-7">“{r.description}”</blockquote>
         {asked && <p className="text-sm text-ink-200">{asked}</p>}
-        {r.link && (
-          <a href={r.link} target="_blank" rel="noreferrer noopener" className="w-fit break-all text-sm text-rink-100 underline underline-offset-2">
-            {r.link}
-          </a>
+        {r.links.length > 0 && (
+          <ul className="flex flex-col gap-3">
+            {r.links.map((l) => (
+              <li key={l.url} className="flex flex-col gap-1">
+                {l.kind === 'video' && l.provider === 'youtube' && l.videoId ? (
+                  <div className="max-w-[320px]">
+                    <VideoTile video={{ url: l.url, provider: l.provider, videoId: l.videoId }} />
+                  </div>
+                ) : (
+                  <a href={l.url} target="_blank" rel="noreferrer noopener" className="w-fit break-all text-sm text-rink-100 underline underline-offset-2">
+                    {l.url}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 

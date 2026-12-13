@@ -199,7 +199,7 @@ body{font-family:system-ui;margin:24px;background:#fff}main{display:grid;grid-te
     const db = admin();
     const { data, error } = await db
       .from('drill_requests')
-      .select('id, kind, drill_id, answers, description, link, requester_name, feedback, proposed, created_at, teams(name)')
+      .select('id, kind, drill_id, answers, description, link, links, requester_name, feedback, proposed, created_at, teams(name)')
       .eq('state', 'sent')
       .order('created_at');
     if (error) throw error;

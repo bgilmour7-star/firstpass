@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { FOCUS_ATTRIBUTES, PARTS, drillSchema, type Drill } from '../drills/schema';
+import { VIDEO_ID, classifyLink } from '../videos';
 
 // A coach's request for a new drill, or a suggested change to one (decision 0018).
 // Claude drafts it once a day; an admin reviews; the coach hears the outcome.
@@ -18,16 +19,46 @@ export const answersSchema = z.object({
 });
 export type Answers = z.infer<typeof answersSchema>;
 
-const link = z
-  .string()
-  .trim()
-  .max(500)
-  .regex(/^https?:\/\/\S+$/, 'Paste a full link, starting with https://')
-  .nullable();
+export const MAX_LINKS = 5;
+
+/** A link on a request (decision 0069): a video or a page. Stored as a classified object. */
+export const requestLinkSchema = z.object({
+  url: z.string().max(500),
+  kind: z.enum(['video', 'page']),
+  provider: z.enum(['youtube', 'other']),
+  videoId: z.string().regex(VIDEO_ID).optional(),
+});
+export type RequestLink = z.infer<typeof requestLinkSchema>;
+
+/** What the form sends: up to 5 pasted links. Blank ones are dropped, repeats are merged, each must be full https. */
+const links = z
+  .array(z.string().trim().max(500))
+  .max(MAX_LINKS, `Up to ${MAX_LINKS} links.`)
+  .default([])
+  .transform((urls, ctx): RequestLink[] => {
+    const out: RequestLink[] = [];
+    for (const u of urls.filter(Boolean)) {
+      const l = classifyLink(u);
+      if (!l) {
+        ctx.addIssue({ code: 'custom', message: 'Paste a full link, starting with https://' });
+        return z.NEVER;
+      }
+      if (!out.some((o) => o.url === l.url)) out.push(l);
+    }
+    return out;
+  });
+
+/** Read stored links. A row from before `links` existed shows its single `link` instead. */
+export function parseLinks(v: unknown, oldLink: string | null): RequestLink[] {
+  const good = Array.isArray(v) ? v.flatMap((x) => { const p = requestLinkSchema.safeParse(x); return p.success ? [p.data] : []; }) : [];
+  if (good.length > 0 || !oldLink) return good;
+  const l = classifyLink(oldLink);
+  return l ? [l] : [];
+}
 
 /** What a coach sends. */
 export const requestInput = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('new'), answers: answersSchema, description: z.string().trim().min(10, 'Say a bit more: what do the kids do?').max(2000), link }),
+  z.object({ kind: z.literal('new'), answers: answersSchema, description: z.string().trim().min(10, 'Say a bit more: what do the kids do?').max(2000), links }),
   z.object({ kind: z.literal('change'), drillId: z.string().regex(/^[a-z0-9-]+$/), description: z.string().trim().min(5, 'Say what would make it better.').max(2000) }),
 ]);
 export type RequestInput = z.infer<typeof requestInput>;
@@ -43,7 +74,9 @@ export type DrillRequest = {
   drillId: string | null;
   answers: Answers;
   description: string;
+  /** The first link, kept for older readers. `links` is the full list. */
   link: string | null;
+  links: RequestLink[];
   state: (typeof REQUEST_STATES)[number];
   proposed: Drill | null;
   claudeNote: string | null;

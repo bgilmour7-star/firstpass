@@ -49,3 +49,14 @@ export function parseVideoUrl(raw: string): ParsedVideo | null {
 
 /** The thumbnail address for a YouTube id. The 4:3 image has black bars; the tile crops them. */
 export const youtubeThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+export type LinkKind = 'video' | 'page';
+export type ClassifiedLink = { url: string; kind: LinkKind; provider: VideoProvider; videoId?: string };
+
+/** A link on a drill request: a video (YouTube or Vimeo) or a page (web page or PDF). Null unless full https. */
+export function classifyLink(raw: string): ClassifiedLink | null {
+  const p = parseVideoUrl(raw);
+  if (!p) return null;
+  const video = p.provider === 'youtube' || p.host === 'vimeo.com' || p.host === 'player.vimeo.com';
+  return { url: p.url, kind: video ? 'video' : 'page', provider: p.provider, ...(p.videoId ? { videoId: p.videoId } : {}) };
+}
