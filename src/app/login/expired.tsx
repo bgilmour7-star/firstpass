@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { AuthFlow } from '@/components/auth-flow';
 import { sendLink } from './actions';
+import { buttonClass } from '@/components/ui/button-style';
 
 // "That link has expired" (decision 0013): no error codes, one tap to a fresh link.
 export function Expired({ email, next }: { email: string; next: string }) {
@@ -48,7 +49,7 @@ export function Expired({ email, next }: { email: string; next: string }) {
               else setError(r.error);
             })
           }
-          className="mt-7 inline-flex h-[52px] items-center justify-center rounded-full bg-rink-100 font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]"
+          className={`${buttonClass({ size: 'lg', block: true })} mt-7`}
         >
           {pending ? 'Sending…' : 'Send a new link'}
         </button>

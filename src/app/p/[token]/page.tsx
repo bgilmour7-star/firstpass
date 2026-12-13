@@ -4,6 +4,7 @@ import { PlanView } from '@/components/plan-view';
 import { Mark } from '@/components/app-shell';
 import { PlanLinkTracker, PlanStartLink } from '@/components/plan-link';
 import { describeShared, loadShared } from './shared';
+import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,7 +57,7 @@ export default async function SharedPlan({ params }: { params: Promise<{ token: 
       <section className="flex flex-col gap-2 rounded-xl border border-border-100 bg-surface-200 p-4">
         <h2 className="font-display text-lg font-bold">Coaching a team too?</h2>
         <p className="text-[15px] text-ink-200">Firstpass builds a practice like this one for your kids and your ice. Your first team is free.</p>
-        <PlanStartLink className="inline-flex min-h-11 items-center self-start rounded-full bg-rink-100 px-5 text-[15px] font-semibold text-surface-100 hover:bg-rink-200">Plan your first practice</PlanStartLink>
+        <PlanStartLink className={`${buttonClass()} self-start`}>Plan your first practice</PlanStartLink>
       </section>
       <p className="text-xs text-ink-200">Shared by your coach. This link stops working after 30 days.</p>
     </main>

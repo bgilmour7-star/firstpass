@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { PublicFrame } from '@/components/public-frame';
 import { AGES, CALL_TIMES, CHANGED_PLAN, NO_KIDS, PLANNED_HOW, PLANNED_WHEN, ROLES, type Audience, type Option } from '@/lib/discovery/schema';
 import { submitSurvey } from './actions';
+import { buttonClass } from '@/components/ui/button-style';
 
 // Seven questions, one per screen (canvas S1–S3), then thanks (S4). Coaches already using Firstpass
 // get Q3 "How much of Firstpass's plan did you change…" and Q6 "What's missing, or got in your way?"
@@ -163,7 +164,7 @@ export function Survey({ token, audience, email, preview = false }: { token: str
           <button
             type="submit"
             disabled={pending || (step === TOTAL && s.wantsCall === null)}
-            className="h-[52px] rounded-full bg-rink-100 text-base font-semibold text-surface-100 hover:bg-rink-200 disabled:opacity-[var(--opacity-disabled)]"
+            className={buttonClass({ size: 'lg', block: true })}
           >
             {step === TOTAL ? (pending ? 'Sending…' : 'Send my answers') : 'Next'}
           </button>

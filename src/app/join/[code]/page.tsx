@@ -6,6 +6,7 @@ import { AuthFrame } from '@/components/auth-frame';
 import { AuthFlow } from '@/components/auth-flow';
 import { clock } from '@/lib/plans/schema';
 import { joinTeam } from '../actions';
+import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,7 +74,7 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
     <AuthFrame>
       {heading}
       <form action={joinTeam.bind(null, code)} className="mt-7 flex flex-col gap-2">
-        <button type="submit" className="inline-flex h-[52px] items-center justify-center rounded-full bg-rink-100 font-semibold text-surface-100 hover:bg-rink-200">
+        <button type="submit" className={buttonClass({ size: 'lg' })}>
           Join the team
         </button>
         {error === 'failed' && (
