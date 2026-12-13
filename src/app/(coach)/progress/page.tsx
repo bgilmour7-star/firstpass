@@ -13,7 +13,7 @@ import { GAP_FLAG, monthName, type AttributeReport } from '@/lib/progress/report
 import { ratingCounts, sum } from '@/lib/progress/levelbar';
 import { LevelBar, LevelLegend } from '@/components/level-bar';
 import { teamPractices } from '@/lib/app/read';
-import { Tabs } from '@/components/ui/tabs';
+import { MonthPicker } from './month-picker';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,10 +62,9 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
           <h1 className="font-display text-[28px] font-bold leading-tight">{monthName(round.month)} progress report</h1>
         </div>
         {state.rounds.length > 1 && (
-          <Tabs
-            label="Pick a month"
-            current={round.id}
-            tabs={state.rounds
+          <MonthPicker
+            value={round.id}
+            options={state.rounds
               .slice()
               .reverse()
               .map((r) => ({ id: r.id, href: r.id === state.current!.id ? '/progress' : `/progress?month=${r.month}`, label: monthName(r.month).slice(0, 3) }))}

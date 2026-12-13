@@ -12,10 +12,10 @@ describe('buttonClass (decision 0072)', () => {
     for (const size of ['md', 'lg'] as const) expect(buttonClass({ size })).toMatch(/min-h-(11|12)/);
   });
   it('compact is 40px, for toolbars only', () => expect(buttonClass({ size: 'compact' })).toContain('min-h-10'));
-  it('text is underlined and keeps its own padding at every size', () => {
+  it('text underlines on hover and keeps its own padding at every size', () => {
     for (const size of ['compact', 'md', 'lg'] as const) {
       const c = buttonClass({ kind: 'text', size });
-      expect(c).toContain('underline');
+      expect(c).toContain('hover:underline');
       expect(c).not.toMatch(/px-3\.5|px-5|px-7/);
     }
   });
