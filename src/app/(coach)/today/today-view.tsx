@@ -38,9 +38,12 @@ export function TodayView({
   known,
   share,
   checkinSkipped = false,
+  checkin = null,
 }: {
   /** The coach skipped this practice's check-in: Today stops asking. The plan page still offers it. */
   checkinSkipped?: boolean;
+  /** This practice's check-ins: whether this coach has saved theirs, who has, and the next plan to link to. Saved means Today stops asking. */
+  checkin?: { mine: boolean; who: { initial: string; name: string; me: boolean }[]; coaches: number; nextPlanId: string | null } | null;
   practice: Practice;
   team: Team;
   drills: Drill[];
@@ -262,7 +265,36 @@ export function TodayView({
   } else
     body = (
       <div className="flex flex-col gap-5">
-        {!checkinSkipped && (
+        {checkin?.mine && (
+          <section className="flex flex-col gap-3 rounded-xl bg-surface-200 p-4">
+            <div className="flex flex-col gap-1">
+              <h2 className="font-display text-xl font-bold">You checked in</h2>
+              <p className="text-sm text-ink-200">
+                {checkin.who.length >= checkin.coaches ? 'Every coach has checked in. ' : `${checkin.who.length} of ${checkin.coaches} coaches have checked in. `}
+                {checkin.nextPlanId ? 'The answers show up as suggestions on the next plan.' : 'The answers shape the next plan.'}
+              </p>
+            </div>
+            <ul className="flex flex-wrap gap-2" aria-label="Coaches who checked in">
+              {checkin.who.map((w) => (
+                <li key={w.name} className="flex items-center gap-1.5 text-sm">
+                  <span aria-hidden="true" className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold ${w.me ? 'bg-ink-100 text-surface-100' : 'bg-surface-300'}`}>{w.initial}</span>
+                  {w.me ? 'You' : w.name}
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-x-5 gap-y-1">
+              <Link href={`/plans/${practice.id}/check-in`} className="min-h-11 content-center text-sm font-semibold text-ink-100 underline underline-offset-2">
+                See what everyone said
+              </Link>
+              {checkin.nextPlanId && (
+                <Link href={`/plans/${checkin.nextPlanId}`} className="min-h-11 content-center text-sm font-semibold text-ink-100 underline underline-offset-2">
+                  Open the next plan
+                </Link>
+              )}
+            </div>
+          </section>
+        )}
+        {!checkinSkipped && !checkin?.mine && (
           <section className="flex flex-col gap-3 rounded-xl bg-surface-200 p-4">
             <div className="flex flex-col gap-1">
               <h2 className="font-display text-xl font-bold">How did it go?</h2>

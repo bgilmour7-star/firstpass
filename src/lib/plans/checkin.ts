@@ -180,3 +180,21 @@ export function practiceOver(p: Pick<Practice, 'date' | 'startTime' | 'minutes'>
   const hhmm = now.toLocaleTimeString('en-GB', { timeZone: 'America/Vancouver', hour: '2-digit', minute: '2-digit', hour12: false });
   return hhmm >= addMinutes(p.startTime, p.minutes);
 }
+
+/** Who has checked in on a practice, and whether this coach has. Today stops asking once `mine` is true. */
+export function checkinStatus(
+  checkins: Pick<Checkin, 'practiceId' | 'userId' | 'editor'>[],
+  practiceId: string,
+  userId: string,
+  coaches: number,
+  nextPlanId: string | null,
+  initialOf: (name: string) => string,
+) {
+  const here = checkins.filter((c) => c.practiceId === practiceId);
+  return {
+    mine: here.some((c) => c.userId === userId),
+    who: here.map((c) => ({ initial: initialOf(c.editor), name: c.editor, me: c.userId === userId })),
+    coaches,
+    nextPlanId,
+  };
+}

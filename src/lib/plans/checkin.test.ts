@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { drillSchema, type Drill } from '../drills/schema';
-import { asRun, checkinInput, cleanMarks, effectiveSkips, practiceOver, rateUnits, summarize, type Checkin } from './checkin';
+import { asRun, checkinInput, checkinStatus, cleanMarks, effectiveSkips, practiceOver, rateUnits, summarize, type Checkin } from './checkin';
 import type { Block, Team } from './schema';
 
 const dir = join(__dirname, '../../../content/drills');
@@ -119,5 +119,25 @@ describe('scrimmage focus', () => {
   it('rejects anything that is not a library id', () => {
     expect(checkinInput.safeParse({ focus: { topic: 'Stopping' } }).success).toBe(false);
     expect(checkinInput.safeParse({ focus: { topic: 'tp_abc123', skill: 'Johnny' } }).success).toBe(false);
+  });
+});
+
+describe('checkinStatus (Today stops asking once you have checked in)', () => {
+  const rows = [
+    { practiceId: 'p1', userId: 'u1', editor: 'Brett' },
+    { practiceId: 'p1', userId: 'u2', editor: 'Kara' },
+    { practiceId: 'p0', userId: 'u3', editor: 'Sam' },
+  ];
+  const first = (n: string) => n.charAt(0);
+  it('is mine once I saved, and lists every coach who has, for all coaches to see', () => {
+    const s = checkinStatus(rows, 'p1', 'u1', 3, 'p2', first);
+    expect(s.mine).toBe(true);
+    expect(s.who).toEqual([{ initial: 'B', name: 'Brett', me: true }, { initial: 'K', name: 'Kara', me: false }]);
+    expect(s.coaches).toBe(3);
+    expect(s.nextPlanId).toBe('p2');
+  });
+  it('is not mine when only a co-coach saved, or another practice was checked in', () => {
+    expect(checkinStatus(rows, 'p1', 'u3', 3, null, first).mine).toBe(false);
+    expect(checkinStatus(rows, 'p9', 'u1', 3, null, first)).toMatchObject({ mine: false, who: [] });
   });
 });

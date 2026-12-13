@@ -218,6 +218,7 @@ export async function saveCheckin(practiceId: string, input: unknown): Promise<{
     }
   }
   revalidatePath('/plans');
+  revalidatePath('/today');
   revalidatePath(`/plans/${p.id}/check-in`);
   return { ok: true, planned, guessed };
 }
