@@ -2,7 +2,7 @@ import { Rink } from '@/components/ds';
 import { FORMAT_NAME, FormatIcon, LevelChips } from '@/components/drill-format';
 import type { Drill } from '@/lib/drills/schema';
 import { levelCount, levelOf } from '@/lib/drills/schema';
-import { addMinutes, blockLevels, blockMinutes, clock, levelMinutes, rotationToday, startTimes, unusedZones, zoneFor, ZONES, type Block, type Unit } from '@/lib/plans/schema';
+import { blockLevels, blockMinutes, clock, rotationToday, startTimes, unusedZones, zoneFor, ZONES, type Block, type Unit } from '@/lib/plans/schema';
 import type { RinkDiagramProps } from '../../design-system/index';
 
 // The printout (decision 0068): the whole practice on one page, so a coach never flips pages at the boards.
@@ -82,26 +82,29 @@ export function RunSheet({ blocks, startTime, units, drills }: { blocks: Block[]
           if (!d) return row(<span className="text-ink-200">Drill to be chosen.</span>, null);
           const lv = blockLevels(d, b);
           const many = levelCount(d) > 1;
-          const mins = levelMinutes(b.minutes, lv.length);
-          let at = times[i];
           return row(
             <>
               {name(d.funName)}
               <Tag model="basic">{FORMAT_NAME.basic}</Tag>
               {many && <LevelChips count={levelCount(d)} on={lv} className="ml-1.5 align-[1px]" />}
               <div>{d.plainName}</div>
-              {many &&
-                lv.map((n, k) => {
-                  const l = levelOf(d, n);
-                  const line = (
-                    <div key={n}>
-                      <b className="font-semibold">Level {n}</b>{' '}
-                      {k === 0 ? `${l.name}, ${mins[k]} min` : `at ${clock(at)}: ${l.name}${l.adds ? `. ${l.adds}` : ''}`}
-                    </div>
-                  );
-                  at = addMinutes(at, mins[k]);
-                  return line;
-                })}
+              {many && (
+                <ol className="mt-0.5 flex flex-col">
+                  {lv.map((n) => {
+                    const l = levelOf(d, n);
+                    const adds = n > 1 && l.adds?.trim();
+                    return (
+                      <li key={n} className="grid grid-cols-[18px_minmax(0,1fr)]">
+                        <span className="font-mono">{n}.</span>
+                        <span>
+                          <b className="font-semibold">{l.name.trim()}</b>
+                          {adds ? ` \u2013 ${adds}` : ''}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
               <Gear drill={d} />
             </>,
             <Thumb spec={levelOf(d, lv[0]).diagram} title={d.funName} />,
