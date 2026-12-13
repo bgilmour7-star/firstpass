@@ -397,6 +397,8 @@ function focusSwap(i: SuggestInput, taken: Set<string>, marks: Map<string, { hit
   const by = [...new Set(asked.filter((c) => c.focus!.topic === f.topic && (c.focus!.skill ?? null) === (f.skill ?? null)).map((c) => c.editor))];
   const main = (d: Drill) => (skill ? d.skills.some((x) => x.skill === skill && x.level === 2) : d.topics.some((x) => x.topic === f.topic && x.level === 2));
   const inPlan = new Set(i.blocks.flatMap((b) => (b.kind === 'activity' ? [] : b.kind === 'rotation' ? [b.drillId ?? ''] : [b.drillId])));
+  // One swap, not a sweep: once any drill in the plan has the focus as its Main, the plan covers it and the box goes.
+  if ([...inPlan].some((id) => { const d = i.byId.get(id); return !!d && main(d); })) return null;
   const spots = i.blocks
     .flatMap((b) => {
       if (b.kind !== 'drill' || taken.has(b.id)) return [];

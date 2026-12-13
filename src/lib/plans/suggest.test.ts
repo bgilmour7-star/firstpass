@@ -243,6 +243,12 @@ describe('the scrimmage focus rule', () => {
     expect(s?.blockId).not.toBe('p');
   });
 
+  it('stops once the plan has a drill for the focus: one swap, not one per skill block', () => {
+    const first = run([asked({ topic: passing, skill: null })], { units: [] }).list[0];
+    const swapped = thursday.map((b) => (b.id === first.blockId && b.kind === 'drill' ? { ...b, drillId: first.drillId! } : b));
+    expect(run([asked({ topic: passing, skill: null })], { units: [], blocks: swapped }).list).toHaveLength(0);
+  });
+
   it('still shows the box, with no drill named, when nothing fits the slot', () => {
     const s = run([asked({ topic: passing, skill: null })], { units: [], pool: [] }).list[0];
     expect(s).toMatchObject({ kind: 'swap', source: 'scrimmage' });
