@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run lint && npm test && npm run drills -- validate",
+    "check": "npm run typecheck && npm run lint && npm test && npm run ui:audit -- --check && npm run drills -- validate",
     "drills": "tsx scripts/drills.ts",
     "skills": "tsx scripts/skills.ts",
     "research": "tsx scripts/research.ts",

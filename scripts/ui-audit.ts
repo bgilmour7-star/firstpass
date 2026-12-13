@@ -4,13 +4,15 @@
  *
  *   npm run ui:audit            per-section and per-file counts
  *   npm run ui:audit -- --json  the same as JSON (for the migration PRs to quote)
+ *   npm run ui:audit -- --check fail when a file has more filled-button class strings than scripts/ui-audit-baseline.json allows
+ *                               (a ratchet: the baseline lists what is left, all of it badges, demos and marketing CTAs; it only goes down)
  *
  * Counts, outside src/components/ui/:
  *   filled     a class string that looks like a filled button (accent background with light text, or fp-btn)
  *   rawButton  a bare <button element (a Button, Chip, Tabs or Segmented may be the right replacement)
  *   rawTab     aria-current / role="tab" hand-written (Tabs should render these)
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const root = join(__dirname, '..', 'src');
@@ -44,7 +46,15 @@ for (const f of files(root)) {
   if (row.filled + row.rawButton + row.rawTab > 0) rows.push(row);
 }
 
-if (process.argv.includes('--json')) {
+if (process.argv.includes('--check')) {
+  const file = join(__dirname, 'ui-audit-baseline.json');
+  const allowed: Record<string, number> = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+  const bad = rows.filter((r) => r.filled > (allowed[r.file] ?? 0));
+  for (const r of bad)
+    console.error(`${r.file}: ${r.filled} hand-written filled button class string(s), ${allowed[r.file] ?? 0} allowed. Use Button, LinkButton or buttonClass from src/components/ui (decision 0072), or add a variant to registry.ts.`);
+  if (bad.length) process.exit(1);
+  console.log('ui audit: no new hand-written filled buttons');
+} else if (process.argv.includes('--json')) {
   console.log(JSON.stringify(rows, null, 2));
 } else {
   const by = new Map<string, { filled: number; rawButton: number; rawTab: number; files: number }>();
