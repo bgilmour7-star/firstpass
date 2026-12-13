@@ -42,6 +42,14 @@ export function describeChange(before: Snapshot, after: Snapshot, name: (drillId
   return 'edited the plan';
 }
 
+/** The log's first entry: Firstpass or a coach made the plan, nobody has changed it yet. */
+const isCreation = (summary: string) => summary === 'started the plan' || summary.startsWith('copied it from');
+
+/** Draft: still the copy it started as. Edited: any coach has changed it since (decision 0074). Derived, never set by hand. */
+export function planState(a: PracticeActivity | undefined): 'draft' | 'edited' {
+  return a?.edits.some((e) => !isCreation(e.summary)) ? 'edited' : 'draft';
+}
+
 /** The line on a practice card: the latest change, said from the viewer's side. */
 export function activityLine(a: PracticeActivity | undefined, me: string, now = Date.now()): { text: string; editors: { label: string; you: boolean }[]; unseen: boolean } | null {
   if (!a || !a.edits.length) return null;

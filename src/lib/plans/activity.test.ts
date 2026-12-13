@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activityLine, describeChange, editorLabel, initials, type Snapshot } from './activity';
+import { activityLine, describeChange, editorLabel, initials, planState, type Snapshot } from './activity';
 import type { Block } from './schema';
 
 const d = (id: string, drillId: string, minutes = 8): Block => ({ id, kind: 'drill', drillId, minutes, levels: [1] });
@@ -32,5 +32,17 @@ describe('practice activity', () => {
     expect(a.editors.map((e) => e.label)).toEqual(['Kara', 'Brett']);
     expect(activityLine({ edits: [kara, me], viewedAt: '2026-10-18T04:30:00Z' }, 'me', now)!.unseen).toBe(false);
     expect(activityLine({ edits: [me], viewedAt: null }, 'me', now)!.text).toBe('You started the plan · 9h ago');
+  });
+});
+
+describe('planState', () => {
+  const e = (summary: string) => ({ userId: 'u1', editor: 'B', summary, at: '2026-12-13T10:00:00Z' });
+  it('is draft with no log, or only the entry that made the plan', () => {
+    expect(planState(undefined)).toBe('draft');
+    expect(planState({ edits: [e('copied it from Sat, Dec 5')], viewedAt: null })).toBe('draft');
+    expect(planState({ edits: [e('started the plan')], viewedAt: null })).toBe('draft');
+  });
+  it('is edited once a coach changed anything', () => {
+    expect(planState({ edits: [e('swapped in Pretzel Run'), e('copied it from Sat, Dec 5')], viewedAt: null })).toBe('edited');
   });
 });

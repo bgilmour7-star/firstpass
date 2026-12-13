@@ -69,7 +69,7 @@ export function CalendarSettings({ initial, syncedAt, embedded = false }: { init
               ))}
             </ul>
           )}
-          <p className="text-xs text-ink-200">They&apos;re in Plans now, each with Plan it.</p>
+          <p className="text-xs text-ink-200">Each one gets a plan in Plans a day before, once someone opens Firstpass.</p>
         </div>
       )}
       {saved && !check && (
