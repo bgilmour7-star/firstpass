@@ -8,6 +8,8 @@ import { TodayView } from './today-view';
 import { InstallCard, OfflineNote } from '@/components/pwa';
 import { ProgressNudge } from '../progress/nudge';
 import { teamPractices } from '@/lib/app/read';
+import { initials } from '@/lib/plans/activity';
+import { checkinStatus } from '@/lib/plans/checkin';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,7 +41,16 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
         </div>
       </div>
     );
-  const [drills, favorites, share] = await Promise.all([store.libraryDrills(), store.favorites(team.id), store.activeShare(chosen.id)]);
+  const [drills, favorites, share, checkins, skipped, coachCount] = await Promise.all([
+    store.libraryDrills(),
+    store.favorites(team.id),
+    store.activeShare(chosen.id),
+    store.teamCheckins(team.id).catch(() => []),
+    store.promptSkips(coach.id).catch(() => [] as string[]),
+    store.coachCount(team.id).catch(() => 1),
+  ]);
+  // Who has checked in on this practice, for every coach to see (decision 0007: answers sit side by side).
+  const checkin = checkinStatus(checkins, chosen.id, coach.id, coachCount, all.find((p) => p.date > chosen.date)?.id ?? null, initials);
   const isToday = chosen.date === today;
   // Drills the kids have done before this practice; one they haven't is "New today".
   const known = [...new Set(all.filter((p) => p.date < chosen.date).flatMap((p) => p.blocks.flatMap(drillIds)))];
@@ -56,7 +67,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
         {!isToday && <ProgressNudge team={team} userId={coach.id} />}
         {!isToday && <InstallCard />}
       </div>
-      <TodayView checkinSkipped={skippedRefs(await store.promptSkips(coach.id).catch(() => [] as string[]), 'checkin').has(practice.id)} practice={practice} team={team} drills={used} favorites={favorites} today={today} known={knownHere} share={share} />
+      <TodayView checkin={checkin} checkinSkipped={skippedRefs(skipped, 'checkin').has(practice.id)} practice={practice} team={team} drills={used} favorites={favorites} today={today} known={knownHere} share={share} />
       {isToday && (
         <div className="mx-auto flex w-full max-w-xl flex-col gap-3 empty:hidden">
           <ProgressNudge team={team} userId={coach.id} />
