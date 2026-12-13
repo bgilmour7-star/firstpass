@@ -43,11 +43,13 @@ export function ButtonDemo() {
         <Button kind="secondary">Play for the kids</Button>
         <Button kind="accent">Add drill</Button>
         <Button kind="text">Suggest a change</Button>
+        <Button kind="quiet">Keep as is</Button>
         <Button kind="destructive">Remove goal</Button>
         <Button disabled>Saving…</Button>
       </div>
       <div className={row}>
         <Button size="lg">Check in</Button>
+        <Button kind="secondary" size="compact">Rink-side</Button>
         <Button kind="secondary" icon={DOT}>Add a goal</Button>
         <LinkButton href="/admin/design-system" kind="secondary">A link that looks like a button</LinkButton>
       </div>

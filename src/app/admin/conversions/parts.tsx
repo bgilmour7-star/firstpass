@@ -264,7 +264,7 @@ export function Applied({ items, clearAll }: { items: { label: string; clear: st
           </li>
         ))}
       </ul>
-      {clearAll && <Link href={clearAll} className="inline-flex min-h-11 items-center px-2 text-[13px] text-rink-100 hover:underline">Clear all</Link>}
+      {clearAll && <Link href={clearAll} className={buttonClass({ kind: 'text' })}>Clear all</Link>}
     </div>
   );
 }

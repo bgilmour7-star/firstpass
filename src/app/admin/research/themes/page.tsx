@@ -3,6 +3,7 @@ import { requireAnalytics } from '@/lib/auth';
 import { rankThemes } from '@/lib/discovery/research';
 import { ResearchTabs } from '../tabs';
 import { MigrationMissing, loadDiscovery } from '../load';
+import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,7 +66,7 @@ export default async function ThemesPage({ searchParams }: { searchParams: Promi
                   ))}
                 </ul>
               )}
-              <Link href={`/admin/research?theme=${encodeURIComponent(open.label)}`} className="inline-flex min-h-11 items-center self-start text-sm font-medium text-rink-100 hover:underline">
+              <Link href={`/admin/research?theme=${encodeURIComponent(open.label)}`} className={`${buttonClass({ kind: 'text' })} self-start`}>
                 Show these {open.n} in Answers
               </Link>
             </aside>

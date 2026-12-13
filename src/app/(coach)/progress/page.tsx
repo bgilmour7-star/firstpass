@@ -13,6 +13,7 @@ import { GAP_FLAG, monthName, type AttributeReport } from '@/lib/progress/report
 import { ratingCounts, sum } from '@/lib/progress/levelbar';
 import { LevelBar, LevelLegend } from '@/components/level-bar';
 import { teamPractices } from '@/lib/app/read';
+import { Tabs } from '@/components/ui/tabs';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,16 +62,14 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
           <h1 className="font-display text-[28px] font-bold leading-tight">{monthName(round.month)} progress report</h1>
         </div>
         {state.rounds.length > 1 && (
-          <nav aria-label="Pick a month" className="flex flex-wrap gap-1.5">
-            {state.rounds
+          <Tabs
+            label="Pick a month"
+            current={round.id}
+            tabs={state.rounds
               .slice()
               .reverse()
-              .map((r) => (
-                <Link key={r.id} href={r.id === state.current!.id ? '/progress' : `/progress?month=${r.month}`} aria-current={r.id === round.id ? 'page' : undefined} className={`min-h-11 rounded-full px-4 py-2.5 text-sm ${r.id === round.id ? 'bg-ink-100 text-surface-100' : 'border border-border-100 hover:bg-surface-300'}`}>
-                  {monthName(r.month).slice(0, 3)}
-                </Link>
-              ))}
-          </nav>
+              .map((r) => ({ id: r.id, href: r.id === state.current!.id ? '/progress' : `/progress?month=${r.month}`, label: monthName(r.month).slice(0, 3) }))}
+          />
         )}
       </header>
 

@@ -6,6 +6,7 @@ import type { Drill } from '@/lib/drills/schema';
 import { rotationToday, unusedZones, zoneFor, ZONES, type RotationBlock, type StationsBlock, type Unit, type Zone } from '@/lib/plans/schema';
 import type { RinkDiagramProps } from '../../../../../design-system/index';
 import { Badge } from './parts';
+import { buttonClass } from '@/components/ui/button-style';
 
 // What each kind of block shows under its title.
 
@@ -58,14 +59,14 @@ export function StationsCard({ block, drill, units, onZone }: { block: StationsB
                 </select>
               </label>
             ))}
-            <button type="button" onClick={() => setEdit(false)} className="min-h-9 rounded-full px-3 text-sm text-rink-100 hover:bg-surface-200">
+            <button type="button" onClick={() => setEdit(false)} className={buttonClass({ kind: 'text', size: 'compact' })}>
               Done
             </button>
           </div>
         ) : (
           <p className="border-t border-border-100 pt-2 text-xs text-ink-200">
             {merged ? `${merged.label} play the ${merged.names[0]} station. ` : 'All at once, each group at its own station. '}
-            <button type="button" onClick={() => setEdit(true)} className="inline-flex min-h-11 items-center text-rink-100 hover:underline">
+            <button type="button" onClick={() => setEdit(true)} className={buttonClass({ kind: 'text' })}>
               Change
             </button>
           </p>
@@ -136,7 +137,7 @@ export function RotationCard({
                 <span className="text-xs text-ink-200">{isOff ? 'Not used today' : (z?.how ?? single?.plainName ?? '')}</span>
               </span>
               {isOff && lastActive && (
-                <button type="button" onClick={() => onUseInstead(lastActive)} className="min-h-9 rounded-full px-2.5 text-[13px] text-rink-100 hover:bg-surface-200">
+                <button type="button" onClick={() => onUseInstead(lastActive)} className={buttonClass({ kind: 'text', size: 'compact' })}>
                   Use instead of {lastActive}
                 </button>
               )}

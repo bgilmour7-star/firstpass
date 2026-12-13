@@ -7,6 +7,7 @@ import { MAX_LINKS, OPEN_LIMIT, SHAPE_LABEL, SHAPES, type Answers } from '@/lib/
 import { classifyLink, youtubeThumb } from '@/lib/videos';
 import { sendDrillRequest } from '@/app/(coach)/drills/request-actions';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 // Asking for a drill (decision 0018). "Request a drill" opens a sheet with one row of choices and
 // a description; "Suggest a change" opens one text box in place. Either way the confirmation sits
@@ -193,7 +194,7 @@ function RequestSheet({ prefill, waiting, onClose, onSent, onAnother }: { prefil
           <div className="flex items-center justify-end gap-2">
             {done || full ? (
               <>
-                <button type="button" onClick={onClose} className="min-h-11 rounded-full px-5 text-sm font-medium text-ink-200 hover:bg-surface-200">
+                <button type="button" onClick={onClose} className={buttonClass({ kind: 'quiet' })}>
                   Done
                 </button>
                 {done && !full && (
@@ -204,7 +205,7 @@ function RequestSheet({ prefill, waiting, onClose, onSent, onAnother }: { prefil
               </>
             ) : (
               <>
-                <button type="button" onClick={onClose} className="min-h-11 rounded-full px-5 text-sm font-medium text-ink-200 hover:bg-surface-200">
+                <button type="button" onClick={onClose} className={buttonClass({ kind: 'quiet' })}>
                   Cancel
                 </button>
                 <Button type="submit" disabled={pending}>
@@ -324,7 +325,7 @@ export function SuggestChange({ drillId, drillName }: { drillId: string; drillNa
         <Button type="submit" disabled={pending}>
           {pending ? 'Sending…' : 'Send suggestion'}
         </Button>
-        <button type="button" onClick={() => setOpen(false)} className="min-h-10 rounded-full px-4 text-sm font-medium text-ink-200 hover:bg-surface-200">
+        <button type="button" onClick={() => setOpen(false)} className={buttonClass({ kind: 'quiet', size: 'compact' })}>
           Cancel
         </button>
       </div>

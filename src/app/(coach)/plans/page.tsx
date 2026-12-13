@@ -13,6 +13,7 @@ import { AddPractice } from './add-practice';
 import { PRACTICE_TYPE_LABEL, typeFor } from '@/lib/plans/practice-type';
 import { DATE_WHY, nextPracticeDate } from '@/lib/plans/next-date';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
@@ -202,7 +203,7 @@ function IceRow({ x }: { x: IceTime }) {
       </span>
       <span className="col-span-2 flex items-center gap-2 sm:col-span-1 sm:gap-1">
         <form action={ignoreIceTime.bind(null, x.id, !x.ignored)}>
-          <button type="submit" className="min-h-11 whitespace-nowrap rounded-full px-3 text-sm text-ink-200 hover:bg-surface-200 sm:min-h-9">
+          <button type="submit" className={`${buttonClass({ kind: 'quiet', size: 'compact' })} sm:min-h-9`}>
             {x.ignored ? 'Show again' : 'Not ours'}
           </button>
         </form>

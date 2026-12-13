@@ -186,7 +186,7 @@ export function AuthFlow({ next, join, initialEmail = '', intro, initialStep = '
         <div className="mt-7 flex flex-col gap-1.5 border-t border-border-100 pt-5">
           <h2 className="text-[15px] font-semibold">Rather use a password?</h2>
           <p className="text-sm leading-5 text-ink-200">Sign in with the link this time, and we&apos;ll offer to add one. Or we can email you a link to set it now.</p>
-          <button type="button" disabled={pending} onClick={passwordLink} className="min-h-11 self-start text-sm font-medium text-rink-100 hover:underline">
+          <button type="button" disabled={pending} onClick={passwordLink} className={`${buttonClass({ kind: 'text' })} self-start`}>
             Email me a link to set a password
           </button>
         </div>

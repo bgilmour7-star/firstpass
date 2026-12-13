@@ -21,8 +21,8 @@ export const UI_REGISTRY: UiEntry[] = [
   {
     name: 'Button',
     file: 'src/components/ui/button.tsx',
-    use: 'Every filled, outlined or text button, and links that look like one (LinkButton). One primary per screen; Secondary for the rest; Accent sparingly; Text to navigate; Destructive in the warning colour, never filled.',
-    states: ['primary', 'secondary', 'accent', 'text', 'destructive', 'md (44px) and lg (48px)', 'with icon', 'disabled', 'focus-visible'],
+    use: 'Every filled, outlined or text button, and links that look like one (LinkButton). One primary per screen; Secondary for the rest; Accent sparingly; Text to navigate; Quiet for the low-key dismiss next to a primary (Keep as is); Destructive in the warning colour, never filled. Compact (40px) only for toolbars and dense rows.',
+    states: ['primary', 'secondary', 'accent', 'text', 'quiet', 'destructive', 'compact (40px), md (44px) and lg (48px)', 'with icon', 'disabled', 'focus-visible'],
   },
   {
     name: 'Tabs',

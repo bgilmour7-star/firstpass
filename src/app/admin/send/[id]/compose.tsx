@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { AGES, SEGMENTS, SEGMENT_LABEL, SEGMENT_NOTE, problems, type Block, type Draft } from '@/lib/broadcasts/schema';
 import { deleteEmail, previewEmail, saveEmail, sendNow, sendTestEmail, uploadImage, whoGetsIt } from '../actions';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 // The editor for one email (decision 0035): subject, blocks, who gets it, with the email in the Firstpass template
 // beside it. Saves itself a moment after each change. Sending asks once more with the number of coaches, and stops
@@ -135,7 +136,7 @@ export function Compose({ id, initial, to }: { id: string; initial: Draft; to: s
                     <button type="button" aria-label={`Move ${TYPE_LABEL[b.type].toLowerCase()} down`} disabled={i === d.blocks.length - 1} onClick={() => move(i, 1)} className="inline-flex size-11 items-center justify-center rounded-full hover:bg-surface-200 disabled:opacity-[var(--opacity-disabled)]">
                       ↓
                     </button>
-                    <button type="button" aria-label={`Remove ${TYPE_LABEL[b.type].toLowerCase()}`} onClick={() => set({ blocks: d.blocks.filter((_, j) => j !== i) })} className="inline-flex min-h-11 items-center rounded-full px-3 text-sm text-ink-200 hover:bg-surface-200 hover:text-ink-100">
+                    <button type="button" aria-label={`Remove ${TYPE_LABEL[b.type].toLowerCase()}`} onClick={() => set({ blocks: d.blocks.filter((_, j) => j !== i) })} className={buttonClass({ kind: 'quiet' })}>
                       Remove
                     </button>
                   </span>

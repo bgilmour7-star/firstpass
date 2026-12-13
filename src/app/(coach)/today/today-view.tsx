@@ -148,7 +148,7 @@ export function TodayView({
         Start the clock now
       </button>
       {offset !== 0 && (
-        <button type="button" onClick={() => saveOffset(0)} className="min-h-11 rounded-full px-4 text-sm text-ink-200 hover:bg-surface-200">
+        <button type="button" onClick={() => saveOffset(0)} className={buttonClass({ kind: 'quiet' })}>
           Back to {clock(practice.startTime)}
         </button>
       )}
@@ -259,7 +259,7 @@ export function TodayView({
             ))}
           </ol>
         </details>
-        <Link href={`/plans/${practice.id}`} className="w-fit min-h-11 content-center text-sm text-ink-200 hover:text-ink-100">
+        <Link href={`/plans/${practice.id}`} className={`${buttonClass({ kind: 'quiet' })} w-fit`}>
           Edit the plan
         </Link>
       </div>
@@ -314,7 +314,7 @@ export function TodayView({
               <CompactRow key={y.b.id} span={y} byId={byId} gc={gc} fmt={fmt} done={false} now={false} />
             ))}
           </ol>
-          <Link href={`/plans/${practice.id}`} className="w-fit min-h-11 content-center text-sm text-ink-200 hover:text-ink-100">
+          <Link href={`/plans/${practice.id}`} className={`${buttonClass({ kind: 'quiet' })} w-fit`}>
             Open the plan
           </Link>
         </section>
@@ -326,7 +326,7 @@ export function TodayView({
       <div className={`mx-auto flex w-full flex-col gap-5 ${phase === 'before' ? 'max-w-6xl' : 'max-w-xl'}`}>
         {header}
         {body}
-        <button type="button" onClick={() => openFeedback({ kind: 'broken', body: 'On the rink-side screen: ' })} className="mx-auto inline-flex min-h-11 items-center text-sm text-ink-200 underline hover:text-ink-100">
+        <button type="button" onClick={() => openFeedback({ kind: 'broken', body: 'On the rink-side screen: ' })} className={`${buttonClass({ kind: 'quiet' })} mx-auto`}>
           Something not working? Tell Brett
         </button>
         {open && (

@@ -1,16 +1,20 @@
 {
   "app/(coach)/plans/[id]/builder.tsx": {
     "filled": 1,
-    "outline": 3
+    "outline": 1,
+    "text": 1
   },
   "app/(coach)/plans/[id]/parts.tsx": {
-    "outline": 3
+    "outline": 1
   },
   "app/(coach)/plans/page.tsx": {
     "filled": 1
   },
-  "app/(coach)/progress/season/page.tsx": {
-    "outline": 1
+  "app/(coach)/team/home.tsx": {
+    "text": 1
+  },
+  "app/(coach)/team/new/wizard.tsx": {
+    "text": 1
   },
   "app/admin/analytics/progress-section.tsx": {
     "filled": 1
@@ -20,7 +24,8 @@
     "outline": 1
   },
   "app/admin/drills/[id]/review.tsx": {
-    "filled": 1
+    "filled": 1,
+    "text": 1
   },
   "app/admin/drills/page.tsx": {
     "filled": 1
@@ -33,5 +38,8 @@
   },
   "components/level-bar.tsx": {
     "filled": 1
+  },
+  "components/pwa.tsx": {
+    "text": 1
   }
 }

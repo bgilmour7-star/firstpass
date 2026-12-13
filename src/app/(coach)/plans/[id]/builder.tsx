@@ -710,7 +710,7 @@ export function Builder({
             <Link
               href={`/today?plan=${plan.id}`}
               aria-label="Rink-side" title="Rink-side"
-              className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border-100 px-3.5 text-sm font-medium hover:bg-surface-200"
+              className={buttonClass({ kind: 'secondary', size: 'compact' })}
             >
               {Icon.rinkside(16)}
               <span className="hidden 2xl:inline">Rink-side</span>
@@ -718,7 +718,7 @@ export function Builder({
             <Link
               href={`/plans/${plan.id}/print`}
               aria-label="Print" title="Print"
-              className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border-100 px-3.5 text-sm font-medium hover:bg-surface-200"
+              className={buttonClass({ kind: 'secondary', size: 'compact' })}
             >
               {Icon.print(16)}
               <span className="hidden 2xl:inline">Print</span>
@@ -780,7 +780,7 @@ export function Builder({
                     Use the {changed.free} minutes
                   </button>
                 )}
-                <button type="button" onClick={() => setChanged(null)} className="min-h-10 px-2 text-sm text-ink-200 hover:text-ink-100">
+                <button type="button" onClick={() => setChanged(null)} className={buttonClass({ kind: 'quiet', size: 'compact' })}>
                   Got it
                 </button>
               </span>
@@ -1167,7 +1167,7 @@ function BlockBody({
           <button type="button" onClick={zoneWarn.onRun} className="min-h-10 rounded-full bg-ink-100 px-4 text-sm font-semibold text-surface-100 hover:opacity-90">
             Run {zoneWarn.coaches} zone{zoneWarn.coaches === 1 ? '' : 's'}
           </button>
-          <button type="button" onClick={zoneWarn.onKeep} className="min-h-10 px-2 text-sm text-ink-200 hover:text-ink-100">
+          <button type="button" onClick={zoneWarn.onKeep} className={buttonClass({ kind: 'quiet', size: 'compact' })}>
             Keep {zoneWarn.zones}
           </button>
         </div>
@@ -1185,7 +1185,7 @@ function BlockBody({
           <button type="button" onClick={onSwap} className={buttonClass()}>
             Swap
           </button>
-          <button type="button" onClick={onKeepNew} className="min-h-9 px-2 text-sm text-ink-200 hover:text-ink-100">
+          <button type="button" onClick={onKeepNew} className={buttonClass({ kind: 'quiet' })}>
             Keep as is
           </button>
         </div>
@@ -1466,7 +1466,7 @@ function BlockPanel({
       )}
       {feedback ? <FeedbackLine fb={feedback} /> : d && !known.has(d.id) ? <span className="text-[13px] text-ink-200">New to the kids</span> : null}
       {d && (
-        <button type="button" onClick={() => openDrill(d.id)} className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-medium text-rink-100 hover:underline">
+        <button type="button" onClick={() => openDrill(d.id)} className={`${buttonClass({ kind: 'text' })} w-fit`}>
           More about this drill <span aria-hidden="true">›</span>
         </button>
       )}
@@ -1571,7 +1571,7 @@ function TimeCard({
         <span className={`block h-1.5 ${short ? 'bg-whistle-100' : 'bg-flag-100'}`} style={{ width: `${pct}%` }} />
       </span>
       {recs > 0 && (
-        <button type="button" onClick={() => setOpen(true)} className="w-fit min-h-9 text-[13px] font-semibold text-rink-100 hover:underline">
+        <button type="button" onClick={() => setOpen(true)} className={`${buttonClass({ kind: 'text', size: 'compact' })} w-fit`}>
           {recs} recommendation{recs === 1 ? '' : 's'}
         </button>
       )}
@@ -1751,7 +1751,7 @@ function VarietyBox({ w, also, onSwap, onBreak, onKeep }: { w: VarietyWarning; a
             {breakLabel}
           </button>
         )}
-        <button type="button" onClick={onKeep} className="min-h-9 px-2 text-sm text-ink-200 hover:text-ink-100">
+        <button type="button" onClick={onKeep} className={buttonClass({ kind: 'quiet' })}>
           Keep as is
         </button>
       </div>

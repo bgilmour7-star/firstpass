@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { noteAppOpen } from '@/app/site-actions';
 import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button-style';
 
 // The installed app (decision 0021): registering the service worker, the "New version ready" notice,
 // the install card and Account section, the offline note on Today, and clearing the saved copy on the
@@ -247,7 +248,7 @@ export function InstallCard() {
               Install
             </Button>
           )}
-          <button type="button" onClick={notNow} className="min-h-11 px-3 text-sm font-medium text-ink-200 hover:text-ink-100">
+          <button type="button" onClick={notNow} className={buttonClass({ kind: 'quiet' })}>
             Not now
           </button>
         </div>

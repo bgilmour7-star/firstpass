@@ -202,7 +202,7 @@ export default async function CheckinPage({ params, searchParams }: { params: Pr
           </p>
         </section>
         <div className="flex flex-col gap-2 pt-2">
-          <Link href={`/plans/${p.id}/check-in?edit=1`} className="mx-auto min-h-9 px-3 py-2 text-sm font-medium text-rink-100">
+          <Link href={`/plans/${p.id}/check-in?edit=1`} className={`${buttonClass({ kind: 'text' })} mx-auto`}>
             Change my answers
           </Link>
         </div>

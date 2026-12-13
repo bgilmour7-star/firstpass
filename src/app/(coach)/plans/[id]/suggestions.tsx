@@ -56,7 +56,7 @@ const heart = (
 
 const btn = buttonClass();
 const btn2 = buttonClass({ kind: 'secondary' });
-const quiet = 'min-h-9 px-2 text-sm text-ink-200 hover:text-ink-100';
+const quiet = buttonClass({ kind: 'quiet' });
 
 /** The label on the main button. Fixed words: never a drill or team name (UX patterns). */
 function applyLabel(s: Suggestion): string | null {
@@ -253,7 +253,7 @@ export function FocusPanel({ label, from, covered, onFind }: { label: string; fr
         ) : (
           <>
             <span className="text-ink-200">No drill in this plan works on it.</span>
-            <button type="button" onClick={onFind} className="w-fit min-h-9 text-[13px] font-semibold text-rink-100 hover:underline">
+            <button type="button" onClick={onFind} className={`${buttonClass({ kind: 'text', size: 'compact' })} w-fit`}>
               Find a drill for it
             </button>
           </>

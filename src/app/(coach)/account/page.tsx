@@ -7,6 +7,7 @@ import { InstallSection } from '@/components/pwa';
 import { levelSetFor } from '@/lib/progress/levels';
 import { getProgressStore } from '@/lib/progress/store';
 import { EmailSettings, type TeamEmailSettings } from '../team/emails';
+import { buttonClass } from '@/components/ui/button-style';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,7 +45,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <section className="flex flex-col gap-2 border-t border-border-100 pt-5">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-[15px] font-semibold">Password</h2>
-            <Link href="/account/password?next=/account" className="min-h-11 content-center text-sm font-medium text-rink-100 hover:underline">
+            <Link href="/account/password?next=/account" className={buttonClass({ kind: 'text' })}>
               {coach.hasPassword ? 'Change' : 'Set a password'}
             </Link>
           </div>
@@ -58,7 +59,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-[15px] font-semibold">Team</h2>
           {team && (
-            <Link href="/team/settings" className="min-h-11 content-center text-sm font-medium text-rink-100 hover:underline">
+            <Link href="/team/settings" className={buttonClass({ kind: 'text' })}>
               Team settings
             </Link>
           )}

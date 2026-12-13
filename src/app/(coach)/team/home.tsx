@@ -15,6 +15,7 @@ import { CopyLink } from './settings';
 import { ProgressLanes } from '@/components/progress-lanes';
 import type { HomeProgress } from '@/lib/home/progress-view';
 import { primary, shownGroups } from './ui';
+import { buttonClass } from '@/components/ui/button-style';
 
 /** The one thing to do next (decision 0031): a link, or a form that starts a plan from ice. */
 export type NextUpView = { key: string; title: string; line: string; action: string; href?: string; iceId?: string; /** What Skip saves. Every Next up prompt has one, and a skip is final. */ skip: { kind: SkipKind; ref: string } };
@@ -199,7 +200,7 @@ function Progress({ v, isHead }: { v: HomeProgress; isHead: boolean }) {
     <section aria-labelledby="h-progress" className="flex flex-col gap-4 border-t border-border-100 pt-8 lg:pt-10">
       <div className="flex items-baseline justify-between gap-3">
         {heading}
-        <Link href="/progress" className="min-h-11 content-center text-sm font-medium text-rink-100 hover:underline">
+        <Link href="/progress" className={buttonClass({ kind: 'text' })}>
           <span className="sm:hidden">Report ›</span>
           <span className="max-sm:hidden">See the {monthName(v.month)} report ›</span>
         </Link>
