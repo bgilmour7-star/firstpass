@@ -214,12 +214,12 @@ function Progress({ v, isHead }: { v: HomeProgress; isHead: boolean }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-surface-200 px-4 py-3">
         <span className="min-w-0 flex-[1_1_240px] text-sm">{v.round}</span>
         {isHead ? (
-          <LinkButton href="/progress/goals?edit=1" kind={v.hasGoals ? 'secondary' : 'primary'}>
+          <LinkButton href="/progress/season?edit=1" kind={v.hasGoals ? 'secondary' : 'primary'}>
             {v.hasGoals ? 'Change goals' : 'Set season goals'}
           </LinkButton>
         ) : (
           v.hasGoals && (
-            <LinkButton href="/progress/goals" kind="secondary">
+            <LinkButton href="/progress/season" kind="secondary">
               See goals
             </LinkButton>
           )

@@ -1,8 +1,7 @@
 import Link from 'next/link';
 
 /**
- * Tabs (decision 0072): page tabs. Move between sibling pages of one section (Progress: Latest report, Over the
- * season, Goals). An underline, not pills, so they never read as buttons. Each tab is a link, and the current one
+ * Tabs (decision 0072): page tabs. Move between sibling pages of one section (Progress: Monthly, Season). An underline, not pills, so they never read as buttons. Each tab is a link, and the current one
  * carries aria-current. To switch the view of the same content in place, use Segmented instead.
  */
 export function Tabs({ label, tabs, current, className = '' }: { label: string; tabs: readonly { id: string; href: string; label: string; count?: number }[]; current: string; className?: string }) {

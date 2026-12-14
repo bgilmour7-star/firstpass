@@ -60,7 +60,7 @@ export function ButtonDemo() {
 export function TabsDemo() {
   return (
     <div className="flex max-w-xl flex-col gap-2">
-      <Tabs label="Example" current="goals" tabs={[{ id: 'report', href: '#', label: 'Latest report' }, { id: 'season', href: '#', label: 'Over the season' }, { id: 'goals', href: '#', label: 'Goals' }]} />
+      <Tabs label="Example" current="monthly" tabs={[{ id: 'monthly', href: '#', label: 'Monthly' }, { id: 'season', href: '#', label: 'Season' }]} />
       <Tabs label="Example with counts" current="all" tabs={[{ id: 'all', href: '#', label: 'All', count: 24 }, { id: 'open', href: '#', label: 'Open', count: 3 }]} />
     </div>
   );
