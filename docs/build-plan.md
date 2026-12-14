@@ -317,7 +317,7 @@ Videos on drills, then on Request a drill, then the "I" copy sweep. Plan: Practi
 ## Milestone 18 — Progress: Monthly and Season (decision 0076, 2026-12-14)
 Two tabs, goals on each skill row, drill minutes by skill and skill group, a practices page, skipped drills flagged on the plan. Plan: Practice Plan project doc "Firstpass progress restructure build plan". Design: Season goals canvas, rows 6 to 9. No migration.
 - [x] PR 1 (#263): decision 0076, skill colour tokens (light and dark), build-plan milestone.
-- [ ] PR 2 (#264): `src/lib/progress/drill-minutes.ts` and tests. No UI.
+- [x] PR 2 (#264): `src/lib/progress/drill-minutes.ts` and tests. No UI.
 - [ ] PR 3 (#265): Monthly and Season tabs, "Progress" title row with page-level Edit goals, `/progress/goals` redirects, Tabs registry text.
 - [ ] PR 4 (#266): Monthly report: goals on each skill row (marks, one legend), Skill groups disclosure, What practices worked on.
 - [ ] PR 5 (#267): Season tab: drill-minute chart by month and skill, sideways scroll on phones.
