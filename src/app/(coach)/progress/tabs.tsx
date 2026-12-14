@@ -17,9 +17,7 @@ export function ProgressTop({ active, isHead, showGoals = true, month }: { activ
         <h1 className="font-display text-[32px] font-bold leading-tight">Progress</h1>
         {showGoals &&
           (isHead ? (
-            <LinkButton href={edit} kind="secondary">
-              Edit goals
-            </LinkButton>
+            <LinkButton href={edit}>Edit goals</LinkButton>
           ) : (
             active === 'monthly' && (
               <LinkButton href="/progress/season" kind="secondary">

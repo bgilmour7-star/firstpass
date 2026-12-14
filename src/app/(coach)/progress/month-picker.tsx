@@ -9,7 +9,6 @@ export function MonthPicker({ options, value }: { options: { id: string; label: 
   return (
     <Segmented
       label="Pick a month"
-      size="sm"
       options={options.map((o) => [o.id, o.label] as const)}
       value={value}
       onChange={(id) => {
