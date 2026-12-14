@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState, useTransition } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Drawer } from '@/components/drawer';
 import { Button } from '@/components/ui/button';
 import { Stepper } from '@/components/ui/stepper';
@@ -32,7 +32,13 @@ export function GoalsSheet({
   focus: Attribute | null;
 }) {
   const router = useRouter();
-  const path = usePathname();
+  const pathname = usePathname();
+  // Closing returns to the same page without the sheet's own parameters, so an older month stays open.
+  const params = useSearchParams();
+  const keep = new URLSearchParams(params);
+  keep.delete('edit');
+  keep.delete('skill');
+  const path = keep.size ? `${pathname}?${keep}` : pathname;
   const saved = Object.fromEntries(existing.map((g) => [g.attribute, g.targetScore])) as Partial<Record<Attribute, number>>;
   const [draft, setDraft] = useState<Partial<Record<Attribute, number | null>>>(() => {
     const d: Partial<Record<Attribute, number | null>> = { ...saved };

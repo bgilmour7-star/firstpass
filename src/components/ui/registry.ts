@@ -48,4 +48,22 @@ export const UI_REGISTRY: UiEntry[] = [
     use: 'One outlined − value + control: minutes, skaters in a group, coaches, gear counts.',
     states: ['sm (inside a row)', 'md (a panel)', 'lg (a dialog, settings)', 'at its minimum or maximum (that side disabled)'],
   },
+  {
+    name: 'Progress marks',
+    file: 'src/components/progress/marks.tsx',
+    use: 'The five-slot scale for a skill on Progress, with one meaning per mark everywhere: blue dot is the team average now, black tick is where the goal needs it now, flag is the season goal. One legend above the list (MarksLegend).',
+    states: ['average only', 'with a season goal', 'goal reached or past its date (no tick)'],
+  },
+  {
+    name: 'Disclosure',
+    file: 'src/components/progress/disclosure.tsx',
+    use: 'A closed-by-default section under a row, such as "Skill groups (3)". Native details: keyboard and no-script safe. 44px target.',
+    states: ['closed', 'open', 'focus-visible'],
+  },
+  {
+    name: 'MinutesBar',
+    file: 'src/components/progress/minutes-bar.tsx',
+    use: 'A quantity as a bar, on a shared scale so rows compare (drill minutes). Ratings use pips, not bars (decision 0076).',
+    states: ['0 minutes (empty)', 'some', 'the most (full width)'],
+  },
 ];

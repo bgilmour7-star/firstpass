@@ -319,7 +319,7 @@ Two tabs, goals on each skill row, drill minutes by skill and skill group, a pra
 - [x] PR 1 (#263): decision 0076, skill colour tokens (light and dark), build-plan milestone.
 - [x] PR 2 (#264): `src/lib/progress/drill-minutes.ts` and tests. No UI.
 - [x] PR 3 (#265): Monthly and Season tabs, "Progress" title row with page-level Edit goals, `/progress/goals` redirects, Tabs registry text.
-- [ ] PR 4 (#266): Monthly report: goals on each skill row (marks, one legend), Skill groups disclosure, What practices worked on.
+- [x] PR 4 (#266): Monthly report: goals on each skill row (marks, one legend), Skill groups disclosure, What practices worked on.
 - [ ] PR 5 (#267): Season tab: drill-minute chart by month and skill, sideways scroll on phones.
 - [ ] PR 6 (#268): practices page, filtered view, removable Chip, status tag.
 - [ ] PR 7 (#269): skipped-drill flag and Worked on chips on the finished plan.

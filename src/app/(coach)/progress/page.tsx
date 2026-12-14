@@ -9,10 +9,15 @@ import { GoalsEditor } from './goals-editor';
 import { getAppStore } from '@/lib/app/store';
 import { getProgressStore } from '@/lib/progress/store';
 import { goalsView, type GoalView } from '@/lib/progress/goals-view';
-import { nextMonth, STATUS_WORDS } from '@/lib/progress/pace';
+import { STATUS_WORDS } from '@/lib/progress/pace';
 import { GAP_FLAG, monthName, type AttributeReport } from '@/lib/progress/report';
 import { ratingCounts, sum } from '@/lib/progress/levelbar';
-import { LevelBar, LevelLegend } from '@/components/level-bar';
+import { LevelLegend } from '@/components/level-bar';
+import { ProgressScale, MarksLegend } from '@/components/progress/marks';
+import { Disclosure } from '@/components/progress/disclosure';
+import { MinutesBar } from '@/components/progress/minutes-bar';
+import { monthlyMinutes } from '@/lib/progress/drill-minutes';
+import { FOCUS_ATTRIBUTES } from '@/lib/drills/schema';
 import { teamPractices } from '@/lib/app/read';
 import { MonthPicker } from './month-picker';
 
@@ -44,9 +49,16 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   const practices = asRun(planned, checkins);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
   const gv = goals.length ? goalsView(goals, state.rounds, state.scores, coach.id, practices, new Map(drills.map((d) => [d.id, d])), today) : null;
+  const goalOf = new Map((gv?.goals ?? []).map((g) => [g.goal.attribute as string, g]));
+  const groupCount = team.groups.filter((g) => !g.off).length || 3;
+  const minutes = monthlyMinutes(planned, checkins, new Map(drills.map((d) => [d.id, d])), { groupCount });
+  const monthKey = round.month.slice(0, 7);
+  const thisMonth = minutes.find((m) => m.month === monthKey) ?? null;
+  const lastKey = (() => { const [y, m] = monthKey.split('-').map(Number); return new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7); })();
+  const lastMonth = minutes.find((m) => m.month === lastKey) ?? null;
   const nextPlan = [...practices].filter((p) => p.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
   const byRatings = report?.attributes.some((a) => a.method === 'ratings') ?? false;
-  const showGoals = canSee && isCurrent && (gv || state.isHead);
+  const showGoals = canSee && isCurrent && Boolean(gv);
   const statusDone = isCurrent ? state.status.filter((s) => s.finished).length : 0;
   const scorers = Math.max(state.coaches.length, statusDone);
   const mineStarted = isCurrent && state.mine && !state.mine.finishedAt;
@@ -56,7 +68,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      {state.rounds.length > 0 && <ProgressTop active="monthly" isHead={state.isHead} showGoals={canSee} />}
+      {state.rounds.length > 0 && <ProgressTop active="monthly" isHead={state.isHead} showGoals={canSee && (state.isHead || Boolean(gv))} month={round.id === state.current.id ? undefined : round.month} />}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[13px] text-ink-200">{team.name}</p>
@@ -101,35 +113,23 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
               {byRatings ? ` · ${report.attributes.reduce((n, a) => n + (a.groups?.length ?? 0), 0)} skill groups rated 1 to 5` : ` · ${round.skaters} skaters · levels 1 to 5 for U7`}
             </p>
             {remind}
-            {showGoals && (
-              <section id="goals" className="flex scroll-mt-20 flex-col gap-3">
-                <h2 className="font-display text-lg font-bold">Season goals</h2>
-                {gv ? (
-                  <ul className="grid gap-3 sm:grid-cols-2">
-                    {gv.goals.map((g) => (
-                      <GoalCard key={g.goal.id} g={g} nextPlan={nextPlan ? { id: nextPlan.id, day: new Date(`${nextPlan.date}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'long' }) } : null} />
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-ink-200">Set a goal for each skill you want to grow this season. Plans lean toward the ones that fall behind.</p>
-                )}
-              </section>
-            )}
-            <h2 className={showGoals ? 'font-display text-lg font-bold' : 'sr-only'}>All seven</h2>
-            <div>
+            <h2 className="sr-only">All seven skills</h2>
+            <div className="flex flex-col gap-1">
               <LevelLegend>{byRatings ? 'Skill groups at each level, 1 to 5' : 'Skaters at each level, 1 to 5'}</LevelLegend>
+              <MarksLegend goals={showGoals} />
             </div>
-            <ul className="-mt-3 flex flex-col">
+            <ul className="flex flex-col">
               {report.attributes.map((a) => (
-                <Row key={a.attribute} a={a} youId={coach.id} />
+                <Row key={a.attribute} a={a} youId={coach.id} g={showGoals ? goalOf.get(a.attribute) ?? null : null} nextPlan={nextPlan ? { id: nextPlan.id, day: new Date(`${nextPlan.date}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'long' }) } : null} />
               ))}
             </ul>
             <p className="text-xs text-ink-200">
               {byRatings
-                ? 'A skill’s score is the team’s average rating, 1 to 5: the average of its skill groups. Each bar counts how many skill groups sit at each level, and the tick marks the average.'
-                : 'Score is the team’s average level. Each bar counts how many skaters are at each level, averaged across coaches, and the tick marks the average.'}
+                ? 'A skill’s score is the team’s average rating, 1 to 5: the average of its skill groups. Each bar counts how many skill groups sit at each level, and the blue dot marks the average.'
+                : 'Score is the team’s average level. Each bar counts how many skaters are at each level, averaged across coaches, and the blue dot marks the average.'}
               {byRatings && state.rounds.length > 1 && report.attributes.every((a) => a.change == null) ? ' Change shows from the next month: this is the first one scored by skill group.' : ''}
             </p>
+            <Worked month={round.month} now={thisMonth} last={lastMonth} />
           </>
         )
       )}
@@ -138,7 +138,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   );
 }
 
-function Row({ a, youId }: { a: AttributeReport; youId: string }) {
+function Row({ a, youId, g, nextPlan }: { a: AttributeReport; youId: string; g: GoalView | null; nextPlan: { id: string; day: string } | null }) {
   const rated = a.method === 'ratings';
   const counts = rated ? ratingCounts(a.groups ?? []) : a.spread;
   const n = sum(counts);
@@ -148,15 +148,29 @@ function Row({ a, youId }: { a: AttributeReport; youId: string }) {
       <span className="order-3 col-span-2 sm:order-none sm:col-span-1">
         {n > 0 ? (
           <>
-            <LevelBar counts={counts} score={a.score} noun={rated ? 'Skill groups' : 'Skaters'} />
-            {rated && (
-              <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-200">
-                {a.groups?.map((g) => (
-                  <span key={g.id}>
-                    {g.name} <b className="font-mono font-medium text-ink-100">{g.score?.toFixed(1) ?? '–'}</b>
-                  </span>
-                ))}
+            <ProgressScale counts={counts} score={a.score} goal={g ? { target: g.target, expected: g.expected } : null} noun={rated ? 'Skill groups' : 'Skaters'} />
+            {g && (
+              <span className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[13px]">
+                <span className={g.status === 'behind' || g.status === 'short' ? 'font-medium text-warn-text' : g.status ? 'font-medium text-good-text' : 'text-ink-200'}>{g.status ? STATUS_WORDS[g.status] : 'Not scored yet'}</span>
+                <span className="font-mono text-ink-200">Goal {g.target.toFixed(1)} by {short(g.goal.byDate)}</span>
+                {g.status === 'behind' && nextPlan && (
+                  <Link href={`/plans/${nextPlan.id}`} className="inline-flex min-h-11 items-center text-rink-100">
+                    See {nextPlan.day}’s plan
+                  </Link>
+                )}
               </span>
+            )}
+            {rated && a.groups && a.groups.length > 0 && (
+              <Disclosure summary={`Skill groups (${a.groups.length})`}>
+                <ul className="flex flex-col">
+                  {a.groups.map((x) => (
+                    <li key={x.id} className="flex items-baseline justify-between gap-3 border-t border-border-100 py-2 text-[13px] first:border-t-0">
+                      <span>{x.name}</span>
+                      <b className="font-mono font-medium text-ink-100">{x.score?.toFixed(1) ?? '–'}</b>
+                    </li>
+                  ))}
+                </ul>
+              </Disclosure>
             )}
           </>
         ) : (
@@ -188,40 +202,43 @@ function Empty({ title, body }: { title: string; body: string }) {
 
 const short = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
 
-function GoalCard({ g, nextPlan }: { g: GoalView; nextPlan: { id: string; day: string } | null }) {
-  const tone = g.status === 'behind' || g.status === 'short' ? 'text-warn-text' : g.status ? 'text-good-text' : 'text-ink-200';
+function Worked({ month, now, last }: { month: string; now: ReturnType<typeof monthlyMinutes>[number] | null; last: ReturnType<typeof monthlyMinutes>[number] | null }) {
+  const max = Math.max(1, ...FOCUS_ATTRIBUTES.map((a) => now?.bySkill[a] ?? 0), ...FOCUS_ATTRIBUTES.map((a) => last?.bySkill[a] ?? 0));
+  const skipped = now?.practices.reduce((n, p) => n + p.skipped.length, 0) ?? 0;
   return (
-    <li className="flex flex-col gap-1.5 rounded-[12px] border border-border-100 p-4">
-      <span className="flex items-baseline justify-between gap-2">
-        <b className="font-display text-base font-bold">{g.goal.attribute}</b>
-        <span className={`text-[13px] font-medium ${tone}`}>{g.status ? STATUS_WORDS[g.status] : 'Not scored yet'}</span>
-      </span>
-      <span className="font-mono text-sm">
-        <span className="text-ink-200">{monthName(g.baselineMonth).slice(0, 3)} {g.from.score.toFixed(1)}</span>
-        {g.now != null && g.latestMonth && g.latestMonth !== g.baselineMonth && <> → {monthName(g.latestMonth).slice(0, 3)} {g.now.toFixed(1)}</>}
-        <span className="text-rink-100"> → goal {g.target.toFixed(1)}</span>
-        <span className="text-ink-200"> by {short(g.goal.byDate)}</span>
-      </span>
-      {g.next != null && g.next > 0 && g.latestMonth && (
-        <span className="text-[13px] text-ink-200">
-          {monthName(nextMonth(g.latestMonth))}: about {g.next} more {g.next === 1 ? 'kid' : 'kids'} up a level.
-        </span>
+    <section aria-labelledby="worked" className="flex flex-col gap-3 border-t border-border-100 pt-6">
+      <h2 id="worked" className="font-display text-lg font-bold">What practices worked on</h2>
+      {!now || now.drillMinutes === 0 ? (
+        <p className="text-sm text-ink-200">No drills counted in {monthName(month)} yet. Practices count once they’re over.</p>
+      ) : (
+        <>
+          <p className="text-sm text-ink-200">
+            {now.practiceCount} {now.practiceCount === 1 ? 'practice' : 'practices'} · <span className="font-mono">{now.drillMinutes}</span> drill minutes
+          </p>
+          <ul className="flex flex-col">
+            {FOCUS_ATTRIBUTES.map((a) => {
+              const m = now.bySkill[a];
+              const diff = last ? m - last.bySkill[a] : null;
+              return (
+                <li key={a} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-t border-border-100 py-3 sm:grid-cols-[160px_minmax(0,1fr)_120px]">
+                  <span className="font-display text-base font-bold">{a}</span>
+                  <span className="text-right font-mono text-sm sm:order-3">
+                    {m} min
+                    {diff != null && diff !== 0 && <span className={`ml-2 text-xs ${diff > 0 ? 'text-good-text' : 'text-warn-text'}`}>{diff > 0 ? `+${diff}` : diff} vs last month</span>}
+                  </span>
+                  <span className="col-span-2 sm:col-span-1 sm:order-2">
+                    <MinutesBar minutes={m} max={max} label={`${a}: ${m} drill minutes`} />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-xs text-ink-200">
+            These are drill minutes, not practice time: a drill counts in full for every skill group it works on, so the skills add up to more than the time on the ice.
+            {skipped > 0 && ` ${skipped} ${skipped === 1 ? 'drill' : 'drills'} skipped at check-in ${skipped === 1 ? 'is' : 'are'} left out.`}
+          </p>
+        </>
       )}
-      {g.next == null && g.nextExpected != null && g.latestMonth && (
-        <span className="text-[13px] text-ink-200">
-          {monthName(nextMonth(g.latestMonth))}: aim for <span className="font-mono">{g.nextExpected.toFixed(1)}</span>.
-        </span>
-      )}
-      {g.share != null && (
-        <span className="text-[13px] text-ink-200">
-          Ice time since it was set <span className="font-mono">{Math.round(g.share * 100)}%</span> · goal asks about <span className="font-mono">{Math.round(g.targetShare * 100)}%</span>
-        </span>
-      )}
-      {g.status === 'behind' && nextPlan && (
-        <Link href={`/plans/${nextPlan.id}`} className="mt-1 min-h-11 w-fit content-center text-sm font-medium text-rink-100">
-          See {nextPlan.day}’s plan
-        </Link>
-      )}
-    </li>
+    </section>
   );
 }
