@@ -322,7 +322,7 @@ Two tabs, goals on each skill row, drill minutes by skill and skill group, a pra
 - [x] PR 4 (#266): Monthly report: goals on each skill row (marks, one legend), Skill groups disclosure, What practices worked on.
 - [x] PR 5 (#267): Season tab: drill-minute chart by month and skill, sideways scroll on phones.
 - [x] PR 6 (#268): practices page, filtered view, removable Chip, status tag.
-- [ ] PR 7 (#269): skipped-drill flag and Worked on chips on the finished plan.
+- [x] PR 7 (#269): skipped-drill flag and Worked on chips on the finished plan.
 
 ## Later
 Stripe billing (second team) #130, parent feedback #131, association admin #132, progression chains across weeks #133, TeamSnap/SportNinja APIs #134.

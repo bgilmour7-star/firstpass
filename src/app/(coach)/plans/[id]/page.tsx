@@ -4,6 +4,9 @@ import { requireTeam } from '@/lib/auth';
 import { getAppStore } from '@/lib/app/store';
 import { drillIds, withStationDrills } from '@/lib/plans/schema';
 import { Builder } from './builder';
+import { practiceMinutes } from '@/lib/progress/drill-minutes';
+import type { Attribute } from '@/lib/progress/levels';
+import { FOCUS_ATTRIBUTES } from '@/lib/drills/schema';
 import { skippedRefs } from '@/lib/home/skips';
 import { CheckinNudge } from './check-in/nudge';
 import { asRun, blockOf, effectiveSkips, practiceOver, rateUnits } from '@/lib/plans/checkin';
@@ -84,10 +87,17 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   // This plan is itself a past practice you skipped: a quiet way to do it after all, and nothing else.
   const mine = checkins.some((c) => c.practiceId === practice.id && c.userId === coach.id);
   const skippedHere = practiceOver(practice) && !mine && skips.has(practice.id);
+  // A finished plan says what happened (decision 0076): drills the coaches skipped at check-in, and the skills it worked on.
+  let ranOver: { skipped: string[]; worked: Attribute[]; month: string } | undefined;
+  if (practiceOver(practice)) {
+    const skipped = effectiveSkips(checkins.filter((c) => c.practiceId === practice.id)).map((k) => k.blockId);
+    const minutes = practiceMinutes(practice, byId, new Set(skipped), team.groups.filter((g) => !g.off).length || 3);
+    ranOver = { skipped, worked: FOCUS_ATTRIBUTES.filter((a) => minutes.bySkill[a] > 0), month: practice.date.slice(0, 7) };
+  }
   const nudge = prev && recentEnough && !checkedIn ? <CheckinNudge practiceId={prev.id} day={new Date(`${prev.date}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'long' })} /> : null;
   return (
     <>
-      <Builder nudge={nudge} skippedCheckin={skippedHere} initial={{ ...practice, blocks: withStationDrills(practice.blocks, byId) }} team={team} drills={drills} pool={forAge.drills} askedFocus={focus} ageNotice={forAge.notice} known={known} lastRun={lastRun} recent={recent} feedback={feedback} suggest={suggest} favorites={favorites} copiedFrom={copied ?? null} initialShare={share} />
+      <Builder nudge={nudge} skippedCheckin={skippedHere} ranOver={ranOver} initial={{ ...practice, blocks: withStationDrills(practice.blocks, byId) }} team={team} drills={drills} pool={forAge.drills} askedFocus={focus} ageNotice={forAge.notice} known={known} lastRun={lastRun} recent={recent} feedback={feedback} suggest={suggest} favorites={favorites} copiedFrom={copied ?? null} initialShare={share} />
     </>
   );
 }

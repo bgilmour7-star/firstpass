@@ -54,6 +54,9 @@ import { openFeedback } from '@/lib/feedback/open';
 import type { Favorite } from '@/lib/app/store';
 import { rowCard } from '@/components/ui/row-card';
 import { Stepper } from '@/components/ui/stepper';
+import { Chip } from '@/components/ui/chip';
+import { StatusTag } from '@/components/progress/status-tag';
+import type { Attribute } from '@/lib/progress/levels';
 import { varietyWarnings, type VarietyRule, type VarietyWarning } from '@/lib/plans/variety';
 import { partForSlot } from '@/lib/plans/drawer';
 import { planShares, suggestions, type Suggestion } from '@/lib/plans/suggest';
@@ -91,6 +94,7 @@ export function Builder({
   initialShare,
   nudge,
   skippedCheckin,
+  ranOver,
 }: {
   initial: Practice;
   team: Team;
@@ -113,6 +117,8 @@ export function Builder({
   nudge?: React.ReactNode;
   /** This practice's own check-in was skipped: the quiet way back. */
   skippedCheckin?: boolean;
+  /** A finished plan: blocks skipped at check-in (struck through and tagged) and the skills it worked on (links to the practices page). */
+  ranOver?: { skipped: string[]; worked: Attribute[]; month: string };
 }) {
   const [plan, setPlan] = useState<Practice>(initial);
   // The drill open in the side drawer, and team favourites as starred here (the drawer and the picker share them).
@@ -769,6 +775,16 @@ export function Builder({
               </Link>
             </li>
           )}
+ {ranOver && ranOver.worked.length > 0 && (
+            <li className="mb-3 flex list-none flex-wrap items-center gap-2">
+              <span className="text-[13px] text-ink-200">Worked on</span>
+              {ranOver.worked.map((a) => (
+                <Chip key={a} href={`/progress/practices?month=${ranOver.month}&skill=${encodeURIComponent(a)}`} on={false}>
+                  {a}
+                </Chip>
+              ))}
+            </li>
+          )}
           {changed && (
             <li role="status" className="mb-2 mt-3 flex flex-col gap-2 rounded-xl border border-rink-100 px-3.5 py-3 lg:mt-0">
               <span className="text-sm leading-normal">{changed.text}</span>
@@ -829,7 +845,7 @@ export function Builder({
                   if ((e.target as HTMLElement).closest('button, a, input, select, textarea, label, [role="menu"], [role="menuitem"], [role="dialog"]')) return;
                   document.getElementById(`open-${b.id}`)?.click();
                 }}
-                className={`blk group relative grid cursor-pointer grid-cols-[56px_minmax(0,1fr)] gap-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-border-100 lg:-mx-3 lg:grid-cols-[96px_minmax(0,1fr)] lg:rounded-xl lg:px-3 lg:before:inset-x-3 ${i === 0 ? 'before:hidden' : ''} ${b.kind === 'activity' ? 'py-4' : 'py-6 lg:py-7'} ${openId === b.id ? '-mx-4 px-4' : ''} ${rowCard(openId === b.id, { from: 'lg' })}`}
+                className={`${ranOver?.skipped.includes(b.id) ? 'text-ink-200 line-through decoration-1 ' : ''}blk group relative grid cursor-pointer grid-cols-[56px_minmax(0,1fr)] gap-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-border-100 lg:-mx-3 lg:grid-cols-[96px_minmax(0,1fr)] lg:rounded-xl lg:px-3 lg:before:inset-x-3 ${i === 0 ? 'before:hidden' : ''} ${b.kind === 'activity' ? 'py-4' : 'py-6 lg:py-7'} ${openId === b.id ? '-mx-4 px-4' : ''} ${rowCard(openId === b.id, { from: 'lg' })}`}
               >
                 <div className="flex flex-col items-start gap-0.5 pt-1">
                   <span className={`font-mono text-sm font-medium ${b.kind === 'activity' ? 'text-ink-200' : ''}`}>{clock(times[i])}</span>
@@ -895,6 +911,11 @@ export function Builder({
                   actions={desktop ? pill(b, i) : null}
                 />
               </section>
+              {ranOver?.skipped.includes(b.id) && (
+                <div className="-mt-1 pb-2 pl-[68px] lg:pl-[96px]">
+                  <StatusTag>Skipped at check-in</StatusTag>
+                </div>
+              )}
             </li>
           ))}
           <li className="border-t border-border-100 pt-3">
