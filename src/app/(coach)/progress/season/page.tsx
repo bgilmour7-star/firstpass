@@ -7,7 +7,8 @@ import { progressState } from '@/lib/progress/load';
 import { getProgressStore } from '@/lib/progress/store';
 import { season, type SeasonGoal } from '@/lib/progress/season';
 import { monthName } from '@/lib/progress/report';
-import { ProgressTabs } from '../tabs';
+import { ProgressTop } from '../tabs';
+import { GoalsEditor } from '../goals-editor';
 import { teamPractices } from '@/lib/app/read';
 import { LevelLegend, LevelTrend } from '@/components/level-bar';
 
@@ -17,7 +18,8 @@ const FULL = 3;
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'America/Vancouver' });
 
 // Progress over the season (decision 0030, part D): every report this coach has scored, side by side.
-export default async function SeasonPage() {
+export default async function SeasonPage({ searchParams }: { searchParams: Promise<{ edit?: string; skill?: string }> }) {
+  const { edit, skill } = await searchParams;
   const { coach, team } = await requireTeam('/progress/season');
   const state = await progressState(team, coach.id);
   if (state.kind !== 'ready')
@@ -44,13 +46,13 @@ export default async function SeasonPage() {
     <div className="mx-auto flex max-w-6xl flex-col gap-8 lg:flex-row">
       <div className="flex min-w-0 flex-1 flex-col gap-9">
         <header className="flex flex-col gap-3">
-          <ProgressTabs active="season" />
+          <ProgressTop active="season" isHead={state.isHead} showGoals={state.rounds.length > 0} />
           {n > 0 && (
             <p className="font-mono text-[13px] text-ink-200">
               {shortDate(s.months[0].opened)} – today · {s.practices} {s.practices === 1 ? 'practice' : 'practices'} · {n} progress {n === 1 ? 'report' : 'reports'}
             </p>
           )}
-          <h1 className="font-display text-[32px] font-bold leading-tight">Progress over the season</h1>
+          <h2 className="font-display text-[22px] font-bold leading-tight">Progress over the season</h2>
           {n < FULL && (
             <p className="rounded-[10px] bg-surface-200 px-4 py-3 text-sm">
               <b className="font-semibold">Builds as you score: {n} of {FULL} months.</b> <span className="text-ink-200">Each month you score adds a column here. Lines need a few months to say much.</span>
@@ -64,7 +66,7 @@ export default async function SeasonPage() {
               <b className="text-[17px] font-semibold">No season goals yet.</b>
               <span className="text-sm text-ink-200">Set one for each skill you want to grow. Plans lean toward the ones that fall behind, and they chart here month by month.</span>
             </span>
-            <LinkButton href="/progress/goals?edit=1" className="self-start sm:self-auto">
+            <LinkButton href="/progress/season?edit=1" className="self-start sm:self-auto">
               Set season goals
             </LinkButton>
           </div>
@@ -72,7 +74,7 @@ export default async function SeasonPage() {
 
         {s.goals.length > 0 && (
           <section aria-labelledby="gl" className="flex flex-col gap-4">
-            <Heading id="gl" title="Goals, month by month" note="Solid: progress score · dashed: the pace to the goal" action={state.isHead ? { href: '/progress/goals?edit=1', label: 'Change goals' } : { href: '/progress/goals', label: 'See all goals' }} />
+            <Heading id="gl" title="Goals, month by month" note="Solid: progress score · dashed: the pace to the goal" />
             <div className="grid gap-6 xl:grid-cols-2">
               {s.goals.map((g) => (
                 <GoalChart key={g.goal.id} g={g} />
@@ -211,6 +213,7 @@ export default async function SeasonPage() {
           );
         })}
       </aside>
+      {edit === '1' && <GoalsEditor team={team} state={state} coachId={coach.id} skill={skill} />}
     </div>
   );
 }

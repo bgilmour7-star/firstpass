@@ -4,7 +4,8 @@ import { LinkButton } from '@/components/ui/button';
 import { requireTeam } from '@/lib/auth';
 import { progressState, reportFor, visible } from '@/lib/progress/load';
 import { RemindButton } from './remind';
-import { ProgressTabs } from './tabs';
+import { ProgressTop } from './tabs';
+import { GoalsEditor } from './goals-editor';
 import { getAppStore } from '@/lib/app/store';
 import { getProgressStore } from '@/lib/progress/store';
 import { goalsView, type GoalView } from '@/lib/progress/goals-view';
@@ -19,9 +20,9 @@ export const dynamic = 'force-dynamic';
 
 // The team progress report (decision 0030). Each month's report is computed from the coaches who
 // finished scoring it; a coach sees a month's report once they've scored it themselves.
-export default async function ProgressPage({ searchParams }: { searchParams: Promise<{ month?: string; scored?: string }> }) {
+export default async function ProgressPage({ searchParams }: { searchParams: Promise<{ month?: string; scored?: string; edit?: string; skill?: string }> }) {
   const { coach, team } = await requireTeam('/progress');
-  const { month, scored } = await searchParams;
+  const { month, scored, edit, skill } = await searchParams;
   const state = await progressState(team, coach.id);
 
   if (state.kind === 'none')
@@ -55,11 +56,11 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      {state.rounds.length > 0 && <ProgressTabs active="report" />}
+      {state.rounds.length > 0 && <ProgressTop active="monthly" isHead={state.isHead} showGoals={canSee} />}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[13px] text-ink-200">{team.name}</p>
-          <h1 className="font-display text-[28px] font-bold leading-tight">{monthName(round.month)} progress report</h1>
+          <h2 className="font-display text-[22px] font-bold leading-tight">{monthName(round.month)} progress report</h2>
         </div>
         {state.rounds.length > 1 && (
           <MonthPicker
@@ -102,20 +103,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
             {remind}
             {showGoals && (
               <section id="goals" className="flex scroll-mt-20 flex-col gap-3">
-                <div className="flex items-baseline justify-between gap-3">
-                  <h2 className="font-display text-lg font-bold">Season goals</h2>
-                  {state.isHead ? (
-                    <LinkButton href="/progress/goals?edit=1" kind={gv ? 'secondary' : 'primary'}>
-                      {gv ? 'Change goals' : 'Set season goals'}
-                    </LinkButton>
-                  ) : (
-                    gv && (
-                      <LinkButton href="/progress/goals" kind="secondary">
-                        See all goals
-                      </LinkButton>
-                    )
-                  )}
-                </div>
+                <h2 className="font-display text-lg font-bold">Season goals</h2>
                 {gv ? (
                   <ul className="grid gap-3 sm:grid-cols-2">
                     {gv.goals.map((g) => (
@@ -145,6 +133,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
           </>
         )
       )}
+      {edit === '1' && <GoalsEditor team={team} state={state} coachId={coach.id} skill={skill} />}
     </div>
   );
 }

@@ -27,7 +27,7 @@ export const UI_REGISTRY: UiEntry[] = [
   {
     name: 'Tabs',
     file: 'src/components/ui/tabs.tsx',
-    use: 'Move between sibling pages of one section (Progress: Latest report, Over the season, Goals). Underlined links, the current one is aria-current.',
+    use: 'Move between sibling pages of one section (Progress: Monthly, Season). Underlined links, the current one is aria-current.',
     states: ['current', 'other', 'with count', 'scrolls sideways when narrow', 'focus-visible'],
   },
   {

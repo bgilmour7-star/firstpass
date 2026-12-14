@@ -102,6 +102,7 @@ export async function sendProgressReminder(roundId: string): Promise<{ ok: true 
     return { ok: false, error: m === 'not-head-coach' ? 'Only the head coach can send a reminder.' : m === 'round-closed' ? 'This month’s scoring has closed.' : m === 'too-early' ? 'The scoring email goes out at 9:00 the morning after the first practice. You can send a reminder after that.' : m === 'progress-migration-missing' ? 'Reminders need their database update first.' : 'Couldn’t send that.' };
   }
   revalidatePath('/progress');
+  revalidatePath('/progress/season');
   return { ok: true };
 }
 
@@ -118,7 +119,7 @@ const GOAL_MESSAGES: Record<string, string> = {
  * and the one end date; each area in `remove` loses its goal. A goal may be at or below the team's score.
  */
 export async function saveGoals(raw: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
-  const { coach, team } = await requireTeam('/progress/goals');
+  const { coach, team } = await requireTeam('/progress/season');
   const parsed = goalsInput.safeParse(raw);
   if (!parsed.success) return { ok: false, error: 'Something didn’t add up. Try again.' };
   const { goals, byDate, remove } = parsed.data;
@@ -147,8 +148,10 @@ export async function saveGoals(raw: unknown): Promise<{ ok: true } | { ok: fals
   } catch (e) {
     const key = e instanceof Error ? e.message : '';
     revalidatePath('/progress');
+    revalidatePath('/progress/season');
     return { ok: false, error: `${step ? `${step}: ` : ''}${GOAL_MESSAGES[key] ?? 'Couldn’t save the goals.'}${done.length ? ` Saved so far: ${done.join(', ')}. Save again to finish.` : ''}` };
   }
   revalidatePath('/progress');
+  revalidatePath('/progress/season');
   return { ok: true };
 }
