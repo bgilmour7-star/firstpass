@@ -40,7 +40,7 @@ export const UI_REGISTRY: UiEntry[] = [
     name: 'Chip',
     file: 'src/components/ui/chip.tsx',
     use: 'A small pill you choose: a checkbox chip (several allowed) or a link chip (a filter that is a page).',
-    states: ['off', 'selected (filled ink)', 'focus-visible'],
+    states: ['off', 'selected (filled ink)', 'removable (filled ink with a ×, a link that clears the filter)', 'focus-visible'],
   },
   {
     name: 'Stepper',
@@ -71,5 +71,17 @@ export const UI_REGISTRY: UiEntry[] = [
     file: 'src/components/progress/minutes-grid.tsx',
     use: 'Drill minutes by skill and month on one shared scale (darker is more). Up to eight months scroll sideways with the skill column fixed, opening on the latest; a month with no counted practice shows a dash.',
     states: ['some minutes', 'zero minutes in a counted month', 'no practices counted (dash)', 'scrolls sideways when narrow', 'focus-visible'],
+  },
+  {
+    name: 'Status tag',
+    file: 'src/components/progress/status-tag.tsx',
+    use: 'A small read-only label about an item’s state, such as "Skipped at check-in". Dashed outline, so it never reads as a button or a filled status. Not a control (decision 0060).',
+    states: ['default'],
+  },
+  {
+    name: 'Stacked minutes',
+    file: 'src/components/progress/stacked-minutes.tsx',
+    use: 'One practice’s drill minutes by skill as a stacked bar: fixed skill order, minutes inside each piece, skill colours (decision 0076). Pass `only` to grey the other skills. The skill is always named in a legend nearby.',
+    states: ['all skills', 'one skill (others greyed)', 'no minutes'],
   },
 ];

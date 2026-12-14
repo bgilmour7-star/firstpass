@@ -237,6 +237,9 @@ function Worked({ month, now, last }: { month: string; now: ReturnType<typeof mo
             These are drill minutes, not practice time: a drill counts in full for every skill group it works on, so the skills add up to more than the time on the ice.
             {skipped > 0 && ` ${skipped} ${skipped === 1 ? 'drill' : 'drills'} skipped at check-in ${skipped === 1 ? 'is' : 'are'} left out.`}
           </p>
+          <Link href={`/progress/practices?month=${month.slice(0, 7)}`} className="inline-flex min-h-11 items-center self-start text-sm font-medium text-rink-100">
+            See the drills behind these minutes ›
+          </Link>
         </>
       )}
     </section>

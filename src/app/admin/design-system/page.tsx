@@ -6,6 +6,8 @@ import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
 import { ProgressScale, MarksLegend } from '@/components/progress/marks';
 import { Disclosure } from '@/components/progress/disclosure';
 import { MinutesGrid } from '@/components/progress/minutes-grid';
+import { StackedMinutes } from '@/components/progress/stacked-minutes';
+import { StatusTag } from '@/components/progress/status-tag';
 import { MinutesBar } from '@/components/progress/minutes-bar';
 import { ButtonDemo, ChipDemo, SegmentedBlockDemo, SegmentedDemo, StepperDemo, TabsDemo } from './demos';
 
@@ -136,6 +138,17 @@ export default async function DesignSystemPage() {
                     { key: '2026-12', label: 'Dec', values: { Skating: 20, Shooting: 55 } },
                   ]}
                 />
+              </div>
+            )}
+            {e.name === 'Status tag' && (
+              <div>
+                <StatusTag>Skipped at check-in</StatusTag>
+              </div>
+            )}
+            {e.name === 'Stacked minutes' && (
+              <div className="flex max-w-xl flex-col gap-3">
+                <StackedMinutes bySkill={{ Skating: 20, 'Puck control': 10, Passing: 10, Shooting: 5, Checking: 0, 'Game sense': 15, 'Effort & fun': 5 }} />
+                <StackedMinutes only="Shooting" bySkill={{ Skating: 20, 'Puck control': 10, Passing: 10, Shooting: 5, Checking: 0, 'Game sense': 15, 'Effort & fun': 5 }} />
               </div>
             )}
             {e.name === 'NextUpCard' && (
