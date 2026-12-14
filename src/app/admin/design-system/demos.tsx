@@ -102,6 +102,10 @@ export function ChipDemo() {
           </Chip>
         </span>
       </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-ink-200">A filter you can take off (removable)</span>
+        <Chip clearHref="#controls">Shooting</Chip>
+      </div>
     </div>
   );
 }

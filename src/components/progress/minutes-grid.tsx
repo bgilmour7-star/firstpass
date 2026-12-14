@@ -1,15 +1,16 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
 export type MinutesColumn = { key: string; label: string; /** Drill minutes by row for the month; null when no practice counted. */ values: Record<string, number> | null };
 
 /**
  * Drill minutes by skill and month (decision 0076): one shared scale, so a darker cell is more minutes anywhere on the grid.
- * Up to eight months (September to April) fit by scrolling sideways; the skill column stays put and the grid opens on the
+ * With `hrefBase`, a cell opens the practices page for that month and skill. Up to eight months (September to April) fit by scrolling sideways; the skill column stays put and the grid opens on the
  * latest months. A month with no counted practice shows a dash, never 0.
  */
-export function MinutesGrid({ rows, columns, caption }: { rows: string[]; columns: MinutesColumn[]; caption: string }) {
+export function MinutesGrid({ rows, columns, caption, hrefBase }: { rows: string[]; columns: MinutesColumn[]; caption: string; hrefBase?: string }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current;
@@ -48,7 +49,13 @@ export function MinutesGrid({ rows, columns, caption }: { rows: string[]; column
                     ) : (
                       <>
                         <span aria-hidden="true" className="absolute inset-1 rounded-md bg-ink-200" style={{ opacity: v === 0 ? 0 : 0.08 + 0.32 * (v / max) }} />
-                        <span className={`relative ${v === 0 ? 'text-ink-200' : ''}`}>{v}</span>
+                        {hrefBase ? (
+                          <Link href={`${hrefBase}?month=${c.key}&skill=${encodeURIComponent(r)}`} className={`relative grid h-11 place-items-center ${v === 0 ? 'text-ink-200' : ''}`} aria-label={`${r}, ${c.label}: ${v} minutes. See the practices`}>
+                            {v}
+                          </Link>
+                        ) : (
+                          <span className={`relative ${v === 0 ? 'text-ink-200' : ''}`}>{v}</span>
+                        )}
                       </>
                     )}
                   </td>

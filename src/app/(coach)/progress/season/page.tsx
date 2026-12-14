@@ -155,9 +155,9 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
         {columns.some((c) => c.values) && (
           <section aria-labelledby="fw" className="flex flex-col gap-2">
             <Heading id="fw" title="What practices worked on" note="Drill minutes by skill, each month" />
-            <MinutesGrid rows={[...FOCUS_ATTRIBUTES]} columns={columns} caption="Drill minutes by skill and month. Scroll sideways for earlier months." />
+            <MinutesGrid hrefBase="/progress/practices" rows={[...FOCUS_ATTRIBUTES]} columns={columns} caption="Drill minutes by skill and month. Scroll sideways for earlier months." />
             <p className="text-xs text-ink-200">
-              Drill minutes, not practice time: a drill counts in full for every skill group it works on, so a month’s skills add up to more than its time on the ice. Darker is more minutes. — means no practice counted that month.
+              Drill minutes, not practice time: a drill counts in full for every skill group it works on, so a month’s skills add up to more than its time on the ice. Darker is more minutes; tap a cell to see the practices. — means no practice counted that month.
               {skippedAll > 0 && ` Drills skipped at check-in are left out.`}
             </p>
           </section>
