@@ -11,6 +11,10 @@ import { ProgressTop } from '../tabs';
 import { GoalsEditor } from '../goals-editor';
 import { teamPractices } from '@/lib/app/read';
 import { LevelLegend, LevelTrend } from '@/components/level-bar';
+import { Marks, MarksLegend } from '@/components/progress/marks';
+import { MinutesGrid } from '@/components/progress/minutes-grid';
+import { monthlyMinutes } from '@/lib/progress/drill-minutes';
+import { FOCUS_ATTRIBUTES } from '@/lib/drills/schema';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +41,17 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
   const s = season(state.rounds, state.scores, coach.id, goals, practices, new Map(drills.map((d) => [d.id, d])), today, team.groups.filter((g) => !g.off).length || 3);
   const n = s.months.length;
+  const groupCount = team.groups.filter((g) => !g.off).length || 3;
+  const mins = monthlyMinutes(planned, checkins, new Map(drills.map((d) => [d.id, d])), { groupCount });
+  // Up to eight months, September to April: from the first month with a report or a counted practice to this month, the latest eight.
+  const startKey = [s.months[0]?.month.slice(0, 7), mins[0]?.month].filter(Boolean).sort()[0] ?? today.slice(0, 7);
+  const monthKeys: string[] = [];
+  for (let [y, m] = startKey.split('-').map(Number); `${y}-${String(m).padStart(2, '0')}` <= today.slice(0, 7); m === 12 ? ((y += 1), (m = 1)) : (m += 1)) monthKeys.push(`${y}-${String(m).padStart(2, '0')}`);
+  const columns = monthKeys.slice(-8).map((k) => {
+    const hit = mins.find((x) => x.month === k);
+    return { key: k, label: monthName(`${k}-01`).slice(0, 3), values: hit && hit.drillMinutes > 0 ? (hit.bySkill as Record<string, number>) : null };
+  });
+  const skippedAll = mins.reduce((c, m) => c + m.practices.reduce((x, p) => x + p.skipped.length, 0), 0);
   const cols = `minmax(110px,150px) repeat(${Math.max(n, 1)},minmax(44px,1fr))`;
   // Scoring switched from skaters to skill groups part way through: say so, since the two aren't strictly like for like.
   const switched = s.months.some((m) => m.method === 'skaters') ? s.months.find((m, i) => m.method === 'groups' && s.months.slice(0, i).some((p) => p.method === 'skaters')) : undefined;
@@ -102,11 +117,13 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
             )}
             <div>
               <LevelLegend>Level 1 to 5</LevelLegend>
+              <div className="pb-1"><MarksLegend goals={s.goals.length > 0} /></div>
               <ul className="flex flex-col">
                 {s.rows.map((r) => {
                   const scored = r.scores.flatMap((x, i) => (x == null ? [] : [{ x, i }]));
                   const first = scored[0];
                   const last = scored[scored.length - 1];
+                  const sg = s.goals.find((g) => g.goal.attribute === r.attribute);
                   return (
                     <li key={r.attribute} className="grid grid-cols-[minmax(0,1fr)_88px] gap-x-4 gap-y-2 border-t border-border-100 py-4 sm:grid-cols-[160px_minmax(0,1fr)_88px] sm:items-center">
                       <span className="font-display text-base font-bold">
@@ -114,11 +131,11 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                         {r.goal && <span className="ml-1.5 rounded border border-border-100 px-1.5 py-px font-body text-[11px] font-normal text-ink-200">Goal</span>}
                       </span>
                       <span className="order-3 col-span-2 sm:order-none sm:col-span-1">
-                        {scored.length > 0 ? <LevelTrend scores={r.scores} label={`${r.attribute} by month: ${scored.map((p) => `${s.months[p.i].label} ${p.x.toFixed(1)}`).join(', ')}`} /> : <span className="text-sm text-ink-200">Not scored</span>}
+                        {scored.length > 0 ? <LevelTrend scores={r.scores} label={`${r.attribute} by month: ${scored.map((p) => `${s.months[p.i].label} ${p.x.toFixed(1)}`).join(', ')}${sg ? `. Season goal ${sg.target.toFixed(1)}` : ''}`} /> : <span className="text-sm text-ink-200">Not scored</span>}
+                        {sg && scored.length > 0 && <Marks goal={{ target: sg.target, expected: sg.points.length ? sg.points[sg.points.length - 1].expected : null }} />}
                         {scored.length > 0 && (
                           <span className="mt-1.5 block font-mono text-[13px] text-ink-200">
                             {first.i === last.i ? `${s.months[first.i].label} ${first.x.toFixed(1)}` : `${s.months[first.i].label} ${first.x.toFixed(1)} → ${s.months[last.i].label} ${last.x.toFixed(1)}`}
-                            {r.share != null && ` · Ice time ${r.share}%`}
                           </span>
                         )}
                       </span>
@@ -131,38 +148,18 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 })}
               </ul>
             </div>
-            <p className="text-xs text-ink-200">The score on the right is the latest month, and the change since the first. Ice time is each skill’s share of drill minutes since the first report: Main counts in full, Some at half.</p>
+            <p className="text-xs text-ink-200">The score on the right is the latest month, and the change since the first.</p>
           </section>
         )}
 
-        {n > 0 && (
+        {columns.length > 0 && (
           <section aria-labelledby="fw" className="flex flex-col gap-2">
-            <Heading id="fw" title="What practices worked on" note="From the drills, by minutes, each month" />
-            <div className="overflow-x-auto">
-              <div className="grid min-w-[480px] text-[13px]" style={{ gridTemplateColumns: cols }}>
-                <span />
-                {s.months.map((m) => (
-                  <span key={m.roundId} className="py-2 text-center font-mono text-xs text-ink-200">
-                    {m.label}
-                  </span>
-                ))}
-                {s.focus.map((f) => (
-                  <Row key={f.attribute}>
-                    <span className="border-t border-border-100 py-2">{f.attribute}</span>
-                    {f.levels.map((lv, i) => (
-                      <span key={i} className="flex items-center justify-center gap-1 border-t border-border-100 py-2" aria-label={lv == null ? 'no practices' : ['not trained', 'some', 'main focus'][lv]}>
-                        {lv == null ? (
-                          <span className="text-ink-200">–</span>
-                        ) : (
-                          [0, 1].map((k) => <span key={k} className={`size-[9px] rounded-[2px] border-[1.5px] ${k < lv ? 'border-ink-100 bg-ink-100' : 'border-ink-200'}`} />)
-                        )}
-                      </span>
-                    ))}
-                  </Row>
-                ))}
-              </div>
-            </div>
-            <p className="text-xs text-ink-200">Two pips: a main focus that month · one: some · empty: not trained · –: no practices.</p>
+            <Heading id="fw" title="What practices worked on" note="Drill minutes by skill, each month" />
+            <MinutesGrid rows={[...FOCUS_ATTRIBUTES]} columns={columns} caption="Drill minutes by skill and month. Scroll sideways for earlier months." />
+            <p className="text-xs text-ink-200">
+              Drill minutes, not practice time: a drill counts in full for every skill group it works on, so a month’s skills add up to more than its time on the ice. Darker is more minutes. — means no practice counted that month.
+              {skippedAll > 0 && ` Drills skipped at check-in are left out.`}
+            </p>
           </section>
         )}
 
@@ -236,11 +233,6 @@ function Heading({ id, title, note, action }: { id: string; title: string; note:
   );
 }
 
-function Row({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
-}
-
-/** One goal: score by month on the full 1–5 scale, the pace line dashed grey, the goal level in teal. Orange only where it fell behind. */
 function GoalChart({ g }: { g: SeasonGoal }) {
   const W = 380, H = 210, L = 22, R = 372;
   const y = (v: number) => 190 - (v - 1) * 45;
