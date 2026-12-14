@@ -1,4 +1,3 @@
-import { SLOT } from '@/components/level-bar';
 import { levelPos, shade, sum } from '@/lib/progress/levelbar';
 
 // One meaning for each mark, everywhere in Progress (decision 0076):
@@ -6,6 +5,9 @@ import { levelPos, shade, sum } from '@/lib/progress/levelbar';
 //   black tick = where the season goal needs it to be by now (the pace)
 //   flag      = the season goal itself
 // Five equal slots for levels 1 to 5, shaded by how many skill groups (or skaters) sit at each level.
+
+// Lighter than the pips in LevelBar: the dot and the tick draw over these, so the darkest step must still let them read.
+const SLOT = ['border-border-100', 'border-transparent bg-rink-100/16', 'border-transparent bg-rink-100/32', 'border-transparent bg-rink-100/48', 'border-transparent bg-rink-100/64'];
 
 export type Goal = { target: number; expected: number | null };
 
@@ -82,7 +84,7 @@ export function MarksLegend({ goals, levels = false }: { goals: boolean; levels?
       )}
       {levels && (
         <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-2.5 w-3.5 rounded-[3px] bg-rink-100/30" /> Skill groups at each level
+          <span aria-hidden="true" className="h-2.5 w-3.5 rounded-[3px] bg-rink-100/32" /> Skill groups at each level
         </span>
       )}
     </span>

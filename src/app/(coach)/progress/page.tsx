@@ -9,7 +9,7 @@ import { GoalsEditor } from './goals-editor';
 import { getAppStore } from '@/lib/app/store';
 import { getProgressStore } from '@/lib/progress/store';
 import { goalsView, type GoalView } from '@/lib/progress/goals-view';
-import { STATUS_WORDS } from '@/lib/progress/pace';
+import type { Status } from '@/lib/progress/pace';
 import { GAP_FLAG, monthName, type AttributeReport } from '@/lib/progress/report';
 import { ratingCounts, sum } from '@/lib/progress/levelbar';
 import { ProgressScale, MarksLegend, ScaleHeader } from '@/components/progress/marks';
@@ -68,12 +68,8 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
       {state.rounds.length > 0 && <ProgressTop active="monthly" isHead={state.isHead} showGoals={canSee && (state.isHead || Boolean(gv))} month={round.id === state.current.id ? undefined : round.month} />}
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-[13px] text-ink-200">{team.name}</p>
-          <h2 className="font-display text-[22px] font-bold leading-tight">{monthName(round.month)} progress report</h2>
-        </div>
-        {state.rounds.length > 1 && (
+      {state.rounds.length > 1 && (
+        <div className="w-full sm:max-w-xs [&>*]:w-full">
           <MonthPicker
             value={round.id}
             options={state.rounds
@@ -81,8 +77,9 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
               .reverse()
               .map((r) => ({ id: r.id, href: r.id === state.current!.id ? '/progress' : `/progress?month=${r.month}`, label: monthName(r.month).slice(0, 3) }))}
           />
-        )}
-      </header>
+        </div>
+      )}
+      <h2 className="font-display text-[22px] font-bold leading-tight">{monthName(round.month)} - Progress Report</h2>
 
       {scored && canSee && <p className="rounded-[10px] bg-surface-200 px-4 py-3 text-sm"><b>Thanks, that’s your {monthName(round.month)} scoring in.</b> The report updates as other coaches finish theirs.</p>}
 
@@ -107,21 +104,22 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         report && (
           <>
             <p className="text-sm text-ink-200">
-              {report.coaches.length === 1 ? `Scored by ${report.coaches[0].userId === coach.id ? 'you' : report.coaches[0].name}` : `Scored by ${report.coaches.map((c) => (c.userId === coach.id ? 'you' : c.name)).join(', ')}`}
+              {`Scored by ${list(report.coaches.map((c) => (c.userId === coach.id ? 'you' : c.name)))}`}
               {isCurrent && scorers > report.coaches.length && ` · ${scorers - report.coaches.length} still to score`}
-              {byRatings ? ` · ${report.attributes.reduce((n, a) => n + (a.groups?.length ?? 0), 0)} skill groups rated 1 to 5` : ` · ${round.skaters} skaters · levels 1 to 5 for U7`}
+              {byRatings ? ` · ${report.attributes.reduce((n, a) => n + (a.groups?.length ?? 0), 0)} skill groups rated 1 to 5` : ` · ${round.skaters} skaters`}
+              {` · levels 1 to 5 for ${team.ageGroup}`}
             </p>
             {remind}
             <h2 className="sr-only">All seven skills</h2>
-            <div className="flex flex-col gap-1">
-              <MarksLegend goals={showGoals} levels />
+            <MarksLegend goals={showGoals} levels />
+            <div>
               <ScaleHeader />
+              <ul className="flex flex-col">
+                {report.attributes.map((a) => (
+                  <Row key={a.attribute} a={a} youId={coach.id} g={showGoals ? goalOf.get(a.attribute) ?? null : null} nextPlan={nextPlan ? { id: nextPlan.id, day: new Date(`${nextPlan.date}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'long' }) } : null} />
+                ))}
+              </ul>
             </div>
-            <ul className="flex flex-col">
-              {report.attributes.map((a) => (
-                <Row key={a.attribute} a={a} youId={coach.id} g={showGoals ? goalOf.get(a.attribute) ?? null : null} nextPlan={nextPlan ? { id: nextPlan.id, day: new Date(`${nextPlan.date}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'long' }) } : null} />
-              ))}
-            </ul>
             <p className="text-xs text-ink-200">
               {byRatings
                 ? 'A skill’s score is the team’s average rating, 1 to 5: the average of its skill groups. Each bar counts how many skill groups sit at each level, and the blue dot marks the average.'
@@ -150,7 +148,7 @@ function Row({ a, youId, g, nextPlan }: { a: AttributeReport; youId: string; g: 
             <ProgressScale counts={counts} score={a.score} goal={g ? { target: g.target, expected: g.expected } : null} noun={rated ? 'Skill groups' : 'Skaters'} />
             {g && (
               <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
-                <span className={g.status === 'behind' || g.status === 'short' ? 'font-medium text-warn-text' : g.status ? 'font-medium text-good-text' : 'font-medium text-ink-200'}>{g.status ? STATUS_WORDS[g.status] : 'Not scored yet'}</span>
+                <span className={g.status === 'behind' || g.status === 'short' ? 'font-medium text-warn-text' : g.status ? 'font-medium text-good-text' : 'font-medium text-ink-200'}>{g.status ? STATUS_SHORT[g.status] : 'Not scored yet'}{g.status && g.status !== 'reached' && a.score != null && g.target > a.score ? ` · ${(g.target - a.score).toFixed(1)} to go` : ''}</span>
                 <span className="font-mono text-ink-200">Goal {g.target.toFixed(1)}</span>
               </span>
             )}
@@ -186,6 +184,12 @@ function Row({ a, youId, g, nextPlan }: { a: AttributeReport; youId: string; g: 
     </li>
   );
 }
+
+// Short status words for the report row, with the distance to the goal after them ("Behind · 1.1 to go").
+const STATUS_SHORT: Record<Status, string> = { 'on-pace': 'On pace', ahead: 'Ahead', behind: 'Behind', reached: 'Goal reached', short: 'Short of goal' };
+
+/** "you", "you and Alex", "you, Alex and Kara". */
+const list = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
 type Minutes = ReturnType<typeof monthlyMinutes>[number] | null;
 
