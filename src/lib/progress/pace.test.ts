@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expectedAt, goalScore, goalTarget, goalWords, kidsUp, nextMonth, pace, status, type Goal } from './pace';
+import { expectedAt, goalScore, goalTarget, goalWords, kidsUp, nextMonth, pace, status, statusLine, type Goal } from './pace';
 import { targetShares, timeShares, TARGET } from './ice-time';
 import { ATTRIBUTES } from './levels';
 import type { Block } from '../plans/schema';
@@ -138,3 +138,13 @@ describe('a goal at or below the score (decision 0071)', () => {
   });
 });
 
+
+describe('statusLine', () => {
+  it('says how far to go, or how far past the goal', () => {
+    expect(statusLine('on-pace', 3.4, 4.5)).toBe('On pace · 1.1 to go');
+    expect(statusLine('behind', 2.4, 3.5)).toBe('Behind · 1.1 to go');
+    expect(statusLine('reached', 4.4, 3)).toBe('Above the goal · by 1.4');
+    expect(statusLine('reached', 3, 3)).toBe('Goal reached');
+    expect(statusLine(null, null, 3)).toBe('Not scored yet');
+  });
+});
