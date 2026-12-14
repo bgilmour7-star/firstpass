@@ -38,6 +38,7 @@ export function GoalsSheet({
   const keep = new URLSearchParams(params);
   keep.delete('edit');
   keep.delete('skill');
+  keep.delete('scored');
   const path = keep.size ? `${pathname}?${keep}` : pathname;
   const saved = Object.fromEntries(existing.map((g) => [g.attribute, g.targetScore])) as Partial<Record<Attribute, number>>;
   const [draft, setDraft] = useState<Partial<Record<Attribute, number | null>>>(() => {
