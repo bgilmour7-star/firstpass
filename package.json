@@ -17,6 +17,7 @@
     "ds:sync": "node scripts/sync-design-system.mjs",
     "ui:audit": "tsx scripts/ui-audit.ts",
     "seed:sql": "node scripts/seed-sql.mjs",
+    "seed:progress": "tsx scripts/seed-local-progress.ts",
     "email:templates": "tsx scripts/email-templates.ts"
   },
   "dependencies": {
