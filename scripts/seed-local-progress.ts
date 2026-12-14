@@ -59,10 +59,11 @@ for (const m of MONTHS) {
     practices.push({ id, teamId: TEAM_ID, date, startTime: '17:30', minutes: 60, ice: 'half', status: 'done', blocks, attendance: null, type: 'skills' });
     seq++;
     // Check-ins: a few skipped drills, a couple of practices nobody checked in on.
-    if ((i + seq) % 5 === 4) continue;
+    const skips = (m === '2026-12' && i === 3) || (m === '2026-11' && i === 2);
+    if (!skips && (i + seq) % 5 === 4) continue;
     const marks = blocks
       .filter((b) => b.kind === 'drill')
-      .map((b, k) => ({ key: b.id as string, drillId: b.drillId as string, rating: (m === '2026-12' && i === 3 && k === 0) || (m === '2026-11' && i === 2 && k === 2) ? ('skipped' as const) : k === 1 ? ('hit' as const) : ('ran' as const), reasons: [] as string[] }));
+      .map((b, k) => ({ key: b.id as string, drillId: b.drillId as string, rating: skips && k === (m === '2026-12' ? 0 : 2) ? ('skipped' as const) : k === 1 ? ('hit' as const) : ('ran' as const), reasons: [] as string[] }));
     checkins.push({ practiceId: id, teamId: TEAM_ID, userId: USER, editor: 'Coach', savedAt: `${date}T19:30:00.000Z`, overall: 'ok', steam: 'no', steamFrom: null, ready: [], note: '', marks });
   }
 }
