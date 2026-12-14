@@ -66,4 +66,10 @@ export const UI_REGISTRY: UiEntry[] = [
     use: 'A quantity as a bar, on a shared scale so rows compare (drill minutes). Ratings use pips, not bars (decision 0076).',
     states: ['0 minutes (empty)', 'some', 'the most (full width)'],
   },
+  {
+    name: 'MinutesGrid',
+    file: 'src/components/progress/minutes-grid.tsx',
+    use: 'Drill minutes by skill and month on one shared scale (darker is more). Up to eight months scroll sideways with the skill column fixed, opening on the latest; a month with no counted practice shows a dash.',
+    states: ['some minutes', 'zero minutes in a counted month', 'no practices counted (dash)', 'scrolls sideways when narrow', 'focus-visible'],
+  },
 ];

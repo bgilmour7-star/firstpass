@@ -21,16 +21,23 @@ export function ProgressScale({ counts, score, goal, noun }: { counts: readonly 
           </span>
         ))}
       </span>
-      <span aria-hidden="true" className="relative mt-1 block h-4">
-        {goal?.expected != null && <span className="absolute top-0 h-3 w-0.5 -translate-x-1/2 bg-ink-100" style={{ left: `${levelPos(goal.expected)}%` }} />}
-        {goal && (
-          <svg className="absolute top-0 h-4 w-3.5 -translate-x-[1px] text-ink-100" style={{ left: `${levelPos(goal.target)}%` }} viewBox="0 0 14 16" fill="currentColor">
-            <path d="M1 0h1.5v16H1z" />
-            <path d="M2.5 1h10l-3 3.5 3 3.5h-10z" />
-          </svg>
-        )}
-        {score != null && <span className="absolute top-0 size-3 -translate-x-1/2 rounded-full bg-rink-100 ring-2 ring-surface-100" style={{ left: `${levelPos(score)}%` }} />}
-      </span>
+      <Marks score={score} goal={goal} />
+    </span>
+  );
+}
+
+/** The row of marks under a scale: blue dot (average), black tick (what the goal needs now), flag (the goal). Any part can be left out. */
+export function Marks({ score, goal }: { score?: number | null; goal?: Goal | null }) {
+  return (
+    <span aria-hidden="true" className="relative mt-1 block h-4">
+      {goal?.expected != null && <span className="absolute top-0 h-3 w-0.5 -translate-x-1/2 bg-ink-100" style={{ left: `${levelPos(goal.expected)}%` }} />}
+      {goal && (
+        <svg className="absolute top-0 h-4 w-3.5 -translate-x-[1px] text-ink-100" style={{ left: `${levelPos(goal.target)}%` }} viewBox="0 0 14 16" fill="currentColor">
+          <path d="M1 0h1.5v16H1z" />
+          <path d="M2.5 1h10l-3 3.5 3 3.5h-10z" />
+        </svg>
+      )}
+      {score != null && <span className="absolute top-0 size-3 -translate-x-1/2 rounded-full bg-rink-100 ring-2 ring-surface-100" style={{ left: `${levelPos(score)}%` }} />}
     </span>
   );
 }

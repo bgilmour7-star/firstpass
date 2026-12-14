@@ -5,6 +5,7 @@ import { rowCard } from '@/components/ui/row-card';
 import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
 import { ProgressScale, MarksLegend } from '@/components/progress/marks';
 import { Disclosure } from '@/components/progress/disclosure';
+import { MinutesGrid } from '@/components/progress/minutes-grid';
 import { MinutesBar } from '@/components/progress/minutes-bar';
 import { ButtonDemo, ChipDemo, SegmentedBlockDemo, SegmentedDemo, StepperDemo, TabsDemo } from './demos';
 
@@ -121,6 +122,20 @@ export default async function DesignSystemPage() {
                 <MinutesBar minutes={0} max={90} label="0 minutes" />
                 <MinutesBar minutes={35} max={90} label="35 minutes" />
                 <MinutesBar minutes={90} max={90} label="90 minutes" />
+              </div>
+            )}
+            {e.name === 'MinutesGrid' && (
+              <div className="max-w-xl">
+                <MinutesGrid
+                  caption="Example drill minutes"
+                  rows={['Skating', 'Shooting']}
+                  columns={[
+                    { key: '2026-09', label: 'Sep', values: { Skating: 40, Shooting: 0 } },
+                    { key: '2026-10', label: 'Oct', values: null },
+                    { key: '2026-11', label: 'Nov', values: { Skating: 85, Shooting: 30 } },
+                    { key: '2026-12', label: 'Dec', values: { Skating: 20, Shooting: 55 } },
+                  ]}
+                />
               </div>
             )}
             {e.name === 'NextUpCard' && (
