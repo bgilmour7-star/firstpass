@@ -1,0 +1,62 @@
+{
+  "id": "one-on-one-keep-away",
+  "funName": "Puck Guard",
+  "plainName": "1-on-1 keep away with stick checks",
+  "minutes": 8,
+  "gear": "1 puck per pair, pylons for boxes, a whistle or timer",
+  "worksAsStation": true,
+  "description": "Players pair up, each pair in a marked box. One player carries the puck and keeps it away. The partner tries to take it with stick checks only, and earns a point each time they win it. After 1 minute, switch jobs. Rest 30 seconds between turns and do at least 2 turns each.",
+  "steps": [
+    "Pairs start in their own box: one with the puck, one checking.",
+    "On the whistle, the puck carrier protects the puck. The checker tries to win it and counts each win as a point.",
+    "After 1 minute, switch jobs. Rest 30 seconds, then go again for at least 2 turns each."
+  ],
+  "cues": [
+    "Body between you and the checker.",
+    "Checkers: stick on the ice, no bodies.",
+    "Win it, count it, keep going."
+  ],
+  "focus": [
+    { "attribute": "Puck control", "level": 2, "why": "Keeping the puck close while someone is trying to take it." },
+    { "attribute": "Checking", "level": 2, "why": "Using the stick to win the puck back, with no contact." },
+    { "attribute": "Effort & fun", "level": 1, "why": "Counting points makes every turn a mini game." }
+  ],
+  "groupModel": "basic",
+  "part": "skill",
+  "effort": "hard",
+  "format": "groups",
+  "lessons": [],
+  "levelName": "Keep away in a box",
+  "levels": [],
+  "source": { "label": "Coach request", "url": null, "note": "From a coach's description. No contact: checks are stick only." },
+  "status": "in_review",
+  "ageGroups": ["U7", "U9"],
+  "topics": [
+    { "topic": "tp_h479ec", "level": 2 },
+    { "topic": "tp_b2wbwn", "level": 2 },
+    { "topic": "tp_swwby3", "level": 1 }
+  ],
+  "videos": [],
+  "diagram": {
+    "scope": "half",
+    "side": "left",
+    "players": [
+      { "role": "O", "x": 24, "y": 16 },
+      { "role": "X", "x": 34, "y": 16 },
+      { "role": "O", "x": 54, "y": 16 },
+      { "role": "X", "x": 64, "y": 16 },
+      { "role": "C", "x": 44, "y": 36 }
+    ],
+    "pucks": [],
+    "paths": [
+      { "type": "puck", "points": [[24, 19], [20, 25], [28, 27], [36, 23]], "step": 1, "caption": "The player with the puck protects it inside the box." },
+      { "type": "skate", "points": [[34, 13], [30, 10], [25, 12]], "step": 2, "caption": "The checker uses the stick to win the puck. Switch after 1 minute.", "stepSide": "right" },
+      { "type": "puck", "points": [[54, 19], [58, 25], [65, 24]], "stepWith": 1 },
+      { "type": "skate", "points": [[64, 13], [60, 10], [55, 12]], "stepWith": 2 }
+    ],
+    "areas": [
+      { "x": 16, "y": 6, "w": 26, "h": 24 },
+      { "x": 46, "y": 6, "w": 26, "h": 24 }
+    ]
+  }
+}
