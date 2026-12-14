@@ -3,7 +3,7 @@ import tokens from '../../../../design-system/tokens.json';
 import { UI_REGISTRY } from '@/components/ui/registry';
 import { rowCard } from '@/components/ui/row-card';
 import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
-import { ProgressScale, MarksLegend } from '@/components/progress/marks';
+import { ProgressScale, MarksLegend, ScaleHeader } from '@/components/progress/marks';
 import { Disclosure } from '@/components/progress/disclosure';
 import { MinutesGrid } from '@/components/progress/minutes-grid';
 import { StackedMinutes } from '@/components/progress/stacked-minutes';
@@ -107,7 +107,8 @@ export default async function DesignSystemPage() {
             {e.name === 'Stepper' && <StepperDemo />}
             {e.name === 'Progress marks' && (
               <div className="flex max-w-xl flex-col gap-5">
-                <MarksLegend goals />
+                <MarksLegend goals levels />
+                <ScaleHeader />
                 <ProgressScale counts={[0, 1, 3, 2, 0]} score={3.2} noun="Skill groups" />
                 <ProgressScale counts={[0, 1, 3, 2, 0]} score={3.2} goal={{ target: 4, expected: 3.4 }} noun="Skill groups" />
               </div>
