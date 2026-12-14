@@ -20,6 +20,14 @@
   --rink-line-red: #DE9E9C;
   --rink-line-blue: #93B7D3;
   --rink-crease: #E2EFF7;
+  --skill-skating: #8F5C1F;
+  --skill-puck: #4E1586;
+  --skill-passing: #39421B;
+  --skill-shooting: #9C3B96;
+  --skill-checking: #008016;
+  --skill-game: #71073A;
+  --skill-effort: #4F6B8B;
+  --on-skill: #FFFFFF;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -67,6 +75,14 @@
     --rink-line-red: #8E5355;
     --rink-line-blue: #4C7393;
     --rink-crease: #16303B;
+    --skill-skating: #E1AB75;
+    --skill-puck: #966BD8;
+    --skill-passing: #818C65;
+    --skill-shooting: #F08FE8;
+    --skill-checking: #70D271;
+    --skill-game: #C56083;
+    --skill-effort: #9EBADC;
+    --on-skill: #0B1416;
     color-scheme: dark;
   }
 }
@@ -91,5 +107,13 @@
   --rink-line-red: #8E5355;
   --rink-line-blue: #4C7393;
   --rink-crease: #16303B;
+  --skill-skating: #E1AB75;
+  --skill-puck: #966BD8;
+  --skill-passing: #818C65;
+  --skill-shooting: #F08FE8;
+  --skill-checking: #70D271;
+  --skill-game: #C56083;
+  --skill-effort: #9EBADC;
+  --on-skill: #0B1416;
   color-scheme: dark;
 }
