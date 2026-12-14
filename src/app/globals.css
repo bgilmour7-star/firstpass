@@ -28,6 +28,14 @@
   --color-good-100: var(--good-100);
   --color-good-text: var(--good-text);
   --color-warn-text: var(--warn-text);
+  --color-skill-skating: var(--skill-skating);
+  --color-skill-puck: var(--skill-puck);
+  --color-skill-passing: var(--skill-passing);
+  --color-skill-shooting: var(--skill-shooting);
+  --color-skill-checking: var(--skill-checking);
+  --color-skill-game: var(--skill-game);
+  --color-skill-effort: var(--skill-effort);
+  --color-on-skill: var(--on-skill);
   --color-flag-100: var(--flag-100);
   --font-display: var(--font-display);
   --font-body: var(--font-body);
