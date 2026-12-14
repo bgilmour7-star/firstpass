@@ -17,10 +17,6 @@ import { SKILL_DOT } from '@/components/progress/skill-colours';
 
 export const dynamic = 'force-dynamic';
 
-const time = (hhmm: string) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
-};
 const dayOf = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '');
 
 // The drills behind a month's drill minutes (decision 0076): each practice as a bar by skill, and the minutes by skill group.
@@ -42,7 +38,6 @@ export default async function PracticesPage({ searchParams }: { searchParams: Pr
   const name = monthName(`${month}-01`);
   const back = state.current?.month.startsWith(month) ? '/progress' : `/progress?month=${month}-01`;
   const here = `/progress/practices?month=${month}`;
-  const when = new Map(planned.map((p) => [p.id, p]));
 
   // The drills behind each skill group: minutes of each drill, summed over the month.
   const drillsOf = new Map<string, Map<string, number>>();
