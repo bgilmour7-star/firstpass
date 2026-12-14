@@ -36,6 +36,18 @@ export const STATUS_WORDS: Record<Status, string> = {
   short: 'Short of goal',
 };
 
+/** Short status words for a skill row; the distance to the goal follows them ("Behind · 1.1 to go"). */
+export const STATUS_SHORT: Record<Status, string> = { 'on-pace': 'On pace', ahead: 'Ahead', behind: 'Behind', reached: 'Goal reached', short: 'Short of goal' };
+
+/** "On pace · 1.1 to go", "Above the goal · by 1.4", "Goal reached": the line under a skill's scale. */
+export function statusLine(status: Status | null, score: number | null, target: number): string {
+  if (status == null || score == null) return 'Not scored yet';
+  const left = round1(target - score);
+  if (left < 0) return `Above the goal · by ${(-left).toFixed(1)}`;
+  if (left === 0) return 'Goal reached';
+  return `${STATUS_SHORT[status === 'reached' ? 'on-pace' : status]} · ${left.toFixed(1)} to go`;
+}
+
 /** The goal's score: the average level of its target spread. */
 export const goalScore = (target: Counts) => round1(average(target) ?? 0);
 

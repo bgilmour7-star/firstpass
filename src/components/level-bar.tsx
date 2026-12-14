@@ -1,4 +1,5 @@
 import { levelPos, shade, sum } from '@/lib/progress/levelbar';
+import { Flag } from '@/components/progress/marks';
 
 // Progress charts share one language (decision 0030): five equal slots for levels 1 to 5, always in the same place,
 // so a bar from one month can sit beside a bar from another. Skaters at each level, or skill groups at each level
@@ -33,7 +34,7 @@ export function LevelBar({ counts, score, noun }: { counts: readonly number[]; s
 }
 
 /** The same five slots with a dot per month: the latest filled, earlier ones hollow, joined by a line. Over the season. */
-export function LevelTrend({ scores, label }: { scores: (number | null)[]; label: string }) {
+export function LevelTrend({ scores, label, goal }: { scores: (number | null)[]; label: string; /** Season goal: a dashed line from the latest dot to the flag, and a tick where the goal needs it now. */ goal?: { target: number; expected: number | null } | null }) {
   const pts = scores.flatMap((s, i) => (s == null ? [] : [{ s, i }]));
   const last = pts[pts.length - 1];
   return (
@@ -48,6 +49,13 @@ export function LevelTrend({ scores, label }: { scores: (number | null)[]; label
           <polyline points={pts.map((p) => `${levelPos(p.s)},5`).join(' ')} fill="none" stroke="var(--rink-100)" strokeWidth="2" vectorEffect="non-scaling-stroke" opacity="0.6" />
         </svg>
       )}
+      {goal && last && (
+        <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 100 10" preserveAspectRatio="none">
+          <line x1={levelPos(last.s)} y1="5" x2={levelPos(goal.target)} y2="5" stroke="var(--ink-200)" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+        </svg>
+      )}
+      {goal?.expected != null && <span aria-hidden="true" className="absolute inset-y-0 w-[3px] -translate-x-1/2 rounded-sm bg-ink-100" style={{ left: `${levelPos(goal.expected)}%` }} />}
+      {goal && <Flag className="pointer-events-none absolute -top-[5px] -translate-x-0.5" style={{ left: `${levelPos(goal.target)}%` }} />}
       {pts.map((p) => (
         <span
           key={p.i}
