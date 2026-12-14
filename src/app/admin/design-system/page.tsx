@@ -3,6 +3,9 @@ import tokens from '../../../../design-system/tokens.json';
 import { UI_REGISTRY } from '@/components/ui/registry';
 import { rowCard } from '@/components/ui/row-card';
 import { NextUpCard, nextUpDismiss } from '@/components/ui/next-up-card';
+import { ProgressScale, MarksLegend } from '@/components/progress/marks';
+import { Disclosure } from '@/components/progress/disclosure';
+import { MinutesBar } from '@/components/progress/minutes-bar';
 import { ButtonDemo, ChipDemo, SegmentedBlockDemo, SegmentedDemo, StepperDemo, TabsDemo } from './demos';
 
 export const dynamic = 'force-dynamic';
@@ -99,6 +102,27 @@ export default async function DesignSystemPage() {
             )}
             {e.name === 'Chip' && <ChipDemo />}
             {e.name === 'Stepper' && <StepperDemo />}
+            {e.name === 'Progress marks' && (
+              <div className="flex max-w-xl flex-col gap-5">
+                <MarksLegend goals />
+                <ProgressScale counts={[0, 1, 3, 2, 0]} score={3.2} noun="Skill groups" />
+                <ProgressScale counts={[0, 1, 3, 2, 0]} score={3.2} goal={{ target: 4, expected: 3.4 }} noun="Skill groups" />
+              </div>
+            )}
+            {e.name === 'Disclosure' && (
+              <div className="max-w-xl">
+                <Disclosure summary="Skill groups (3)">
+                  <p className="text-[13px] text-ink-200">Balance and stance 3.0 · Edge control 3.5 · Gliding 2.5</p>
+                </Disclosure>
+              </div>
+            )}
+            {e.name === 'MinutesBar' && (
+              <div className="flex max-w-xl flex-col gap-2">
+                <MinutesBar minutes={0} max={90} label="0 minutes" />
+                <MinutesBar minutes={35} max={90} label="35 minutes" />
+                <MinutesBar minutes={90} max={90} label="90 minutes" />
+              </div>
+            )}
             {e.name === 'NextUpCard' && (
               <div className="flex max-w-3xl flex-col gap-3">
                 <NextUpCard

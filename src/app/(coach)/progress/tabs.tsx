@@ -8,8 +8,9 @@ export type ProgressTab = 'monthly' | 'season';
  * Page tabs (decision 0072) are links, so each view has its own address. The head coach edits goals from either tab;
  * the other coaches get "See goals", which takes them to Season (hidden once they're already there).
  */
-export function ProgressTop({ active, isHead, showGoals = true }: { active: ProgressTab; isHead: boolean; showGoals?: boolean }) {
-  const edit = active === 'season' ? '/progress/season?edit=1' : '/progress?edit=1';
+export function ProgressTop({ active, isHead, showGoals = true, month }: { active: ProgressTab; isHead: boolean; showGoals?: boolean; month?: string }) {
+  // An older month keeps its month while the sheet is open, so closing it returns to the same report.
+  const edit = active === 'season' ? '/progress/season?edit=1' : `/progress?${month ? `month=${month}&` : ''}edit=1`;
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">

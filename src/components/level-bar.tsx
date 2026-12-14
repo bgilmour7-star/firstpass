@@ -4,7 +4,7 @@ import { levelPos, shade, sum } from '@/lib/progress/levelbar';
 // so a bar from one month can sit beside a bar from another. Skaters at each level, or skill groups at each level
 // when a month was scored by group. A small tick under the bar marks the average.
 
-const SLOT = [
+export const SLOT = [
   'border-border-100',
   'border-transparent bg-rink-100/12',
   'border-transparent bg-rink-100/25',
