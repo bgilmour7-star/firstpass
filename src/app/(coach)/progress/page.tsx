@@ -12,13 +12,12 @@ import { goalsView, type GoalView } from '@/lib/progress/goals-view';
 import { STATUS_WORDS } from '@/lib/progress/pace';
 import { GAP_FLAG, monthName, type AttributeReport } from '@/lib/progress/report';
 import { ratingCounts, sum } from '@/lib/progress/levelbar';
-import { LevelLegend } from '@/components/level-bar';
-import { ProgressScale, MarksLegend } from '@/components/progress/marks';
-import { Disclosure } from '@/components/progress/disclosure';
+import { ProgressScale, MarksLegend, ScaleHeader } from '@/components/progress/marks';
 import { MinutesBar } from '@/components/progress/minutes-bar';
 import { monthlyMinutes } from '@/lib/progress/drill-minutes';
 import { FOCUS_ATTRIBUTES } from '@/lib/drills/schema';
 import { teamPractices } from '@/lib/app/read';
+import { library } from '@/lib/skills/library';
 import { MonthPicker } from './month-picker';
 
 export const dynamic = 'force-dynamic';
@@ -115,8 +114,8 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
             {remind}
             <h2 className="sr-only">All seven skills</h2>
             <div className="flex flex-col gap-1">
-              <LevelLegend>{byRatings ? 'Skill groups at each level, 1 to 5' : 'Skaters at each level, 1 to 5'}</LevelLegend>
-              <MarksLegend goals={showGoals} />
+              <MarksLegend goals={showGoals} levels />
+              <ScaleHeader />
             </div>
             <ul className="flex flex-col">
               {report.attributes.map((a) => (
@@ -129,7 +128,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
                 : 'Score is the team’s average level. Each bar counts how many skaters are at each level, averaged across coaches, and the blue dot marks the average.'}
               {byRatings && state.rounds.length > 1 && report.attributes.every((a) => a.change == null) ? ' Change shows from the next month: this is the first one scored by skill group.' : ''}
             </p>
-            <Worked month={round.month} now={thisMonth} last={lastMonth} />
+            <Worked month={round.month} now={thisMonth} last={lastMonth} behind={new Set(FOCUS_ATTRIBUTES.filter((a) => { const st = goalOf.get(a)?.status; return st === 'behind' || st === 'short'; }))} />
           </>
         )
       )}
@@ -143,51 +142,117 @@ function Row({ a, youId, g, nextPlan }: { a: AttributeReport; youId: string; g: 
   const counts = rated ? ratingCounts(a.groups ?? []) : a.spread;
   const n = sum(counts);
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_88px] gap-x-4 gap-y-2 border-t border-border-100 py-4 sm:grid-cols-[160px_minmax(0,1fr)_88px] sm:items-center">
-      <span className="font-display text-base font-bold">{a.attribute}</span>
-      <span className="order-3 col-span-2 sm:order-none sm:col-span-1">
+    <li className="grid grid-cols-[minmax(0,1fr)_72px] gap-x-4 gap-y-2 border-t border-border-100 py-4 sm:grid-cols-[150px_minmax(0,1fr)_72px] sm:items-start">
+      <span className="font-display text-base font-bold sm:row-span-3 sm:pt-0.5">{a.attribute}</span>
+      <span className="order-3 col-span-2 flex min-w-0 flex-col gap-2 sm:order-none sm:col-span-1 sm:row-span-3">
         {n > 0 ? (
           <>
             <ProgressScale counts={counts} score={a.score} goal={g ? { target: g.target, expected: g.expected } : null} noun={rated ? 'Skill groups' : 'Skaters'} />
             {g && (
-              <span className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[13px]">
-                <span className={g.status === 'behind' || g.status === 'short' ? 'font-medium text-warn-text' : g.status ? 'font-medium text-good-text' : 'text-ink-200'}>{g.status ? STATUS_WORDS[g.status] : 'Not scored yet'}</span>
-                <span className="font-mono text-ink-200">Goal {g.target.toFixed(1)} by {short(g.goal.byDate)}</span>
-                {g.status === 'behind' && nextPlan && (
-                  <Link href={`/plans/${nextPlan.id}`} className="inline-flex min-h-11 items-center text-rink-100">
-                    See {nextPlan.day}’s plan
-                  </Link>
-                )}
+              <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
+                <span className={g.status === 'behind' || g.status === 'short' ? 'font-medium text-warn-text' : g.status ? 'font-medium text-good-text' : 'font-medium text-ink-200'}>{g.status ? STATUS_WORDS[g.status] : 'Not scored yet'}</span>
+                <span className="font-mono text-ink-200">Goal {g.target.toFixed(1)}</span>
               </span>
             )}
+            {g?.status === 'behind' && nextPlan && (
+              <Link href={`/plans/${nextPlan.id}`} className="inline-flex min-h-11 items-center self-start text-[13px] font-medium text-rink-100">
+                See {nextPlan.day}’s plan
+              </Link>
+            )}
             {rated && a.groups && a.groups.length > 0 && (
-              <Disclosure summary={`Skill groups (${a.groups.length})`}>
-                <ul className="flex flex-col">
-                  {a.groups.map((x) => (
-                    <li key={x.id} className="flex items-baseline justify-between gap-3 border-t border-border-100 py-2 text-[13px] first:border-t-0">
-                      <span>{x.name}</span>
-                      <b className="font-mono font-medium text-ink-100">{x.score?.toFixed(1) ?? '–'}</b>
-                    </li>
-                  ))}
-                </ul>
-              </Disclosure>
+              <span className="flex flex-wrap gap-x-3.5 text-[13px] text-ink-200">
+                {a.groups.map((x) => (
+                  <span key={x.id}>
+                    {x.name} <b className="font-mono font-medium text-ink-100">{x.score?.toFixed(1) ?? '–'}</b>
+                  </span>
+                ))}
+              </span>
             )}
           </>
         ) : (
           <span className="text-sm text-ink-200">Not scored</span>
         )}
         {a.coaches.length > 1 && (
-          <span className="mt-1.5 block font-mono text-xs text-ink-200">
+          <span className="block font-mono text-xs text-ink-200">
             {a.coaches.map((c) => `${c.userId === youId ? 'You' : c.name} ${c.average?.toFixed(1) ?? '–'}`).join(' · ')}
             {a.gap != null && a.gap >= GAP_FLAG && <span className="ml-2 font-body font-medium text-warn-text">Coaches see this differently. Worth a word.</span>}
           </span>
         )}
       </span>
-      <span className="flex flex-wrap items-baseline justify-end gap-x-2">
-        <b className="font-mono text-2xl font-medium">{a.score?.toFixed(1) ?? '–'}</b>
+      <span className="text-right sm:row-span-3">
+        <b className="block font-mono text-2xl font-medium leading-tight">{a.score?.toFixed(1) ?? '–'}</b>
         {a.change != null && <span className={`font-mono text-xs ${a.change > 0 ? 'text-good-text' : a.change < 0 ? 'text-warn-text' : 'text-ink-200'}`}>{a.change > 0 ? `+${a.change.toFixed(1)}` : a.change < 0 ? a.change.toFixed(1) : 'same'}</span>}
       </span>
     </li>
+  );
+}
+
+type Minutes = ReturnType<typeof monthlyMinutes>[number] | null;
+
+function shortMonth(key: string): string {
+  return new Date(`${key}-01T12:00:00Z`).toLocaleString('en-CA', { month: 'short', timeZone: 'UTC' });
+}
+
+function Worked({ month, now, last, behind }: { month: string; now: Minutes; last: Minutes; behind: Set<string> }) {
+  const max = Math.max(1, ...FOCUS_ATTRIBUTES.map((a) => now?.bySkill[a] ?? 0));
+  const skipped = now?.practices.reduce((n, p) => n + p.skipped.length, 0) ?? 0;
+  const key = month.slice(0, 7);
+  const lastName = last ? shortMonth(last.month) : '';
+  return (
+    <section aria-labelledby="worked" className="flex flex-col gap-3 border-t border-border-100 pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="worked" className="font-display text-[22px] font-bold leading-tight">What practices worked on</h2>
+          {now && now.drillMinutes > 0 && (
+            <p className="mt-0.5 text-[13px] text-ink-200">
+              {monthName(month)} · {now.practiceCount} {now.practiceCount === 1 ? 'practice' : 'practices'} · drill minutes for each skill group, not practice time
+            </p>
+          )}
+        </div>
+        {now && now.drillMinutes > 0 && (
+          <LinkButton href={`/progress/practices?month=${key}`} kind="secondary">
+            See the drills →
+          </LinkButton>
+        )}
+      </div>
+      {!now || now.drillMinutes === 0 ? (
+        <p className="text-sm text-ink-200">No drills counted in {monthName(month)} yet. Practices count once they’re over.</p>
+      ) : (
+        <>
+          <ul className="flex flex-col">
+            {FOCUS_ATTRIBUTES.map((a) => {
+              const m = now.bySkill[a];
+              const diff = last ? m - last.bySkill[a] : null;
+              const groups = library.topics.filter((t) => t.area === a).map((t) => ({ id: t.id, name: t.name, minutes: now.byGroup[t.id] ?? 0 })).filter((g) => g.minutes > 0).sort((x, y) => y.minutes - x.minutes);
+              const warn = behind.has(a);
+              return (
+                <li key={a} className="grid grid-cols-[minmax(0,1fr)_96px] gap-x-4 gap-y-2 border-t border-border-100 py-3.5 sm:grid-cols-[150px_minmax(0,1fr)_110px] sm:items-start">
+                  <Link href={`/progress/practices?month=${key}&skill=${encodeURIComponent(a)}`} className="inline-flex min-h-11 items-start font-display text-base font-bold sm:min-h-0">
+                    {a}
+                    <span aria-hidden="true" className="ml-1.5 text-lg font-medium leading-none text-rink-100">›</span>
+                  </Link>
+                  <span className="text-right sm:order-3">
+                    <b className="block font-mono text-xl font-medium">
+                      {m}
+                      <span className="font-body text-xs font-normal text-ink-200"> min</span>
+                    </b>
+                    {diff != null && <span className={`block font-mono text-xs ${diff < 0 ? 'text-warn-text' : 'text-ink-200'}`}>{diff === 0 ? `same as ${lastName}` : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} min vs ${lastName}`}</span>}
+                  </span>
+                  <span className="order-3 col-span-2 flex min-w-0 flex-col gap-2 sm:order-2 sm:col-span-1 sm:pt-1.5">
+                    <MinutesBar minutes={m} max={max} warn={warn} label={`${a}: ${m} drill minutes`} />
+                    {groups.length > 0 && <span className="text-[13px] leading-snug text-ink-200">{groups.map((g) => `${g.name} ${g.minutes}`).join(' · ')}</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-xs leading-relaxed text-ink-200">
+            These are drill minutes, not practice time. A drill counts toward every skill it works on, so skill minutes add up to more than the time on the ice, and drills you skipped at check-in are left out.
+            {skipped > 0 && ` ${skipped} skipped ${skipped === 1 ? 'drill is' : 'drills are'} not counted.`} Tap a skill to see only its drills, practice by practice.
+          </p>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -197,51 +262,5 @@ function Empty({ title, body }: { title: string; body: string }) {
       <h1 className="font-display text-2xl font-bold">{title}</h1>
       <p className="text-sm text-ink-200">{body}</p>
     </div>
-  );
-}
-
-const short = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
-
-function Worked({ month, now, last }: { month: string; now: ReturnType<typeof monthlyMinutes>[number] | null; last: ReturnType<typeof monthlyMinutes>[number] | null }) {
-  const max = Math.max(1, ...FOCUS_ATTRIBUTES.map((a) => now?.bySkill[a] ?? 0), ...FOCUS_ATTRIBUTES.map((a) => last?.bySkill[a] ?? 0));
-  const skipped = now?.practices.reduce((n, p) => n + p.skipped.length, 0) ?? 0;
-  return (
-    <section aria-labelledby="worked" className="flex flex-col gap-3 border-t border-border-100 pt-6">
-      <h2 id="worked" className="font-display text-lg font-bold">What practices worked on</h2>
-      {!now || now.drillMinutes === 0 ? (
-        <p className="text-sm text-ink-200">No drills counted in {monthName(month)} yet. Practices count once they’re over.</p>
-      ) : (
-        <>
-          <p className="text-sm text-ink-200">
-            {now.practiceCount} {now.practiceCount === 1 ? 'practice' : 'practices'} · <span className="font-mono">{now.drillMinutes}</span> drill minutes
-          </p>
-          <ul className="flex flex-col">
-            {FOCUS_ATTRIBUTES.map((a) => {
-              const m = now.bySkill[a];
-              const diff = last ? m - last.bySkill[a] : null;
-              return (
-                <li key={a} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-t border-border-100 py-3 sm:grid-cols-[160px_minmax(0,1fr)_120px]">
-                  <span className="font-display text-base font-bold">{a}</span>
-                  <span className="text-right font-mono text-sm sm:order-3">
-                    {m} min
-                    {diff != null && diff !== 0 && <span className={`ml-2 text-xs ${diff > 0 ? 'text-good-text' : 'text-warn-text'}`}>{diff > 0 ? `+${diff}` : diff} vs last month</span>}
-                  </span>
-                  <span className="col-span-2 sm:col-span-1 sm:order-2">
-                    <MinutesBar minutes={m} max={max} label={`${a}: ${m} drill minutes`} />
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="text-xs text-ink-200">
-            These are drill minutes, not practice time: a drill counts in full for every skill group it works on, so the skills add up to more than the time on the ice.
-            {skipped > 0 && ` ${skipped} ${skipped === 1 ? 'drill' : 'drills'} skipped at check-in ${skipped === 1 ? 'is' : 'are'} left out.`}
-          </p>
-          <Link href={`/progress/practices?month=${month.slice(0, 7)}`} className="inline-flex min-h-11 items-center self-start text-sm font-medium text-rink-100">
-            See the drills behind these minutes ›
-          </Link>
-        </>
-      )}
-    </section>
   );
 }

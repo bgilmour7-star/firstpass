@@ -51,7 +51,7 @@ export const UI_REGISTRY: UiEntry[] = [
   {
     name: 'Progress marks',
     file: 'src/components/progress/marks.tsx',
-    use: 'The five-slot scale for a skill on Progress, with one meaning per mark everywhere: blue dot is the team average now, black tick is where the goal needs it now, flag is the season goal. One legend above the list (MarksLegend).',
+    use: 'The five-slot scale for a skill on Progress, with one meaning per mark everywhere: blue dot is the team average now, black tick is where the goal needs it now, flag is the season goal. Tiles carry the counts and the marks sit on them, as in the Progress report canvas. One legend (MarksLegend) and a 1 to 5 header (ScaleHeader) above the list.',
     states: ['average only', 'with a season goal', 'goal reached or past its date (no tick)'],
   },
   {
