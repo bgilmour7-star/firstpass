@@ -152,7 +152,7 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
           </section>
         )}
 
-        {columns.length > 0 && (
+        {columns.some((c) => c.values) && (
           <section aria-labelledby="fw" className="flex flex-col gap-2">
             <Heading id="fw" title="What practices worked on" note="Drill minutes by skill, each month" />
             <MinutesGrid rows={[...FOCUS_ATTRIBUTES]} columns={columns} caption="Drill minutes by skill and month. Scroll sideways for earlier months." />

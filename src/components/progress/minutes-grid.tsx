@@ -42,7 +42,7 @@ export function MinutesGrid({ rows, columns, caption }: { rows: string[]; column
                 return (
                   <td key={c.key} className="relative h-11 border-t border-border-100 text-center font-mono">
                     {v == null ? (
-                      <span className="text-ink-200" aria-label="no practices counted">
+                      <span className="text-ink-200" role="img" aria-label="no practices counted">
                         —
                       </span>
                     ) : (
