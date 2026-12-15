@@ -1,10 +1,12 @@
 name: CI
 
 # Required checks for every PR and for main. Branch protection (a ruleset) requires the
-# job names below: check, build, migrations. See docs/ci.md.
+# job names below: check, build, migrations, migration-guard (the last one only runs on pull requests). See docs/ci.md.
 
 on:
   pull_request:
+    # labeled/unlabeled so adding `destructive-ok` re-runs the migration guard.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -43,6 +45,26 @@ jobs:
       - run: npm ci --no-audit --no-fund
       # Same command as vercel.json. No Supabase variables: the app builds in local mode.
       - run: rm -rf .next && npx next build
+
+  migration-guard:
+    name: migration-guard
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Block destructive migrations unless labelled
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          DESTRUCTIVE_OK: ${{ contains(github.event.pull_request.labels.*.name, 'destructive-ok') }}
+        run: npx tsx scripts/ci/migration-guard.ts
 
   migrations:
     name: migrations

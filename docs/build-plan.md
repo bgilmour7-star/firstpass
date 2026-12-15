@@ -327,7 +327,7 @@ Two tabs, goals on each skill row, drill minutes by skill and skill group, a pra
 
 ## Milestone 19 — Safer pipeline: CI, staging, backups (plan: "Firstpass CI-CD, staging and backups plan" in the Practice Plan project, 2026-12-15)
 - [x] **19.1 CI workflow (#296):** `check`, `build` and `migrations` jobs on every PR and push to main (`docs/ci.md`).
-- [ ] **19.2 Migration guard and revoke anon on `open_drill_requests` (#297).**
+- [x] **19.2 Migration guard and revoke anon on `open_drill_requests` (#297).** **Brett: nothing; Claude runs `supabase/migrations/20261218000000_revoke_anon_open_drill_requests.sql` after merge.**
 - [ ] **19.3 Dependabot, CodeQL and the "matches the approved board" line in the PR template (#298).**
 
 ## Later
