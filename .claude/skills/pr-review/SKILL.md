@@ -147,7 +147,9 @@ Screenshot each changed screen with Playwright at 1440×900 and 390×844, and op
 Read. Playwright and Chromium are installed globally, not in the repo, so require them by path:
 `require('/home/claude/.npm-global/lib/node_modules/playwright')` (if that moved:
 `npm root -g`). Write the script in the scratchpad, not the repo. Try the main path and one edge: empty state,
-a long name, Escape and back for drawers, keyboard focus. Stop the server when done. Say what you
+a long name, Escape and back for drawers, keyboard focus. If the screen has a design board, put the
+built page beside it (desktop and phone) and name any difference left; "looks right" without the board
+is not a comparison. Stop the server when done. Say what you
 looked at; a screen you didn't see is "not checked", not "fine".
 
 ## 6. Post the verdict

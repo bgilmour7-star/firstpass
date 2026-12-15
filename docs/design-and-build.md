@@ -47,6 +47,7 @@ decision record, in the same PR.
 - Tokens only? Touch targets 44px? Both themes? `loading.tsx`?
 - Is the decision record updated if a one-way choice was made?
 - Does the PR body have a "Design system" section (what it added, registry entries, `ui:audit` before and after, Admin → Design system screenshots in both themes)? Is anything on the screen drawn by hand that the system already has (a mark, a bar, a tag)?
+- If a design board exists for the screen (the Progress canvas, say), did you put a screenshot of the built page beside the board at 1440 and 390 and fix every difference, or list the ones kept on purpose?
 - Does the PR body match the diff, with the SQL if there is any?
 
 ## 7. Adding to the design system
