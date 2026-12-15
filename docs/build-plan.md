@@ -319,10 +319,11 @@ Two tabs, goals on each skill row, drill minutes by skill and skill group, a pra
 - [x] PR 1 (#263): decision 0076, skill colour tokens (light and dark), build-plan milestone.
 - [x] PR 2 (#264): `src/lib/progress/drill-minutes.ts` and tests. No UI.
 - [x] PR 3 (#265): Monthly and Season tabs, "Progress" title row with page-level Edit goals, `/progress/goals` redirects, Tabs registry text.
-- [x] PR 4 (#266): Monthly report: goals on each skill row (marks, one legend), Skill groups disclosure, What practices worked on.
-- [x] PR 5 (#267): Season tab: drill-minute chart by month and skill, sideways scroll on phones.
+- [x] PR 4 (#266): Monthly report: goals on each skill row (marks, one legend), skill groups listed out (the disclosure was dropped, #284), What practices worked on.
+- [x] PR 5 (#267): Season tab: drill-minute chart by month and skill (since replaced by the board's skill list and minutes grid, #287).
 - [x] PR 6 (#268): practices page, filtered view, removable Chip, status tag.
 - [x] PR 7 (#269): skipped-drill flag and Worked on chips on the finished plan.
+- [x] Board pass (#282 seed, #284 Monthly, #285 practices, #287 Season, #289 finished plan and lighter skill colours, #291 Monthly mobile): built pages compared side by side with the canvas boards at 1440 and 390. Skill groups stay listed out with no expander and no goal date (Brett, 2026-12-14). Season has no note blocks. `npm run seed:progress` makes the local data.
 
 ## Later
 Stripe billing (second team) #130, parent feedback #131, association admin #132, progression chains across weeks #133, TeamSnap/SportNinja APIs #134.
