@@ -1,12 +1,17 @@
 # CI
 
-`.github/workflows/ci.yml` runs on every pull request and on every push to main. Three jobs, and the ruleset (when on) requires all three by name:
+`.github/workflows/ci.yml` runs on every pull request and on every push to main. Four jobs, and the ruleset (when on) requires them by name (`migration-guard` runs on pull requests only):
 
 | Job | What it runs | Fails when |
 |---|---|---|
 | `check` | `npm run check`: typecheck, lint, tests, `ui:audit --check`, `drills validate` | any of those fails |
 | `build` | `rm -rf .next && next build`, with no Supabase variables (local mode) | the production build breaks |
 | `migrations` | `scripts/ci/replay-migrations.sh` on Supabase's Postgres 17 image | a migration does not apply from an empty database, or a migration this PR adds or changes is not safe to run twice |
+| `migration-guard` | `scripts/ci/migration-guard.ts` on the migrations the PR adds or changes | a migration drops a table, column, schema or type, truncates, deletes rows, changes a column type, edits or deletes an existing migration file, or runs dynamic SQL (`execute`), and the PR has no `destructive-ok` label |
+
+## Destructive migrations
+
+Add the `destructive-ok` label to the PR when losing data is the point (say what is lost and why that is fine in the PR), then the guard passes and says what it allowed. Allowed without the label: `drop policy/trigger/function/view/index`, `create or replace`, adding columns and tables, dropping a constraint, default or not-null. Statements inside `create function` bodies and `cron.schedule` bodies are not checked: they are code that runs later. Anything else that runs now is checked, including `do` blocks; `execute` there fails because the guard cannot read dynamic SQL. Not caught: calling a function you created in the same migration that deletes or drops, `update ... set col = null`, and anything a person does by hand in the dashboard. The label is a person's decision, and anyone with write access to the repo can add it, so the PR description is where the reason goes. Rules live in `scripts/ci/migration-guard-lib.ts`, with tests.
 
 ## Migration replay
 
