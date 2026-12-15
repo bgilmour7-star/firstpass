@@ -27,6 +27,13 @@ describe('migration guard', () => {
     'alter table public.x alter column "my col" type int;',
     "select '--'; drop table public.x;",
     "select 'it''s'; drop table public.x;",
+    "do $$ begin execute'drop table t'; end $$;",
+    "do $$ begin execute('drop table t'); end $$;",
+    "select E'\\''; drop table x; select 'a';",
+    'merge into t using s on t.id = s.id when matched then delete;',
+    'drop foreign table public.f;',
+    'drop owned by some_role;',
+    'drop database x;',
     'drop materialized view public.v;',
     'drop sequence public.s;',
     'create function f() returns void language sql as $a$ select 1 $a$; delete from public.x;',
@@ -50,6 +57,11 @@ describe('migration guard', () => {
     'create or replace function f() returns void language plpgsql as $f$ begin execute \'select 1\'; end $f$;',
     'do $$ begin if not exists (select 1) then create table public.x (id int); end if; end $$;',
     'revoke execute on function public.f(uuid) from public, anon;',
+    'revoke truncate on public.x from anon;',
+    'grant truncate on public.x to authenticated;',
+    'create table public.x (execute_at timestamptz);',
+    'create trigger t after insert on public.x for each row execute function public.f();',
+    "select E'it\\'s fine'; select 1;",
   ])('allows %s', (sql) => expect(bad(sql)).toBe(false));
 
   it('reports the statement', () => {

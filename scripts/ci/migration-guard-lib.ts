@@ -27,9 +27,12 @@ function clean(sql: string): string {
       i = end === -1 ? n : end + 2;
       out += ' ';
     } else if (c === "'") {
+      // E'...' strings treat backslash as an escape (E'\'' is one quote, not the end).
+      const escapes = /[eE]/.test(sql[i - 1] ?? '') && !/[A-Za-z0-9_]/.test(sql[i - 2] ?? ' ');
       i++;
       while (i < n) {
-        if (sql[i] === "'" && sql[i + 1] === "'") i += 2;
+        if (escapes && sql[i] === '\\') i += 2;
+        else if (sql[i] === "'" && sql[i + 1] === "'") i += 2;
         else if (sql[i] === "'") { i++; break; } else i++;
       }
       out += "''";
@@ -64,11 +67,13 @@ const ALWAYS: [RegExp, string][] = [
   [/\bdrop\s+table\b/, 'drops a table'],
   [/\bdrop\s+schema\b/, 'drops a schema'],
   [/\bdrop\s+type\b/, 'drops a type'],
+  [/\bdrop\s+(foreign\s+table|owned|database)\b/, 'drops a foreign table, owned objects or a database'],
+  [/\bwhen\s+(not\s+)?matched\b.*\bthen\s+delete\b/, 'merge deletes rows'],
   [/\bdrop\s+extension\b/, 'drops an extension'],
   [/\bdrop\s+(materialized\s+view|sequence|domain)\b/, 'drops a materialized view, sequence or domain'],
   [/\btruncate\b/, 'truncates a table'],
   [/\bdelete\s+from\b/, 'deletes rows'],
-  [/\bexecute\s+(?!on\b|function\b|procedure\b)/, 'runs dynamic SQL (execute), which this guard cannot read'],
+  [/\bexecute(?![a-z0-9_])(?!\s+(on|function|procedure)\b)/, 'runs dynamic SQL (execute), which this guard cannot read'],
 ];
 
 /** Each finding is a short description plus the statement it came from. */
@@ -76,7 +81,7 @@ export function findDestructive(sql: string): string[] {
   const found: string[] = [];
   for (const raw of clean(sql).split(';')) {
     const stmt = raw.trim();
-    if (!stmt) continue;
+    if (!stmt || /^(grant|revoke)\b/.test(stmt)) continue; // privileges, e.g. `revoke truncate`
     const shown = stmt.length > 110 ? `${stmt.slice(0, 107)}...` : stmt;
     for (const [re, why] of ALWAYS) if (re.test(stmt)) found.push(`${why}: ${shown}`);
     if (/\balter\s+table\b/.test(stmt)) {
