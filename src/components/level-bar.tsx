@@ -55,7 +55,7 @@ export function LevelTrend({ scores, label, goal }: { scores: (number | null)[];
         </svg>
       )}
       {goal?.expected != null && <span aria-hidden="true" className="absolute inset-y-0 w-[3px] -translate-x-1/2 rounded-sm bg-ink-100" style={{ left: `${levelPos(goal.expected)}%` }} />}
-      {goal && <Flag className="pointer-events-none absolute -top-[5px] -translate-x-0.5" style={{ left: `${levelPos(goal.target)}%` }} />}
+      {goal && <Flag className="pointer-events-none absolute top-1/2 -translate-x-0.5 -translate-y-1/2" style={{ left: `${levelPos(goal.target)}%` }} />}
       {pts.map((p) => (
         <span
           key={p.i}
