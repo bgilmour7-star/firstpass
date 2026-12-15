@@ -325,5 +325,10 @@ Two tabs, goals on each skill row, drill minutes by skill and skill group, a pra
 - [x] PR 7 (#269): skipped-drill flag and Worked on chips on the finished plan.
 - [x] Board pass (#282 seed, #284 Monthly, #285 practices, #287 Season, #289 finished plan and lighter skill colours, #291 Monthly mobile): built pages compared side by side with the canvas boards at 1440 and 390. Skill groups stay listed out with no expander and no goal date (Brett, 2026-12-14). Season has no note blocks. `npm run seed:progress` makes the local data.
 
+## Milestone 19 — Safer pipeline: CI, staging, backups (plan: "Firstpass CI-CD, staging and backups plan" in the Practice Plan project, 2026-12-15)
+- [x] **19.1 CI workflow (#296):** `check`, `build` and `migrations` jobs on every PR and push to main (`docs/ci.md`).
+- [ ] **19.2 Migration guard and revoke anon on `open_drill_requests` (#297).**
+- [ ] **19.3 Dependabot, CodeQL and the "matches the approved board" line in the PR template (#298).**
+
 ## Later
 Stripe billing (second team) #130, parent feedback #131, association admin #132, progression chains across weeks #133, TeamSnap/SportNinja APIs #134.

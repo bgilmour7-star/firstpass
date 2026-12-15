@@ -1,0 +1,74 @@
+name: CI
+
+# Required checks for every PR and for main. Branch protection (a ruleset) requires the
+# job names below: check, build, migrations. See docs/ci.md.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Only superseded PR runs are cancelled. Runs on main are never cancelled by a running one (GitHub may still skip a queued run when several pushes land together).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Same command as vercel.json. No Supabase variables: the app builds in local mode.
+      - run: rm -rf .next && npx next build
+
+  migrations:
+    name: migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        # Supabase's own image: has the auth and storage schemas, the anon/authenticated
+        # roles, pg_cron, pg_net and pgcrypto that our migrations rely on.
+        image: supabase/postgres:17.12.0.008
+        env:
+          POSTGRES_PASSWORD: ci-throwaway
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -h localhost"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql://postgres:ci-throwaway@localhost:5432/postgres
+      ADMIN_DATABASE_URL: postgresql://supabase_admin:ci-throwaway@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Replay all migrations, then re-run the new ones
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: scripts/ci/replay-migrations.sh
