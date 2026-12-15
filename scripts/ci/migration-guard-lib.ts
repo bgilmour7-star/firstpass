@@ -1,23 +1,63 @@
 // Finds statements in a migration that destroy data or change a column's type. Used by the
 // migration guard in CI (scripts/ci/migration-guard.ts, docs/ci.md). Pure text, no database.
+//
+// A small lexer walks the SQL once so comments, string literals, quoted identifiers and
+// dollar-quoted bodies are handled the way Postgres reads them, then the cleaned text is
+// split into statements and checked.
 
-/** Replace the body of function-like dollar-quoted blocks (create function, cron.schedule) with
- *  nothing: code that runs later is not a change to data now. `do` blocks are kept, they run now. */
-function stripFunctionBodies(sql: string): string {
-  return sql.replace(/\$([a-z_]*)\$[\s\S]*?\$\1\$/gi, (match, _tag, offset: number) => {
-    const before = sql.slice(0, offset);
-    const stmt = before.slice(before.lastIndexOf(';') + 1);
-    return /create\s+(or\s+replace\s+)?(function|procedure)\b|cron\.schedule\s*\(/i.test(stmt) ? ' ' : match;
-  });
-}
+const FUNCTION_START = /create\s+(or\s+replace\s+)?(function|procedure)\b|cron\.schedule\s*\(/;
 
+/** Cleaned, lowercased SQL: comments gone, strings blanked to '', "quoted ids" to q, and the
+ *  bodies of functions and cron jobs (code that runs later) removed. `do` blocks and any other
+ *  dollar-quoted block run now, so their text is kept and checked as if it were top level. */
 function clean(sql: string): string {
-  return stripFunctionBodies(sql)
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .replace(/--[^\n]*/g, ' ')
-    .replace(/'(?:[^']|'')*'/g, "''")
-    .replace(/\s+/g, ' ')
-    .toLowerCase();
+  let out = '';
+  let i = 0;
+  const n = sql.length;
+  const stmtSoFar = () => out.slice(out.lastIndexOf(';') + 1);
+  while (i < n) {
+    const c = sql[i];
+    const two = sql.slice(i, i + 2);
+    if (two === '--') {
+      const end = sql.indexOf('\n', i);
+      i = end === -1 ? n : end;
+      out += ' ';
+    } else if (two === '/*') {
+      const end = sql.indexOf('*/', i + 2);
+      i = end === -1 ? n : end + 2;
+      out += ' ';
+    } else if (c === "'") {
+      i++;
+      while (i < n) {
+        if (sql[i] === "'" && sql[i + 1] === "'") i += 2;
+        else if (sql[i] === "'") { i++; break; } else i++;
+      }
+      out += "''";
+    } else if (c === '"') {
+      i++;
+      while (i < n) {
+        if (sql[i] === '"' && sql[i + 1] === '"') i += 2;
+        else if (sql[i] === '"') { i++; break; } else i++;
+      }
+      out += 'q';
+    } else if (c === '$') {
+      const m = /^\$([A-Za-z_][A-Za-z0-9_]*)?\$/.exec(sql.slice(i));
+      if (!m) { out += c; i++; continue; }
+      const tag = m[0];
+      if (FUNCTION_START.test(stmtSoFar().toLowerCase())) {
+        const end = sql.indexOf(tag, i + tag.length);
+        i = end === -1 ? n : end + tag.length;
+        out += ' ';
+      } else {
+        i += tag.length; // a block that runs now (do ...): keep lexing its contents
+        out += ' ; ';
+      }
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out.replace(/\s+/g, ' ').toLowerCase();
 }
 
 const ALWAYS: [RegExp, string][] = [
@@ -25,8 +65,10 @@ const ALWAYS: [RegExp, string][] = [
   [/\bdrop\s+schema\b/, 'drops a schema'],
   [/\bdrop\s+type\b/, 'drops a type'],
   [/\bdrop\s+extension\b/, 'drops an extension'],
+  [/\bdrop\s+(materialized\s+view|sequence|domain)\b/, 'drops a materialized view, sequence or domain'],
   [/\btruncate\b/, 'truncates a table'],
   [/\bdelete\s+from\b/, 'deletes rows'],
+  [/\bexecute\s+(?!on\b|function\b|procedure\b)/, 'runs dynamic SQL (execute), which this guard cannot read'],
 ];
 
 /** Each finding is a short description plus the statement it came from. */
@@ -37,7 +79,7 @@ export function findDestructive(sql: string): string[] {
     if (!stmt) continue;
     const shown = stmt.length > 110 ? `${stmt.slice(0, 107)}...` : stmt;
     for (const [re, why] of ALWAYS) if (re.test(stmt)) found.push(`${why}: ${shown}`);
-    if (/^alter\s+table\b/.test(stmt)) {
+    if (/\balter\s+table\b/.test(stmt)) {
       // `drop column x`, `drop x` and `drop column if exists x` all lose data. Dropping a
       // constraint, default or not-null does not.
       if (/\bdrop\s+(?!constraint\b|default\b|not\s+null\b|identity\b|expression\b)/.test(stmt)) {

@@ -1,6 +1,6 @@
 // CI guard for migrations. Fails a PR that adds or edits a migration which drops a table,
-// column, schema or type, truncates, deletes rows, changes a column type, or edits a migration
-// that already exists, unless the PR carries the `destructive-ok` label.
+// column, schema or type, truncates, deletes rows, changes a column type, edits or deletes a
+// migration that already exists, or runs dynamic SQL (execute), unless the PR carries the `destructive-ok` label.
 // Usage: BASE_SHA=<sha> [DESTRUCTIVE_OK=true] npx tsx scripts/ci/migration-guard.ts
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ if (!base || /^0+$/.test(base)) {
 
 const out = execFileSync(
   'git',
-  ['diff', '--name-status', '--no-renames', '--diff-filter=AM', `${base}...HEAD`, '--', 'supabase/migrations/*.sql'],
+  ['diff', '--name-status', '--no-renames', '--diff-filter=ADM', `${base}...HEAD`, '--', 'supabase/migrations/*.sql'],
   { encoding: 'utf8' },
 );
 const changes = out.split('\n').filter(Boolean).map((l) => l.split('\t') as [string, string]);
@@ -26,6 +26,10 @@ if (changes.length === 0) {
 
 const problems: string[] = [];
 for (const [status, file] of changes) {
+  if (status === 'D') {
+    problems.push(`${file}: deletes a migration file (history is never rewritten)`);
+    continue;
+  }
   if (status === 'M') problems.push(`${file}: edits a migration that already exists (migrations are never edited once applied; add a new one)`);
   for (const f of findDestructive(readFileSync(file, 'utf8'))) problems.push(`${file}: ${f}`);
 }

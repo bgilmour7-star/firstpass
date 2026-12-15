@@ -18,6 +18,18 @@ describe('migration guard', () => {
     'alter table public.x alter column y type bigint;',
     'alter table public.x alter column y set data type text;',
     "do $$ begin delete from public.x; end $$;",
+    '-- create function\ndo $$ begin delete from public.x; end $$;',
+    '/* create or replace function */ do $$ begin delete from public.x; end $$;',
+    "do $$ begin execute 'drop table public.x'; end $$;",
+    "do $$ begin execute format('truncate %I', 'x'); end $$;",
+    'do $$ begin alter table public.x drop column y; end $$;',
+    'do $$ begin alter table public.x alter column y type int; end $$;',
+    'alter table public.x alter column "my col" type int;',
+    "select '--'; drop table public.x;",
+    "select 'it''s'; drop table public.x;",
+    'drop materialized view public.v;',
+    'drop sequence public.s;',
+    'create function f() returns void language sql as $a$ select 1 $a$; delete from public.x;',
   ])('flags %s', (sql) => expect(bad(sql)).toBe(true));
 
   it.each([
@@ -34,6 +46,9 @@ describe('migration guard', () => {
     "select cron.schedule('job', '0 * * * *', $$ delete from public.x where a < now() $$);",
     '-- drop table public.x;\nselect 1;',
     "comment on table public.x is 'we used to drop table y';",
+    "comment on table public.x is 'it''s -- not a comment; drop table y';",
+    'create or replace function f() returns void language plpgsql as $f$ begin execute \'select 1\'; end $f$;',
+    'do $$ begin if not exists (select 1) then create table public.x (id int); end if; end $$;',
     'revoke execute on function public.f(uuid) from public, anon;',
   ])('allows %s', (sql) => expect(bad(sql)).toBe(false));
 
@@ -41,11 +56,9 @@ describe('migration guard', () => {
     expect(findDestructive('drop table public.x;')[0]).toContain('drops a table');
   });
 
-  it('knows the existing migrations are not all clean (they predate the guard)', () => {
+  it('passes every migration already in the repo (they are all additive)', () => {
     const dir = 'supabase/migrations';
     const flagged = readdirSync(dir).filter((f) => f.endsWith('.sql') && bad(readFileSync(`${dir}/${f}`, 'utf8')));
-    // Documents what the guard would have flagged. Not an assertion on the list itself.
-    expect(Array.isArray(flagged)).toBe(true);
-    console.log(`existing migrations the guard would flag: ${flagged.length}`, flagged);
+    expect(flagged).toEqual([]);
   });
 });
