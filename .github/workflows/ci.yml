@@ -65,5 +65,9 @@ jobs:
       ADMIN_DATABASE_URL: postgresql://supabase_admin:ci-throwaway@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
-      - name: Replay migrations twice
-        run: scripts/ci/replay-migrations.sh 2
+        with:
+          fetch-depth: 0
+      - name: Replay all migrations, then re-run the new ones
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: scripts/ci/replay-migrations.sh
