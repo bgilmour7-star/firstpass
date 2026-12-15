@@ -62,6 +62,7 @@ jobs:
           --health-retries 30
     env:
       DATABASE_URL: postgresql://postgres:ci-throwaway@localhost:5432/postgres
+      ADMIN_DATABASE_URL: postgresql://supabase_admin:ci-throwaway@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - name: Replay migrations twice
