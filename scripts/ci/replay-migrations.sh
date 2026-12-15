@@ -6,6 +6,7 @@ set -euo pipefail
 : "${DATABASE_URL:?set DATABASE_URL to the throwaway database}"
 passes="${1:-2}"
 cd "$(dirname "$0")/../.."
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f scripts/ci/bootstrap-auth.sql
 files=(supabase/migrations/*.sql)
 echo "Replaying ${#files[@]} migrations, $passes passes"
 for pass in $(seq 1 "$passes"); do
