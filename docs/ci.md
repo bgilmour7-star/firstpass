@@ -13,7 +13,7 @@
 - Every file in `supabase/migrations/` is applied in name order to a throwaway database. This is also what builds a new staging project.
 - Only migrations a PR adds or changes are applied a second time. Older ones predate the "safe to run twice" rule and are never edited once applied (CLAUDE.md), so they are not held to it.
 - The Supabase image has bare `auth` and `storage` schemas. `scripts/ci/bootstrap-auth.sql` adds the columns and tables our migrations read. If a new migration uses another Supabase-owned table or column, add it there.
-- No real data and no real project is involved.
+- No real data and no real project is involved. The script refuses to run against any host but localhost.
 
 ## Run it yourself
 
