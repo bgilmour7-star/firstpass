@@ -204,7 +204,7 @@ function Worked({ month, now, last, behind }: { month: string; now: Minutes; las
   const lastName = last ? shortMonth(last.month) : '';
   return (
     <section aria-labelledby="worked" className="flex flex-col gap-3 border-t border-border-100 pt-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 id="worked" className="font-display text-[22px] font-bold leading-tight">What practices worked on</h2>
           {now && now.drillMinutes > 0 && (
@@ -214,8 +214,8 @@ function Worked({ month, now, last, behind }: { month: string; now: Minutes; las
           )}
         </div>
         {now && now.drillMinutes > 0 && (
-          <LinkButton href={`/progress/practices?month=${key}`} kind="secondary">
-            See the drills →
+          <LinkButton href={`/progress/practices?month=${key}`} kind="secondary" className="w-full sm:w-auto">
+            See the drills behind these minutes →
           </LinkButton>
         )}
       </div>
@@ -230,7 +230,7 @@ function Worked({ month, now, last, behind }: { month: string; now: Minutes; las
               const groups = library.topics.filter((t) => t.area === a).map((t) => ({ id: t.id, name: t.name, minutes: now.byGroup[t.id] ?? 0 })).filter((g) => g.minutes > 0).sort((x, y) => y.minutes - x.minutes);
               const warn = behind.has(a);
               return (
-                <li key={a} className="grid grid-cols-[minmax(0,1fr)_96px] gap-x-4 gap-y-2 border-t border-border-100 py-3.5 sm:grid-cols-[150px_minmax(0,1fr)_110px] sm:items-start">
+                <li key={a} className="grid grid-cols-[minmax(0,1fr)_130px] gap-x-4 gap-y-2 border-t border-border-100 py-3.5 sm:grid-cols-[150px_minmax(0,1fr)_110px] sm:items-start">
                   <Link href={`/progress/practices?month=${key}&skill=${encodeURIComponent(a)}`} className="inline-flex min-h-11 items-start font-display text-base font-bold sm:min-h-0">
                     {a}
                     <span aria-hidden="true" className="ml-1.5 text-lg font-medium leading-none text-rink-100">›</span>
