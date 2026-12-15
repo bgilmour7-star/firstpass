@@ -24,7 +24,7 @@ export function ProgressScale({ counts, score, goal, noun }: { counts: readonly 
       <span aria-hidden="true" className="pointer-events-none absolute inset-0">
         {goal?.expected != null && <span className="absolute inset-y-0 w-[3px] -translate-x-1/2 rounded-sm bg-ink-100" style={{ left: `${levelPos(goal.expected)}%` }} />}
         {score != null && <span className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rink-100 ring-2 ring-surface-100" style={{ left: `${levelPos(score)}%` }} />}
-        {goal && <Flag className="absolute -top-[5px] -translate-x-0.5" style={{ left: `${levelPos(goal.target)}%` }} />}
+        {goal && <Flag className="absolute top-1/2 -translate-x-0.5 -translate-y-1/2" style={{ left: `${levelPos(goal.target)}%` }} />}
       </span>
     </span>
   );
