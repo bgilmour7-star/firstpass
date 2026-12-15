@@ -23,3 +23,8 @@ Add the `destructive-ok` label to the PR when losing data is the point (say what
 ## Run it yourself
 
 `npm run check` and `npx next build` are the same commands CI runs. The replay needs Docker and a Supabase Postgres image; use CI for it.
+
+## Dependencies and code scanning
+
+- `.github/dependabot.yml`: weekly on Monday morning (Vancouver), npm minor and patch updates in one grouped PR, GitHub Actions updates in another, at most three open. Security updates arrive on their own as soon as an advisory exists. A Dependabot PR gets the same `check`, `build` and `migrations` jobs; merge it only when they are green.
+- `.github/workflows/codeql.yml`: GitHub code scanning for the app code and the workflows, on every PR, on main and weekly. Alerts show on the PR and under Security → Code scanning. It does not block a merge unless the ruleset is told to.
