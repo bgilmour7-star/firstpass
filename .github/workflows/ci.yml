@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Only superseded PR runs are cancelled; every push to main keeps its own run.
+  # Only superseded PR runs are cancelled. Runs on main are never cancelled by a running one (GitHub may still skip a queued run when several pushes land together).
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
