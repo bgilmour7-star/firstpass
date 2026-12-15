@@ -6,7 +6,7 @@ import Link from 'next/link';
  */
 export function Tabs({ label, tabs, current, className = '' }: { label: string; tabs: readonly { id: string; href: string; label: string; count?: number }[]; current: string; className?: string }) {
   return (
-    <nav aria-label={label} className={`flex gap-5 overflow-x-auto border-b border-border-100 text-sm ${className}`.trim()}>
+    <nav aria-label={label} className={`flex gap-5 overflow-x-auto overflow-y-hidden border-b border-border-100 pb-px text-sm ${className}`.trim()}>
       {tabs.map((t) => {
         const on = t.id === current;
         return (

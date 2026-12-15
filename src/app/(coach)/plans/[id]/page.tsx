@@ -88,11 +88,13 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const mine = checkins.some((c) => c.practiceId === practice.id && c.userId === coach.id);
   const skippedHere = practiceOver(practice) && !mine && skips.has(practice.id);
   // A finished plan says what happened (decision 0076): drills the coaches skipped at check-in, and the skills it worked on.
-  let ranOver: { skipped: string[]; worked: Attribute[]; month: string } | undefined;
+  let ranOver: { skipped: string[]; worked: { skill: Attribute; minutes: number }[]; month: string; planned: number; done: number; checkedIn: boolean } | undefined;
   if (practiceOver(practice)) {
     const skipped = effectiveSkips(checkins.filter((c) => c.practiceId === practice.id)).map((k) => k.blockId);
     const minutes = practiceMinutes(practice, byId, new Set(skipped), team.groups.filter((g) => !g.off).length || 3);
-    ranOver = { skipped, worked: FOCUS_ATTRIBUTES.filter((a) => minutes.bySkill[a] > 0), month: practice.date.slice(0, 7) };
+    const planned = practice.blocks.reduce((n, b) => n + b.minutes, 0);
+    const skippedMin = practice.blocks.filter((b) => skipped.includes(b.id)).reduce((n, b) => n + b.minutes, 0);
+    ranOver = { skipped, worked: FOCUS_ATTRIBUTES.filter((a) => minutes.bySkill[a] > 0).map((a) => ({ skill: a, minutes: minutes.bySkill[a] })), month: practice.date.slice(0, 7), planned, done: planned - skippedMin, checkedIn: checkins.some((c) => c.practiceId === practice.id) };
   }
   const nudge = prev && recentEnough && !checkedIn ? <CheckinNudge practiceId={prev.id} day={new Date(`${prev.date}T12:00:00`).toLocaleDateString('en-CA', { weekday: 'long' })} /> : null;
   return (

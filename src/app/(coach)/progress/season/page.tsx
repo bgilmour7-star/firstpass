@@ -19,8 +19,6 @@ import { FOCUS_ATTRIBUTES } from '@/lib/drills/schema';
 
 export const dynamic = 'force-dynamic';
 
-const FULL = 3;
-
 // Progress over the season (decision 0030, part D): every report this coach has scored, side by side.
 export default async function SeasonPage({ searchParams }: { searchParams: Promise<{ edit?: string; skill?: string }> }) {
   const { edit, skill } = await searchParams;
@@ -69,8 +67,6 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
   const earlier = s.months.length > 1 ? `${s.months[0].label} to ${s.months[s.months.length - 2].label}` : null;
   const skippedAll = mins.reduce((c, m) => c + m.practices.reduce((x, p) => x + p.skipped.length, 0), 0);
   const cols = `minmax(110px,150px) repeat(${Math.max(n, 1)},minmax(44px,1fr))`;
-  // Scoring switched from skaters to skill groups part way through: say so, since the two aren't strictly like for like.
-  const switched = s.months.some((m) => m.method === 'skaters') ? s.months.find((m, i) => m.method === 'groups' && s.months.slice(0, i).some((p) => p.method === 'skaters')) : undefined;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-10">
@@ -81,11 +77,6 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
           {n > 0 && (
             <p className="text-[13px] text-ink-200">
               {columns[0]?.label} to {columns[columns.length - 1]?.label} · {s.practices} {s.practices === 1 ? 'practice' : 'practices'} · {n} progress {n === 1 ? 'report' : 'reports'}
-            </p>
-          )}
-          {n < FULL && (
-            <p className="rounded-[10px] bg-surface-200 px-4 py-3 text-sm">
-              <b className="font-semibold">Builds as you score: {n} of {FULL} months.</b> <span className="text-ink-200">Each month you score adds a dot here. Trends need a few months to say much.</span>
             </p>
           )}
         </header>
@@ -118,11 +109,6 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                   {endsBy && <span className="text-ink-200">· season ends {new Date(`${endsBy}T12:00:00`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}</span>}
                 </p>
               </div>
-            )}
-            {switched && (
-              <p className="rounded-[10px] bg-surface-200 px-4 py-3 text-[13px]">
-                <b className="font-semibold">Scoring changed in {monthName(switched.month)}.</b> <span className="text-ink-200">Before that coaches sorted skaters into levels; from then they rate skill groups. It’s the same 1 to 5 scale, but compare across the change with care.</span>
-              </p>
             )}
             <div>
               <ScaleHeader />

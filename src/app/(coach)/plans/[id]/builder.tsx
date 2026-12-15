@@ -55,6 +55,7 @@ import type { Favorite } from '@/lib/app/store';
 import { rowCard } from '@/components/ui/row-card';
 import { Stepper } from '@/components/ui/stepper';
 import { Chip } from '@/components/ui/chip';
+import { SKILL_DOT } from '@/components/progress/skill-colours';
 import { StatusTag } from '@/components/progress/status-tag';
 import type { Attribute } from '@/lib/progress/levels';
 import { varietyWarnings, type VarietyRule, type VarietyWarning } from '@/lib/plans/variety';
@@ -118,7 +119,7 @@ export function Builder({
   /** This practice's own check-in was skipped: the quiet way back. */
   skippedCheckin?: boolean;
   /** A finished plan: blocks skipped at check-in (struck through and tagged) and the skills it worked on (links to the practices page). */
-  ranOver?: { skipped: string[]; worked: Attribute[]; month: string };
+  ranOver?: { skipped: string[]; worked: { skill: Attribute; minutes: number }[]; month: string; planned: number; done: number; checkedIn: boolean };
 }) {
   const [plan, setPlan] = useState<Practice>(initial);
   // The drill open in the side drawer, and team favourites as starred here (the drawer and the picker share them).
@@ -775,14 +776,15 @@ export function Builder({
               </Link>
             </li>
           )}
- {ranOver && ranOver.worked.length > 0 && (
-            <li className="mb-3 flex list-none flex-wrap items-center gap-2">
-              <span className="text-[13px] text-ink-200">Worked on</span>
-              {ranOver.worked.map((a) => (
-                <Chip key={a} href={`/progress/practices?month=${ranOver.month}&skill=${encodeURIComponent(a)}`} on={false}>
-                  {a}
-                </Chip>
-              ))}
+ {ranOver && (
+            <li className="mb-3 flex list-none flex-col gap-1.5">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="rounded-full bg-good-100/15 px-3 py-0.5 text-sm text-good-text">{ranOver.checkedIn ? 'Done · checked in' : 'Done'}</span>
+                <span className="font-mono text-[13px] text-ink-200">
+                  {ranOver.planned} min planned · {ranOver.done} min done
+                </span>
+              </span>
+              {ranOver.skipped.length > 0 && <span className="text-[13px] text-ink-200">The drill you marked skipped stays on the plan so you can see what changed. It does not count toward drill minutes.</span>}
             </li>
           )}
           {changed && (
@@ -845,7 +847,7 @@ export function Builder({
                   if ((e.target as HTMLElement).closest('button, a, input, select, textarea, label, [role="menu"], [role="menuitem"], [role="dialog"]')) return;
                   document.getElementById(`open-${b.id}`)?.click();
                 }}
-                className={`${ranOver?.skipped.includes(b.id) ? 'text-ink-200 line-through decoration-1 ' : ''}blk group relative grid cursor-pointer grid-cols-[56px_minmax(0,1fr)] gap-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-border-100 lg:-mx-3 lg:grid-cols-[96px_minmax(0,1fr)] lg:rounded-xl lg:px-3 lg:before:inset-x-3 ${i === 0 ? 'before:hidden' : ''} ${b.kind === 'activity' ? 'py-4' : 'py-6 lg:py-7'} ${openId === b.id ? '-mx-4 px-4' : ''} ${rowCard(openId === b.id, { from: 'lg' })}`}
+                className={`${ranOver?.skipped.includes(b.id) ? 'text-ink-200 [&_.font-display]:line-through [&_.font-display]:decoration-1 ' : ''}blk group relative grid cursor-pointer grid-cols-[56px_minmax(0,1fr)] gap-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-border-100 lg:-mx-3 lg:grid-cols-[96px_minmax(0,1fr)] lg:rounded-xl lg:px-3 lg:before:inset-x-3 ${i === 0 ? 'before:hidden' : ''} ${b.kind === 'activity' ? 'py-4' : 'py-6 lg:py-7'} ${openId === b.id ? '-mx-4 px-4' : ''} ${rowCard(openId === b.id, { from: 'lg' })}`}
               >
                 <div className="flex flex-col items-start gap-0.5 pt-1">
                   <span className={`font-mono text-sm font-medium ${b.kind === 'activity' ? 'text-ink-200' : ''}`}>{clock(times[i])}</span>
@@ -923,6 +925,23 @@ export function Builder({
               + Add a drill
             </button>
           </li>
+          {ranOver && ranOver.worked.length > 0 && (
+            <li className="mt-6 flex list-none flex-col gap-3 border-t border-border-100 pt-6">
+              <span className="flex flex-col gap-1">
+                <span className="font-display text-xl font-bold">Worked on</span>
+                <span className="text-[13px] text-ink-200">Drill minutes by skill, skipped drills left out. Tap a skill to see it across {new Date(`${ranOver.month}-01T12:00:00`).toLocaleDateString('en-CA', { month: 'long' })}.</span>
+              </span>
+              <span className="flex flex-wrap gap-2">
+                {ranOver.worked.map((w) => (
+                  <Chip key={w.skill} href={`/progress/practices?month=${ranOver.month}&skill=${encodeURIComponent(w.skill)}`} on={false}>
+                    <span aria-hidden="true" className={`mr-2 inline-block size-3 rounded-sm align-middle ${SKILL_DOT[w.skill]}`} />
+                    {w.skill} <span className="font-mono">{w.minutes}</span>
+                    <span aria-hidden="true" className="ml-2 text-ink-200">›</span>
+                  </Chip>
+                ))}
+              </span>
+            </li>
+          )}
         </ol>
 
         {/* The grey column is one scroll area pinned under the plan bar (2026-11-25): its padding sits inside it, so
