@@ -9,8 +9,18 @@
   "part": "skill",
   "focus": [
     {
+      "why": "",
+      "level": 1,
+      "attribute": "Skating"
+    },
+    {
+      "why": "",
+      "level": 1,
+      "attribute": "Puck control"
+    },
+    {
       "why": "Pass, move and catch a pass on the move.",
-      "level": 2,
+      "level": 1,
       "attribute": "Passing"
     },
     {
@@ -27,28 +37,444 @@
   ],
   "effort": "medium",
   "format": "line",
+  "levels": [
+    {
+      "adds": "A coach stands in the slot. The player needs to carry the puck around them before shooting on the net.",
+      "name": "Add a checker",
+      "diagram": {
+        "side": "left",
+        "cones": [
+          {
+            "x": 60.5,
+            "y": 20.5
+          },
+          {
+            "x": 60.5,
+            "y": 64.5
+          }
+        ],
+        "paths": [
+          {
+            "step": 1,
+            "type": "skate",
+            "points": [
+              [
+                21,
+                10
+              ],
+              [
+                42,
+                10
+              ],
+              [
+                58,
+                13
+              ],
+              [
+                65,
+                19
+              ],
+              [
+                63,
+                26
+              ],
+              [
+                55,
+                32
+              ]
+            ],
+            "caption": "Skate out of the corner and around the pylon."
+          },
+          {
+            "step": 2,
+            "type": "pass",
+            "points": [
+              [
+                67,
+                35
+              ],
+              [
+                57,
+                33
+              ]
+            ],
+            "caption": "C1 passes you the puck as you come off the pylon."
+          },
+          {
+            "step": 3,
+            "type": "puck",
+            "points": [
+              [
+                55,
+                34
+              ],
+              [
+                46,
+                32
+              ],
+              [
+                38,
+                34.5
+              ],
+              [
+                33,
+                37
+              ]
+            ],
+            "caption": "Carry the puck around C3 in the slot.",
+            "stepSide": "left"
+          },
+          {
+            "step": 4,
+            "type": "shot",
+            "points": [
+              [
+                30,
+                40
+              ],
+              [
+                14,
+                42
+              ]
+            ],
+            "caption": "Shoot, then join the other corner's line.",
+            "fromPlayer": false
+          }
+        ],
+        "scope": "half",
+        "players": [
+          {
+            "x": 19,
+            "y": 9,
+            "role": "O"
+          },
+          {
+            "x": 11,
+            "y": 17,
+            "role": "O"
+          },
+          {
+            "x": 19,
+            "y": 76,
+            "role": "O"
+          },
+          {
+            "x": 11,
+            "y": 68,
+            "role": "O"
+          },
+          {
+            "x": 70,
+            "y": 34,
+            "role": "C",
+            "label": "C1"
+          },
+          {
+            "x": 70,
+            "y": 51,
+            "role": "C",
+            "label": "C2"
+          },
+          {
+            "x": 34,
+            "y": 42,
+            "role": "C",
+            "label": "C3"
+          }
+        ]
+      }
+    },
+    {
+      "adds": "Pass to the coach from the corner, skate around the pylon, get it back, then carry it around C3 and shoot.",
+      "name": "Give and go with coach",
+      "diagram": {
+        "side": "left",
+        "cones": [
+          {
+            "x": 60.5,
+            "y": 20.5
+          },
+          {
+            "x": 60.5,
+            "y": 64.5
+          }
+        ],
+        "paths": [
+          {
+            "step": 1,
+            "type": "pass",
+            "points": [
+              [
+                22,
+                12
+              ],
+              [
+                67,
+                30.5
+              ]
+            ],
+            "stepAt": 0.4,
+            "caption": "Pass to C1 from the corner."
+          },
+          {
+            "step": 2,
+            "type": "skate",
+            "points": [
+              [
+                21,
+                10
+              ],
+              [
+                42,
+                10
+              ],
+              [
+                58,
+                13
+              ],
+              [
+                65,
+                19
+              ],
+              [
+                63,
+                26
+              ],
+              [
+                55,
+                32
+              ]
+            ],
+            "stepAt": 0.35,
+            "caption": "Skate out and around the pylon."
+          },
+          {
+            "step": 3,
+            "type": "pass",
+            "points": [
+              [
+                67,
+                37
+              ],
+              [
+                57,
+                34
+              ]
+            ],
+            "caption": "C1 passes it back as you come off the pylon.",
+            "stepSide": "right"
+          },
+          {
+            "step": 4,
+            "type": "puck",
+            "points": [
+              [
+                55,
+                34
+              ],
+              [
+                46,
+                32
+              ],
+              [
+                38,
+                34.5
+              ],
+              [
+                33,
+                37
+              ]
+            ],
+            "caption": "Carry the puck around C3 in the slot.",
+            "stepSide": "left"
+          },
+          {
+            "step": 5,
+            "type": "shot",
+            "points": [
+              [
+                30,
+                40
+              ],
+              [
+                14,
+                42
+              ]
+            ],
+            "caption": "Shoot, then join the other corner's line.",
+            "fromPlayer": false
+          }
+        ],
+        "scope": "half",
+        "players": [
+          {
+            "x": 19,
+            "y": 9,
+            "role": "O"
+          },
+          {
+            "x": 11,
+            "y": 17,
+            "role": "O"
+          },
+          {
+            "x": 19,
+            "y": 76,
+            "role": "O"
+          },
+          {
+            "x": 11,
+            "y": 68,
+            "role": "O"
+          },
+          {
+            "x": 70,
+            "y": 34,
+            "role": "C",
+            "label": "C1"
+          },
+          {
+            "x": 70,
+            "y": 51,
+            "role": "C",
+            "label": "C2"
+          },
+          {
+            "x": 34,
+            "y": 42,
+            "role": "C",
+            "label": "C3"
+          }
+        ]
+      }
+    }
+  ],
+  "skills": [
+    {
+      "level": 1,
+      "skill": "sk_b292g2"
+    },
+    {
+      "level": 1,
+      "skill": "sk_28jh7g"
+    },
+    {
+      "level": 1,
+      "skill": "sk_hp2wdm"
+    },
+    {
+      "level": 1,
+      "skill": "sk_b7f34q"
+    }
+  ],
   "source": {
     "url": "https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Coaching/u9-program/downloads/2020/u9-practice-plan-15-e.pdf",
     "note": "The plan says the passers should use both forehand and backhand. Swap in new passers every few turns so everyone shoots; that rotation is our choice.",
     "label": "Hockey Canada U9 Plan 15 · skill drill"
   },
-  "funName": "Saint Louis ",
-  "lessons": [],
-  "minutes": 8,
-  "ageGroups": [
-    "U5",
-    "U7"
+  "topics": [
+    {
+      "level": 1,
+      "topic": "tp_zt8yhy"
+    },
+    {
+      "level": 1,
+      "topic": "tp_3nz9kv"
+    },
+    {
+      "level": 1,
+      "topic": "tp_snavtk"
+    },
+    {
+      "level": 1,
+      "topic": "tp_h479ec"
+    },
+    {
+      "level": 2,
+      "topic": "tp_d3tzfp"
+    },
+    {
+      "level": 1,
+      "topic": "tp_emyp3p"
+    }
   ],
-  "levelName": "Coach passes to player",
-  "plainName": "Give-and-go with two passers for a shot",
-  "groupModel": "basic",
-  "description": "Two lines in opposite corners, and two passers (C1 and C2) up near the blue line. The first skater skates out around the pylon. C1 passes to the skater coming, who shoots. The shooter joins the other corner's line, and the next skater goes from that corner.",
-  "sourceTitle": "Pass and Move",
-  "worksAsStation": true,
-  "status": "live",
   "diagram": {
-    "scope": "half",
     "side": "left",
+    "cones": [
+      {
+        "x": 60.5,
+        "y": 20.5
+      },
+      {
+        "x": 60.5,
+        "y": 64.5
+      }
+    ],
+    "paths": [
+      {
+        "step": 1,
+        "type": "skate",
+        "points": [
+          [
+            21,
+            10
+          ],
+          [
+            42,
+            10
+          ],
+          [
+            58,
+            13
+          ],
+          [
+            65,
+            19
+          ],
+          [
+            63,
+            26
+          ],
+          [
+            55,
+            32
+          ]
+        ],
+        "caption": "Skate out of the corner and around the pylon."
+      },
+      {
+        "step": 2,
+        "type": "pass",
+        "points": [
+          [
+            67,
+            35
+          ],
+          [
+            57,
+            33
+          ]
+        ],
+        "caption": "C1 passes you the puck as you come off the pylon."
+      },
+      {
+        "step": 3,
+        "type": "shot",
+        "points": [
+          [
+            52,
+            35
+          ],
+          [
+            15,
+            42
+          ]
+        ],
+        "caption": "Shoot, then join the other corner's line.",
+        "fromPlayer": false
+      }
+    ],
+    "scope": "half",
     "players": [
       {
         "x": 19,
@@ -82,226 +508,23 @@
         "role": "C",
         "label": "C2"
       }
-    ],
-    "cones": [
-      {
-        "x": 60.5,
-        "y": 20.5
-      },
-      {
-        "x": 60.5,
-        "y": 64.5
-      }
-    ],
-    "paths": [
-      {
-        "type": "skate",
-        "points": [
-          [
-            21,
-            10
-          ],
-          [
-            42,
-            10
-          ],
-          [
-            58,
-            13
-          ],
-          [
-            65,
-            19
-          ],
-          [
-            63,
-            26
-          ],
-          [
-            55,
-            32
-          ]
-        ],
-        "step": 1,
-        "caption": "Skate out of the corner and around the pylon."
-      },
-      {
-        "type": "pass",
-        "points": [
-          [
-            67,
-            35
-          ],
-          [
-            57,
-            33
-          ]
-        ],
-        "step": 2,
-        "caption": "C1 passes you the puck as you come off the pylon."
-      },
-      {
-        "type": "shot",
-        "points": [
-          [
-            52,
-            35
-          ],
-          [
-            15,
-            42
-          ]
-        ],
-        "step": 3,
-        "caption": "Shoot, then join the other corner's line.",
-        "fromPlayer": false
-      }
     ]
   },
-  "levels": [
-    {
-      "name": "Give and go with coach",
-      "adds": "Pass to the coach from the corner, skate around the pylon and get it back for the shot.",
-      "diagram": {
-        "scope": "half",
-        "side": "left",
-        "players": [
-          {
-            "x": 19,
-            "y": 9,
-            "role": "O"
-          },
-          {
-            "x": 11,
-            "y": 17,
-            "role": "O"
-          },
-          {
-            "x": 19,
-            "y": 76,
-            "role": "O"
-          },
-          {
-            "x": 11,
-            "y": 68,
-            "role": "O"
-          },
-          {
-            "x": 70,
-            "y": 34,
-            "role": "C",
-            "label": "C1"
-          },
-          {
-            "x": 70,
-            "y": 51,
-            "role": "C",
-            "label": "C2"
-          }
-        ],
-        "cones": [
-          {
-            "x": 60.5,
-            "y": 20.5
-          },
-          {
-            "x": 60.5,
-            "y": 64.5
-          }
-        ],
-        "paths": [
-          {
-            "type": "pass",
-            "points": [
-              [
-                22,
-                12
-              ],
-              [
-                67,
-                30.5
-              ]
-            ],
-            "step": 1,
-            "caption": "Pass to C1 from the corner.",
-            "stepAt": 0.4
-          },
-          {
-            "type": "skate",
-            "points": [
-              [
-                21,
-                10
-              ],
-              [
-                42,
-                10
-              ],
-              [
-                58,
-                13
-              ],
-              [
-                65,
-                19
-              ],
-              [
-                63,
-                26
-              ],
-              [
-                55,
-                32
-              ]
-            ],
-            "step": 2,
-            "caption": "Skate out and around the pylon.",
-            "stepAt": 0.35
-          },
-          {
-            "type": "pass",
-            "points": [
-              [
-                67,
-                37
-              ],
-              [
-                57,
-                34
-              ]
-            ],
-            "step": 3,
-            "caption": "C1 passes it back as you come off the pylon.",
-            "stepSide": "right"
-          },
-          {
-            "type": "shot",
-            "points": [
-              [
-                52,
-                35
-              ],
-              [
-                15,
-                42
-              ]
-            ],
-            "step": 4,
-            "caption": "Shoot, then join the other corner's line.",
-            "fromPlayer": false
-          }
-        ]
-      }
-    }
+  "funName": "Saint Louis ",
+  "lessons": [],
+  "minutes": 8,
+  "ageGroups": [
+    "U5",
+    "U7",
+    "U9",
+    "U11",
+    "U13"
   ],
-  "topics": [
-    {
-      "topic": "tp_d3tzfp",
-      "level": 2
-    },
-    {
-      "topic": "tp_emyp3p",
-      "level": 1
-    }
-  ]
+  "levelName": "Coach passes to player",
+  "plainName": "Give-and-go with two passers for a shot",
+  "groupModel": "basic",
+  "description": "Two lines in opposite corners, and two passers (C1 and C2) up near the blue line. The first skater skates out around the pylon. C1 passes to the skater coming, who shoots. The shooter joins the other corner's line, and the next skater goes from that corner.",
+  "sourceTitle": "Pass and Move",
+  "worksAsStation": true,
+  "status": "live"
 }
