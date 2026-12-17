@@ -1,71 +1,55 @@
 {
   "id": "u11-backwards-circles",
-  "funName": "Backwards Circles",
-  "plainName": "Backward crossovers around the circle, pivot and go",
-  "sourceTitle": "Skating – Circle Skating Backwards",
-  "minutes": 10,
-  "gear": "None",
-  "worksAsStation": true,
-  "description": "One line in each corner. Skaters go one at a time from both corners. Skate backward around your circle: crossunders first, then crossovers reaching for ice. At the slot side of the circle, make an inside pivot to forward and burst out with one crossover. Switch corners so you turn both ways.",
-  "steps": [
-    "Skate backward around your circle, crossunders then crossover reaches.",
-    "Pivot to forward on the slot side and burst out with one crossover."
-  ],
   "cues": [
     "Outside foot stays on the ice.",
     "Reach and grab ice.",
     "Pivot fast, one crossover, go."
   ],
+  "gear": "None",
+  "part": "skill",
   "focus": [
     {
-      "attribute": "Skating",
+      "why": "Backward crossovers and pivots to forward, both directions.",
       "level": 2,
-      "why": "Backward crossovers and pivots to forward, both directions."
+      "attribute": "Skating"
     },
     {
-      "attribute": "Effort & fun",
+      "why": "A burst out of every pivot.",
       "level": 1,
-      "why": "A burst out of every pivot."
+      "attribute": "Effort & fun"
     }
   ],
-  "groupModel": "basic",
-  "part": "skill",
+  "steps": [
+    "Skate backward around your circle, crossunders then crossover reaches.",
+    "Pivot to forward on the slot side and burst out with one crossover.",
+    "Curl back and join the line in the other corner."
+  ],
   "effort": "medium",
   "format": "line",
-  "lessons": [],
-  "levelName": "",
   "levels": [],
   "source": {
-    "label": "Hockey Canada Drill Hub Practice Plan 06 · Circle Skating Backwards",
-    "url": "https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Drill-Hub/Downloads/Practice-Plans/practice_plan_06_e.pdf"
+    "url": "https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Drill-Hub/Downloads/Practice-Plans/practice_plan_06_e.pdf",
+    "label": "Hockey Canada Drill Hub Practice Plan 06 · Circle Skating Backwards"
   },
+  "topics": [
+    {
+      "level": 2,
+      "topic": "tp_snavtk"
+    },
+    {
+      "level": 2,
+      "topic": "tp_k3886z"
+    },
+    {
+      "level": 1,
+      "topic": "tp_rfrccj"
+    }
+  ],
   "diagram": {
-    "scope": "half",
     "side": "left",
-    "players": [
-      {
-        "role": "O",
-        "x": 6,
-        "y": 6
-      },
-      {
-        "role": "O",
-        "x": 4,
-        "y": 10
-      },
-      {
-        "role": "O",
-        "x": 6,
-        "y": 79
-      },
-      {
-        "role": "O",
-        "x": 4,
-        "y": 75
-      }
-    ],
     "paths": [
       {
+        "step": 1,
         "type": "backward",
         "points": [
           [
@@ -73,7 +57,7 @@
             9
           ],
           [
-            19.0,
+            19,
             8.5
           ],
           [
@@ -101,7 +85,7 @@
             13.9
           ],
           [
-            48.0,
+            48,
             19.2
           ],
           [
@@ -137,9 +121,8 @@
             30.3
           ]
         ],
-        "step": 1,
-        "caption": "Skate backward around your circle, crossunders then crossover reaches.",
         "stepAt": 0.25,
+        "caption": "Skate backward around your circle, crossunders then crossover reaches.",
         "stepSide": "right"
       },
       {
@@ -150,7 +133,7 @@
             76
           ],
           [
-            19.0,
+            19,
             76.5
           ],
           [
@@ -178,7 +161,7 @@
             71.1
           ],
           [
-            48.0,
+            48,
             65.8
           ],
           [
@@ -217,43 +200,59 @@
         "stepWith": 1
       },
       {
+        "step": 2,
         "type": "skate",
         "points": [
           [
-            24.9,
-            36.5
+            17.1,
+            30.3
           ],
           [
-            34,
-            40
+            21,
+            35.5
           ],
           [
-            48,
-            38
+            29,
+            39.5
+          ],
+          [
+            40,
+            40.5
+          ],
+          [
+            52,
+            37
           ],
           [
             64,
             30
           ]
         ],
-        "step": 2,
-        "caption": "Pivot to forward on the slot side and burst out with one crossover.",
-        "stepAt": 0.6
+        "stepAt": 0.6,
+        "caption": "Pivot to forward on the slot side and burst out with one crossover."
       },
       {
         "type": "skate",
         "points": [
           [
-            24.9,
-            48.5
+            17.1,
+            54.7
           ],
           [
-            34,
-            45
+            21,
+            49.5
           ],
           [
-            48,
-            47
+            29,
+            45.5
+          ],
+          [
+            40,
+            44.5
+          ],
+          [
+            52,
+            48
           ],
           [
             64,
@@ -261,26 +260,115 @@
           ]
         ],
         "stepWith": 2
+      },
+      {
+        "step": 3,
+        "type": "skate",
+        "points": [
+          [
+            66,
+            29
+          ],
+          [
+            73,
+            36
+          ],
+          [
+            72,
+            52
+          ],
+          [
+            64,
+            68
+          ],
+          [
+            44,
+            82
+          ],
+          [
+            22,
+            83
+          ],
+          [
+            9,
+            80
+          ]
+        ],
+        "stepAt": 0.55,
+        "stepSide": "right",
+        "caption": "Curl back and join the line in the other corner."
+      },
+      {
+        "type": "skate",
+        "points": [
+          [
+            66,
+            56
+          ],
+          [
+            73,
+            49
+          ],
+          [
+            72,
+            33
+          ],
+          [
+            64,
+            17
+          ],
+          [
+            44,
+            3
+          ],
+          [
+            22,
+            2
+          ],
+          [
+            9,
+            5
+          ]
+        ],
+        "stepWith": 3
+      }
+    ],
+    "scope": "half",
+    "players": [
+      {
+        "x": 6,
+        "y": 6,
+        "role": "O"
+      },
+      {
+        "x": 4,
+        "y": 10,
+        "role": "O"
+      },
+      {
+        "x": 6,
+        "y": 79,
+        "role": "O"
+      },
+      {
+        "x": 4,
+        "y": 75,
+        "role": "O"
       }
     ]
   },
-  "status": "in_review",
+  "funName": "Backwards Circles",
+  "lessons": [],
+  "minutes": 10,
   "ageGroups": [
     "U11",
     "U13"
   ],
-  "topics": [
-    {
-      "topic": "tp_snavtk",
-      "level": 2
-    },
-    {
-      "topic": "tp_k3886z",
-      "level": 2
-    },
-    {
-      "topic": "tp_rfrccj",
-      "level": 1
-    }
-  ]
+  "levelName": "",
+  "plainName": "Backward crossovers around the circle, pivot and go",
+  "groupModel": "basic",
+  "description": "One line in each corner. Skaters go one at a time from both corners. Skate backward around your circle: crossunders first, then crossovers reaching for ice. At the slot side of the circle, make an inside pivot to forward and burst out with one crossover. Switch corners so you turn both ways.",
+  "sourceTitle": "Skating – Circle Skating Backwards",
+  "worksAsStation": true,
+  "status": "in_review"
 }
