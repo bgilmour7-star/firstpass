@@ -50,7 +50,7 @@ export type Channel = (typeof CHANNELS)[number];
 const AI = /(^|\.)(edgeservices\.bing\.com|chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|you\.com|phind\.com|meta\.ai)$/;
 const SEARCH = /(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|search\.yahoo\.com|yahoo\.com|ecosia\.org|search\.brave\.com|startpage\.com)$/;
 const SOCIAL = /(^|\.)(facebook\.com|instagram\.com|reddit\.com|x\.com|t\.co|twitter\.com|linkedin\.com|lnkd\.in|threads\.net|tiktok\.com|youtube\.com)$/;
-const TAGS = new Set(['share', 'shared-ice', 'invite', 'plan-link']);
+const TAGS = new Set(['share', 'shared-ice', 'invite', 'plan-link', 'printout']);
 const WEBMAIL = /(^|\.)(mail\.google\.com|mail\.yahoo\.com|outlook\.live\.com|outlook\.office\.com|outlook\.office365\.com|mail\.proton\.me)$/;
 
 /** The kind of place a visit came from, from its cleaned source (a ?from= tag or a referring site). */

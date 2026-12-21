@@ -6,6 +6,8 @@ import { addMinutes, clock, isAdapted, todayUnits, withStationDrills } from '@/l
 import { RunSheet, practiceGear } from '@/components/run-sheet';
 import { PrintButton } from './print-button';
 
+const SITE = 'https://firstpass.coach';
+
 export const dynamic = 'force-dynamic';
 
 export default async function Printout({ params }: { params: Promise<{ id: string }> }) {
@@ -28,20 +30,34 @@ export default async function Printout({ params }: { params: Promise<{ id: strin
         <span className="ml-auto" />
         <PrintButton />
       </div>
-      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink-100 pb-2">
-        <h1 className="text-2xl font-extrabold">
-          {team.name} · {date}
-        </h1>
-        <span className="font-mono text-sm">
-          {clock(p.startTime)}–{clock(addMinutes(p.startTime, p.minutes))} · {p.ice === 'half' ? 'Half ice' : 'Full ice'}
-        </span>
-      </header>
-      <div className="flex flex-wrap justify-between gap-x-4 text-[13px] text-ink-200">
-        <span>
-          {isAdapted(team, p.attendance) ? 'Today: ' : 'Groups: '}
-          {units.map((u) => `${u.label} ${u.skaters}`).join(' · ')}
-        </span>
-        {gear.length > 0 && <span>Gear today: {gear.join(', ')}</span>}
+      <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <header className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink-100 pb-2">
+            <h1 className="text-2xl font-extrabold">
+              {team.name} · {date}
+            </h1>
+            <span className="font-mono text-sm">
+              {clock(p.startTime)}–{clock(addMinutes(p.startTime, p.minutes))} · {p.ice === 'half' ? 'Half ice' : 'Full ice'}
+            </span>
+          </header>
+          <div className="flex flex-wrap justify-between gap-x-4 text-[13px] text-ink-200">
+            <span>
+              {isAdapted(team, p.attendance) ? 'Today: ' : 'Groups: '}
+              {units.map((u) => `${u.label} ${u.skaters}`).join(' · ')}
+            </span>
+            {gear.length > 0 && <span>Gear today: {gear.join(', ')}</span>}
+          </div>
+        </div>
+        {/* Sheets get left up at the rink: say where they came from, with a scan to the site (decision 0068). */}
+        <a href={`${SITE}/?from=printout`} className="flex shrink-0 items-center gap-1.5 text-ink-200 no-underline">
+          <span className="text-right text-[10px] leading-tight">
+            Planned with
+            <br />
+            <b className="text-ink-100">firstpass.coach</b>
+          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a fixed SVG, printed */}
+          <img src="/qr-printout.svg" alt="QR code for firstpass.coach" width={52} height={52} className="size-[52px]" />
+        </a>
       </div>
       <RunSheet blocks={blocks} startTime={p.startTime} units={units} drills={drills} />
     </div>
