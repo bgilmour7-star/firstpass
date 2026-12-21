@@ -68,7 +68,7 @@ Design: canvas "Key screens" and "Plan next practice".
 
 ## Milestone 4 — Rink-side and sharing
 - [x] **The printout is a one-page run sheet** (#202, decision 0068): every block on page 1, with a thumbnail, gear and who starts where. From coach feedback.
-- [x] **Every printed page says firstpass.coach**, with a QR code on page 1 that fits in the header (#318, decision 0068)
+- [x] **Every printed page says firstpass.coach**, with a QR code, in the bottom margin (#318, decision 0068)
 - [x] Phone Today view: timeline, current block open with countdown (whistle countdown during stations), who is where now, "Start the clock now" for late starts.
 - [x] Parent link: random 32-character token, revocable, expires after 30 days, no sign-in; parents see fun names, plain names and focus only (`supabase/migrations/20261014010000_parent_links.sql`).
 - [x] Printout: letter pages, black and white, print diagrams, rotation table with whistle times.

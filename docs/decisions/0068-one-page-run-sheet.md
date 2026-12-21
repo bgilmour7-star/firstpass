@@ -20,8 +20,7 @@ A long plan (more than about 10 blocks) no longer fits on one page, or coaches a
 
 ## Where it came from (2026-12-20)
 
-Sheets get left up at the rink, so each one says where it came from without costing the plan any room:
+Sheets get left up at the rink, so each one says where it came from without costing the plan any room. On every page, the bottom page margin (an `@page` margin box) holds "Planned with Firstpass · firstpass.coach" and a half-inch QR code. The bottom margin grew from 12 mm to 18 mm to fit it; the header is unchanged. A QR in both the header and the footer was tried and dropped as redundant (Brett, 2026-12-21).
 
-- Page 1: a small QR code (about half an inch) beside the header, with "Planned with firstpass.coach". It sits in the header's own height, so the plan doesn't move down. It links to `https://firstpass.coach/?from=printout`, which the site counts under Shared links.
-- Every page: "Planned with Firstpass · firstpass.coach" in the bottom page margin (`@page` margin box), so a longer plan carries it on page 2 too, and it never takes space from the plan.
-- The QR is a fixed file, `public/qr-printout.svg`, made once with the `qrcode` package. It isn't a dependency of the app.
+- The QR links to `https://firstpass.coach/?from=printout`, which the site counts under Shared links.
+- The QR is a fixed file, `public/qr-printout.svg`, made once with the `qrcode` package. It isn't a dependency of the app. It scans from a 300 dpi print.
