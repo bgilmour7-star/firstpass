@@ -173,7 +173,16 @@ h3 {
 /* Printout: two letter pages, black and white, readable at arm's length (design decision). */
 @page {
   size: letter;
-  margin: 12mm;
+  margin: 12mm 12mm 18mm;
+  /* Every printed page says where it came from, in the bottom margin, so it costs the plan no room (decision 0068).
+     The QR code goes to the site; visits are tagged ?from=printout. */
+  @bottom-right {
+    content: 'Planned with Firstpass \00b7  firstpass.coach   ' url('/qr-printout.svg');
+    font-family: Lexend, system-ui, sans-serif;
+    font-size: 8pt;
+    color: #333333;
+    vertical-align: middle;
+  }
 }
 @media print {
   :root,

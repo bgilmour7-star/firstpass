@@ -153,6 +153,7 @@ describe('channels and pages (decision 0041)', () => {
     expect(channelOf('bing.com')).toBe('Search');
     expect(channelOf('chatgpt.com')).toBe('AI assistants');
     expect(channelOf('perplexity.ai')).toBe('AI assistants');
+    expect(channelOf('printout')).toBe('Shared links');
     expect(channelOf('gemini.google.com')).toBe('AI assistants');
     expect(channelOf('l.facebook.com')).toBe('Social');
     expect(channelOf('reddit.com')).toBe('Social');
